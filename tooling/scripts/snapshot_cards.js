@@ -12,6 +12,7 @@ import { stackCard } from '../../src/cards/plates/stack.js';
 import { traceCard } from '../../src/cards/plates/trace.js';
 import { rhythmCard } from '../../src/cards/plates/rhythm.js';
 import { dossierCard } from '../../src/cards/plates/dossier.js';
+import { activityCard } from '../../src/cards/activity/index.js';
 import { themes } from '../../src/svg/theme.js';
 
 let _hasXmllint = null;
@@ -343,6 +344,9 @@ MOCK_DATA.empty.rhythm = MOCK_DATA.empty.signature;
 MOCK_DATA.standard.dossier = MOCK_DATA.standard.profile;
 MOCK_DATA.long.dossier = MOCK_DATA.long.profile;
 MOCK_DATA.empty.dossier = MOCK_DATA.empty.profile;
+MOCK_DATA.standard.activity = MOCK_DATA.standard.signature;
+MOCK_DATA.long.activity = MOCK_DATA.long.signature;
+MOCK_DATA.empty.activity = MOCK_DATA.empty.signature;
 
 const withRepoBreakdown = (languages) => languages.map((lang, i) => ({
   ...lang,
@@ -412,6 +416,7 @@ const CARDS_CONFIG = [
   { id: 'trace', card: traceCard, layouts: ['default'] },
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },
   { id: 'dossier', card: dossierCard, layouts: ['default'] },
+  { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric'] },
 ];
 
 /**

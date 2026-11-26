@@ -26,6 +26,7 @@ const CARDS = [
   { id: 'languages', name: 'Top Languages', route: '/:user/languages' },
   { id: 'repos', name: 'Top Repositories', route: '/:user/repos' },
   { id: 'stats', name: 'GitHub Stats', route: '/:user/stats' },
+  { id: 'activity', name: 'Contribution Activity', route: '/:user/activity' },
 ];
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
   const [langLayout, setLangLayout] = useState('polyglot');
   const [repoLayout, setRepoLayout] = useState('grid');
   const [statsLayout, setStatsLayout] = useState('ring');
+  const [activityLayout, setActivityLayout] = useState('heatmap');
   const [langsCount, setLangsCount] = useState('12');
   const [devRole, setDevRole] = useState('Full-Stack Engineer & Creative Coder');
   const [devStatus, setDevStatus] = useState('Building cool things 🚀');
@@ -75,6 +77,9 @@ function App() {
   }
   if (card === 'stats') {
     if (statsLayout) params.set('layout', statsLayout);
+  }
+  if (card === 'activity') {
+    if (activityLayout) params.set('layout', activityLayout);
   }
   if (theme && theme !== 'light') {
     params.set('theme', theme);
@@ -429,6 +434,33 @@ function App() {
               </div>
             )}
 
+
+            {/* Activity Layout Selector (only when card === 'activity') */}
+            {card === 'activity' && (
+              <div className="control-group">
+                <label className="control-label">Activity Layout Style</label>
+                <div className="card-type-grid">
+                  <button
+                    className={`card-type-btn ${activityLayout === 'heatmap' ? 'active' : ''}`}
+                    onClick={() => setActivityLayout('heatmap')}
+                  >
+                    🟩 52-Week Heatmap
+                  </button>
+                  <button
+                    className={`card-type-btn ${activityLayout === 'sparkline' ? 'active' : ''}`}
+                    onClick={() => setActivityLayout('sparkline')}
+                  >
+                    📈 Activity Pulse Curve
+                  </button>
+                  <button
+                    className={`card-type-btn ${activityLayout === 'isometric' ? 'active' : ''}`}
+                    onClick={() => setActivityLayout('isometric')}
+                  >
+                    🧊 Isometric 3D Calendar
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Theme Selector */}
             <div className="control-group">

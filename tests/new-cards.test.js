@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { rhythmCard } from '../src/cards/plates/rhythm.js';
 import { dossierCard } from '../src/cards/plates/dossier.js';
+import { activityCard } from '../src/cards/activity/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -70,4 +71,24 @@ test('dossier plate resolves through registry and renders spec grid + empty stat
   const empty = dossierCard.renderSvg({ login: 'ghost' }, themes.light, { username: 'ghost' });
   assertValidXml(empty);
   assert.ok(empty.includes('GHOST'));
+});
+
+test('activity card resolves and renders heatmap, sparkline, and isometric layouts', () => {
+  assert.equal(resolveCard('activity').id, 'activity');
+  assert.equal(resolveCard('heatmap').id, 'activity');
+  assert.equal(resolveCard('pulse').id, 'activity');
+
+  const data = { login: 'cubewin07', name: 'Tan Thang Le', totalContributions: 1200, currentStreak: 8, maxStreak: 24, weeks: sampleWeeks };
+  for (const layout of ['heatmap', 'sparkline', 'isometric']) {
+    const svg = activityCard.renderSvg(data, themes.dark, { username: 'cubewin07', layout });
+    assertValidXml(svg);
+    assert.ok(!svg.includes('NaN'), `${layout} must not contain NaN`);
+  }
+
+  const iso = activityCard.renderSvg(data, themes.dark, { username: 'cubewin07', layout: 'isometric' });
+  assert.ok(iso.includes('class="iso-bar"'), 'isometric layout must render 3D prisms');
+
+  const emptySpark = activityCard.renderSvg({ login: 'ghost', weeks: [] }, themes.light, { username: 'ghost', layout: 'sparkline' });
+  assertValidXml(emptySpark);
+  assert.ok(emptySpark.includes('No contribution activity recorded yet.'));
 });

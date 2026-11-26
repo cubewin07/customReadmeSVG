@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { rhythmCard } from '../src/cards/plates/rhythm.js';
 import { dossierCard } from '../src/cards/plates/dossier.js';
 import { activityCard } from '../src/cards/activity/index.js';
+import { terminalCard } from '../src/cards/terminal/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -91,4 +92,39 @@ test('activity card resolves and renders heatmap, sparkline, and isometric layou
   const emptySpark = activityCard.renderSvg({ login: 'ghost', weeks: [] }, themes.light, { username: 'ghost', layout: 'sparkline' });
   assertValidXml(emptySpark);
   assert.ok(emptySpark.includes('No contribution activity recorded yet.'));
+});
+
+test('terminal card resolves and renders neofetch and gitlog layouts', () => {
+  assert.equal(resolveCard('terminal').id, 'terminal');
+  assert.equal(resolveCard('neofetch').id, 'terminal');
+  assert.equal(resolveCard('cli').id, 'terminal');
+
+  const data = {
+    login: 'cubewin07',
+    name: 'Tan Thang Le',
+    location: 'Auckland, NZ',
+    company: 'Studio',
+    repositories: 38,
+    totalStars: 420,
+    createdAt: '2020-03-15T08:00:00Z',
+    topRepo: { name: 'customReadmeSVG' },
+    topLanguages: [
+      { name: 'TypeScript', color: '#3178c6', percentage: 55 },
+      { name: 'JavaScript', color: '#f1e05a', percentage: 45 },
+    ],
+    weeks: sampleWeeks,
+    totalContributions: 1200,
+    currentStreak: 8,
+    maxStreak: 24,
+  };
+
+  const neo = terminalCard.renderSvg(data, themes.dark, { username: 'cubewin07', layout: 'neofetch' });
+  assertValidXml(neo);
+  assert.ok(neo.includes('cubewin07@github'));
+  assert.ok(neo.includes('customReadmeSVG'));
+
+  const log = terminalCard.renderSvg(data, themes.light, { username: 'cubewin07', layout: 'gitlog' });
+  assertValidXml(log);
+  assert.ok(log.includes('git profile --stat'));
+  assert.ok(log.includes('TypeScript'));
 });

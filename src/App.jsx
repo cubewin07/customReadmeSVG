@@ -27,6 +27,7 @@ const CARDS = [
   { id: 'repos', name: 'Top Repositories', route: '/:user/repos' },
   { id: 'stats', name: 'GitHub Stats', route: '/:user/stats' },
   { id: 'activity', name: 'Contribution Activity', route: '/:user/activity' },
+  { id: 'terminal', name: 'Developer Terminal', route: '/:user/terminal' },
 ];
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
   const [repoLayout, setRepoLayout] = useState('grid');
   const [statsLayout, setStatsLayout] = useState('ring');
   const [activityLayout, setActivityLayout] = useState('heatmap');
+  const [terminalLayout, setTerminalLayout] = useState('neofetch');
   const [langsCount, setLangsCount] = useState('12');
   const [devRole, setDevRole] = useState('Full-Stack Engineer & Creative Coder');
   const [devStatus, setDevStatus] = useState('Building cool things 🚀');
@@ -80,6 +82,9 @@ function App() {
   }
   if (card === 'activity') {
     if (activityLayout) params.set('layout', activityLayout);
+  }
+  if (card === 'terminal') {
+    if (terminalLayout) params.set('layout', terminalLayout);
   }
   if (theme && theme !== 'light') {
     params.set('theme', theme);
@@ -457,6 +462,27 @@ function App() {
                     onClick={() => setActivityLayout('isometric')}
                   >
                     🧊 Isometric 3D Calendar
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Terminal Layout Selector (only when card === 'terminal') */}
+            {card === 'terminal' && (
+              <div className="control-group">
+                <label className="control-label">Terminal Layout Style</label>
+                <div className="card-type-grid">
+                  <button
+                    className={`card-type-btn ${terminalLayout === 'neofetch' ? 'active' : ''}`}
+                    onClick={() => setTerminalLayout('neofetch')}
+                  >
+                    🖥️ Neofetch System
+                  </button>
+                  <button
+                    className={`card-type-btn ${terminalLayout === 'gitlog' ? 'active' : ''}`}
+                    onClick={() => setTerminalLayout('gitlog')}
+                  >
+                    🌿 Git Profile Stat
                   </button>
                 </div>
               </div>

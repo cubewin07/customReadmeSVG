@@ -393,7 +393,7 @@ const CARDS_CONFIG = [
   {
     id: 'profile',
     card: profileCard,
-    layouts: ['classic', 'hero', 'compact', 'split', 'dashboard'],
+    layouts: ['classic', 'hero', 'compact', 'split', 'dashboard', 'bento'],
   },
   {
     id: 'languages',

@@ -240,6 +240,12 @@ function App() {
                   >
                     🗂️ Tech Dashboard
                   </button>
+                  <button
+                    className={`card-type-btn ${profileLayout === 'bento' ? 'active' : ''}`}
+                    onClick={() => setProfileLayout('bento')}
+                  >
+                    🍱 2×2 Bento Grid
+                  </button>
                 </div>
               </div>
             )}

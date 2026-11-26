@@ -250,6 +250,9 @@ function renderV1Svg(data, rawTheme, options = {}) {
   if (layout === 'activity' || layout === 'dashboard' || layout === 'grid') {
     return renderV1ActivitySvg(data, theme, options);
   }
+  if (layout === 'bento' || layout === 'tiles') {
+    return renderV1BentoSvg(data, theme, options);
+  }
   return renderV1ClassicSvg(data, theme, options);
 }
 
@@ -510,6 +513,68 @@ export function renderV1ActivitySvg(data, theme, options = {}) {
         { label: 'Busiest day', value: p.calendar.busiestWeekday, font: 'ui' },
         { label: 'Last 30 days', value: formatCount(p.calendar.last30DaysCount) },
       ] })}
+    `,
+  });
+}
+
+/**
+ * 6. BENTO: 2x2 hairline grid combining identity, key metrics, languages, and recent activity.
+ */
+export function renderV1BentoSvg(data, theme, options = {}) {
+  const p = extractProfileFields(data, options);
+  const width = resolveCardWidth(options.width, 495);
+  const pad = padX(width);
+  const inner = width - pad * 2;
+  const midX = Math.round(width / 2);
+  const leftW = midX - pad - 12;
+  const rightX = midX + 14;
+  const rightW = width - pad - rightX;
+  const splitY = 112;
+  const height = 220;
+
+  const langs = p.topLanguages.slice(0, 3);
+  const miniWeeks = width <= 440 ? 14 : 18;
+  const grid = contributionGrid({
+    x: rightX,
+    y: splitY + 30,
+    weeks: p.calendar.weeks,
+    weeksShown: miniWeeks,
+    width: rightW,
+    gap: 2,
+    theme,
+    rx: 1.5,
+  });
+
+  return card({
+    width,
+    height,
+    title: `${p.name}, GitHub bento`,
+    theme,
+    body: `
+      ${renderAvatar({ cx: pad + 20, cy: 40, r: 20, clipId: 'prof-bento-av', uri: p.avatarDataUri, name: p.name, theme })}
+      ${text(pad + 50, 36, fitUi(p.name, 14.5, leftW - 50, 600), 'ink', 'font-size="14.5" font-weight="600"')}
+      ${text(pad + 50, 52, fitMono(p.handle, 11, leftW - 50), 'mono mut', 'font-size="11"')}
+      ${text(pad, 78, fitUi(p.bio || p.company || p.location || p.tenureText || 'GitHub Developer', 11, leftW), 'mut', 'font-size="11"')}
+      ${text(pad, 96, fitMono(p.tenureText || (p.location ? p.location : ''), 10.5, leftW), 'mono mut', 'font-size="10.5"')}
+      ${hairline(midX, 16, midX, height - 16, theme)}
+      ${hairline(pad, splitY, width - pad, splitY, theme)}
+      ${text(rightX, 30, 'OVERVIEW', 'mono mut', 'font-size="10" letter-spacing="0.6"')}
+      ${metricRow({ x: rightX, y: 42, width: rightW, size: 15, gap: 10, items: [
+        { label: 'Repos', value: formatCount(p.repos) },
+        { label: 'Stars', value: formatCount(p.stars) },
+        { label: 'Followers', value: formatCount(p.followers) },
+      ] })}
+      ${text(pad, splitY + 22, 'TOP LANGUAGES', 'mono mut', 'font-size="10" letter-spacing="0.6"')}
+      ${langs.length
+        ? `${shareStrip({ x: pad, y: splitY + 34, width: leftW, items: langs, size: 7, height: 10, theme, className: 'language-strip' })}
+           ${langs.map((l, i) => `
+             <rect x="${pad}" y="${splitY + 54 + i * 16}" width="8" height="8" rx="2" fill="${l.color}" />
+             ${text(pad + 13, splitY + 62 + i * 16, fitUi(l.name, 11, leftW - 52), 'ink', 'font-size="11"')}
+             ${text(pad + leftW, splitY + 62 + i * 16, formatPercent(l.percentage), 'mono mut', 'font-size="10.5" text-anchor="end"')}`).join('')}`
+        : text(pad, splitY + 52, 'No language data yet', 'mut', 'font-size="11"')}
+      ${text(rightX, splitY + 22, `RECENT ${miniWeeks}W · ${formatCount(p.calendar.totalContributions)}/YR`, 'mono mut', 'font-size="10" letter-spacing="0.4"')}
+      ${grid.svg}
+      ${text(rightX, height - 14, fitMono(`${p.calendar.currentStreak}d streak · ${p.calendar.longestStreak}d best`, 10.5, inner / 2), 'mono mut', 'font-size="10.5"')}
     `,
   });
 }

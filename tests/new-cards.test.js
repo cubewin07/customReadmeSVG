@@ -5,6 +5,7 @@ import { rhythmCard } from '../src/cards/plates/rhythm.js';
 import { dossierCard } from '../src/cards/plates/dossier.js';
 import { activityCard } from '../src/cards/activity/index.js';
 import { terminalCard } from '../src/cards/terminal/index.js';
+import { profileCard } from '../src/cards/profile/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -127,4 +128,25 @@ test('terminal card resolves and renders neofetch and gitlog layouts', () => {
   assertValidXml(log);
   assert.ok(log.includes('git profile --stat'));
   assert.ok(log.includes('TypeScript'));
+});
+
+test('profile bento layout renders valid 2x2 grid XML', () => {
+  const svg = profileCard.renderSvg(
+    {
+      login: 'cubewin07',
+      name: 'Tan Thang Le',
+      bio: 'Building SVG cards',
+      repositories: 38,
+      totalStars: 420,
+      followers: 142,
+      topLanguages: [{ name: 'TypeScript', color: '#3178c6', percentage: 60 }],
+      weeks: sampleWeeks,
+      totalContributions: 1200,
+    },
+    themes.dark,
+    { username: 'cubewin07', layout: 'bento' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('TOP LANGUAGES'));
+  assert.ok(svg.includes('OVERVIEW'));
 });

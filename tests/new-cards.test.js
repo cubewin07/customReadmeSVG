@@ -6,6 +6,7 @@ import { dossierCard } from '../src/cards/plates/dossier.js';
 import { activityCard } from '../src/cards/activity/index.js';
 import { terminalCard } from '../src/cards/terminal/index.js';
 import { profileCard } from '../src/cards/profile/index.js';
+import { statsCard } from '../src/cards/stats/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -149,4 +150,15 @@ test('profile bento layout renders valid 2x2 grid XML', () => {
   assertValidXml(svg);
   assert.ok(svg.includes('TOP LANGUAGES'));
   assert.ok(svg.includes('OVERVIEW'));
+});
+
+test('stats impact layout renders valid scoreboard XML', () => {
+  const svg = statsCard.renderSvg(
+    { login: 'cubewin07', name: 'Tan Thang Le', totalCommits: 1840, pullRequests: 86, reviews: 42, issues: 28, totalStars: 420, followers: 142, totalContributions: 2150, maxStreak: 42 },
+    themes.dark,
+    { username: 'cubewin07', layout: 'impact' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('CONTRIBUTION MIX'));
+  assert.ok(svg.includes('1,840'));
 });

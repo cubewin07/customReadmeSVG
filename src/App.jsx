@@ -441,6 +441,12 @@ function App() {
                   >
                     🔥 Streak Consistency
                   </button>
+                  <button
+                    className={`card-type-btn ${statsLayout === 'impact' ? 'active' : ''}`}
+                    onClick={() => setStatsLayout('impact')}
+                  >
+                    ⚡ Impact Scoreboard
+                  </button>
                 </div>
               </div>
             )}

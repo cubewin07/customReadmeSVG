@@ -408,7 +408,7 @@ const CARDS_CONFIG = [
   {
     id: 'stats',
     card: statsCard,
-    layouts: ['ring', 'bars', 'hero', 'dashboard', 'compact', 'streak', 'hud'],
+    layouts: ['ring', 'bars', 'hero', 'dashboard', 'compact', 'streak', 'hud', 'impact'],
   },
   {
     id: 'developer',

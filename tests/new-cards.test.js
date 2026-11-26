@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { rhythmCard } from '../src/cards/plates/rhythm.js';
+import { dossierCard } from '../src/cards/plates/dossier.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -38,4 +39,35 @@ test('rhythm plate renders valid XML with weekday peak and handles empty state',
   const empty = rhythmCard.renderSvg({ login: 'ghost', weeks: [] }, themes.light, { username: 'ghost' });
   assertValidXml(empty);
   assert.ok(empty.includes('NO CONTRIBUTIONS IN THE LAST 52 WEEKS'));
+});
+
+test('dossier plate resolves through registry and renders spec grid + empty state', () => {
+  assert.equal(resolveCard('dossier').id, 'dossier');
+  assert.equal(resolveCard('passport').id, 'dossier');
+  const svg = dossierCard.renderSvg(
+    {
+      login: 'cubewin07',
+      name: 'Tan Thang Le',
+      bio: 'Building interactive SVG cards',
+      location: 'Auckland, NZ',
+      company: 'Studio',
+      repositories: 38,
+      totalStars: 420,
+      followers: 142,
+      createdAt: '2020-03-15T08:00:00Z',
+      topLanguages: [{ name: 'TypeScript', color: '#3178c6' }],
+      topRepo: { name: 'customReadmeSVG' },
+      weeks: sampleWeeks,
+    },
+    themes.dark,
+    { username: 'cubewin07' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('TAN THANG LE'));
+  assert.ok(svg.includes('CUSTOMREADMESVG'));
+  assert.ok(svg.includes('SINCE 2020'));
+
+  const empty = dossierCard.renderSvg({ login: 'ghost' }, themes.light, { username: 'ghost' });
+  assertValidXml(empty);
+  assert.ok(empty.includes('GHOST'));
 });

@@ -20,6 +20,7 @@ const CARDS = [
   { id: 'stack', name: 'Stack Flame Graph', route: '/:user/stack' },
   { id: 'trace', name: 'Shipping Trace', route: '/:user/trace' },
   { id: 'rhythm', name: 'Coding Rhythm Plate', route: '/:user/rhythm' },
+  { id: 'dossier', name: 'Developer Dossier Plate', route: '/:user/dossier' },
   { id: 'profile', name: 'Profile Overview', route: '/:user' },
   { id: 'developer', name: 'Developer Showcase', route: '/:user/developer' },
   { id: 'languages', name: 'Top Languages', route: '/:user/languages' },

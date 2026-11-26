@@ -139,6 +139,9 @@ function renderV1Svg(data, rawTheme, options = {}) {
   if (layout === 'leaderboard' || layout === 'ranked' || layout === 'rank') {
     return renderV1LeaderboardSvg(data, theme, options);
   }
+  if (layout === 'compact' || layout === 'ledger' || layout === 'table') {
+    return renderV1CompactSvg(data, theme, options);
+  }
   return renderV1GridSvg(data, theme, options);
 }
 
@@ -382,6 +385,41 @@ function renderV1LeaderboardSvg(data, theme, options = {}) {
     options,
     theme,
     title: 'top by stars',
+    body: repos.length ? rows : text(pad, 70, NO_REPOS, 'mut', 'font-size="12"'),
+  });
+}
+
+/**
+ * 6. COMPACT: dense single-line-per-repo ledger for tight READMEs.
+ */
+function renderV1CompactSvg(data, theme, options = {}) {
+  const width = resolveCardWidth(options.width);
+  const pad = padX(width);
+  const inner = width - pad * 2;
+  const repos = (data.repos || []).slice(0, 6);
+  const rowH = 28;
+  const startY = 48;
+  const height = repos.length ? startY + repos.length * rowH + 6 : 96;
+  const metaW = width <= 440 ? 150 : Math.min(inner * 0.52, 240);
+
+  const rows = repos.map((repo, i) => {
+    const y = startY + i * rowH;
+    const swatch = repo.primaryLanguage?.color || theme.secondaryText;
+    const facts = repoFacts(repo, theme, { language: width >= 540, time: true });
+    return `
+      ${i > 0 ? hairline(pad, y - 6, width - pad, y - 6, theme) : ''}
+      <rect x="${pad}" y="${y + 4}" width="8" height="8" rx="2" fill="${swatch}" />
+      ${repoName(pad + 14, y + 12, repo.name, inner - metaW - 22, 12)}
+      ${metaRow({ x: width - pad, y: y + 12, end: true, maxWidth: metaW, gap: 10, items: facts })}`;
+  }).join('');
+
+  return reposCardShell({
+    width,
+    height,
+    options,
+    theme,
+    title: 'repositories',
+    badgeText: repos.length ? `${repos.length} compact` : null,
     body: repos.length ? rows : text(pad, 70, NO_REPOS, 'mut', 'font-size="12"'),
   });
 }

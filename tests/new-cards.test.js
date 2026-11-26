@@ -8,6 +8,7 @@ import { terminalCard } from '../src/cards/terminal/index.js';
 import { profileCard } from '../src/cards/profile/index.js';
 import { statsCard } from '../src/cards/stats/index.js';
 import { languagesCard } from '../src/cards/languages/index.js';
+import { reposCard } from '../src/cards/repos/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -178,4 +179,20 @@ test('languages bars layout renders valid horizontal progress bars XML', () => {
   assertValidXml(svg);
   assert.ok(svg.includes('TypeScript'));
   assert.ok(svg.includes('12 repos'));
+});
+
+test('repos compact layout renders dense single-line ledger XML', () => {
+  const svg = reposCard.renderSvg(
+    {
+      repos: [
+        { name: 'customReadmeSVG', stargazerCount: 128, forkCount: 24, primaryLanguage: { name: 'JavaScript', color: '#f1e05a' }, pushedAt: new Date().toISOString() },
+        { name: 'neural-canvas', stargazerCount: 65, forkCount: 8, primaryLanguage: { name: 'Rust', color: '#dea584' }, pushedAt: new Date().toISOString() },
+      ],
+    },
+    themes.dark,
+    { username: 'cubewin07', layout: 'compact' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('customReadmeSVG'));
+  assert.ok(svg.includes('2 compact'));
 });

@@ -403,7 +403,7 @@ const CARDS_CONFIG = [
   {
     id: 'repos',
     card: reposCard,
-    layouts: ['grid', 'featured', 'spotlight', 'timeline', 'leaderboard'],
+    layouts: ['grid', 'featured', 'spotlight', 'timeline', 'leaderboard', 'compact'],
   },
   {
     id: 'stats',

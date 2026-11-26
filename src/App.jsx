@@ -396,6 +396,12 @@ function App() {
                   >
                     🏆 Rank Standings
                   </button>
+                  <button
+                    className={`card-type-btn ${repoLayout === 'compact' ? 'active' : ''}`}
+                    onClick={() => setRepoLayout('compact')}
+                  >
+                    📋 Compact Ledger
+                  </button>
                 </div>
               </div>
             )}

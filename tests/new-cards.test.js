@@ -7,6 +7,7 @@ import { activityCard } from '../src/cards/activity/index.js';
 import { terminalCard } from '../src/cards/terminal/index.js';
 import { profileCard } from '../src/cards/profile/index.js';
 import { statsCard } from '../src/cards/stats/index.js';
+import { languagesCard } from '../src/cards/languages/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
@@ -161,4 +162,20 @@ test('stats impact layout renders valid scoreboard XML', () => {
   assertValidXml(svg);
   assert.ok(svg.includes('CONTRIBUTION MIX'));
   assert.ok(svg.includes('1,840'));
+});
+
+test('languages bars layout renders valid horizontal progress bars XML', () => {
+  const svg = languagesCard.renderSvg(
+    {
+      languages: [
+        { name: 'TypeScript', color: '#3178c6', percentage: 62.5, repoCount: 12 },
+        { name: 'Rust', color: '#dea584', percentage: 37.5, repoCount: 4 },
+      ],
+    },
+    themes.dark,
+    { username: 'cubewin07', layout: 'bars' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('TypeScript'));
+  assert.ok(svg.includes('12 repos'));
 });

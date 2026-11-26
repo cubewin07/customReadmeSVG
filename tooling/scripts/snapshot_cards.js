@@ -398,7 +398,7 @@ const CARDS_CONFIG = [
   {
     id: 'languages',
     card: languagesCard,
-    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution'],
+    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution', 'bars'],
   },
   {
     id: 'repos',

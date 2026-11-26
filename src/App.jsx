@@ -335,6 +335,12 @@ function App() {
                     >
                       🚀 Stack Evolution
                     </button>
+                    <button
+                      className={`card-type-btn ${langLayout === 'bars' ? 'active' : ''}`}
+                      onClick={() => setLangLayout('bars')}
+                    >
+                      📊 Horizontal Bars
+                    </button>
                   </div>
                 </div>
 

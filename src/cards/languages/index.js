@@ -54,6 +54,9 @@ export const languagesCard = {
     if (layout === 'evolution' || layout === 'shift' || layout === 'timeline') {
       return renderEvolutionLayout(data, theme, options);
     }
+    if (layout === 'bars' || layout === 'horizontal' || layout === 'progress') {
+      return renderBarsLayout(data, theme, options);
+    }
     return renderDonutLayout(data, theme, options);
   },
 };
@@ -370,6 +373,46 @@ export function renderEvolutionLayout(data, theme, options = {}) {
     body: `
       ${languageTitle(options, theme, width, null, 'language shift')}
       ${list.length ? `${legendItems}${rows}${text(pad, height - 16, fitUi(caption, 11, inner), 'lbl')}` : emptyMessage(pad, 72)}
+    `,
+  });
+}
+
+/**
+ * 6. BARS: Smooth horizontal proportional bars with inline repo counts and percentages.
+ */
+export function renderBarsLayout(data, theme, options = {}) {
+  const count = parseInt(options.langs_count || options.count || '6', 10);
+  const filtered = filterLanguages(data.languages || [], options);
+  const list = filtered.slice(0, Math.min(count, 8));
+  const width = resolveCardWidth(options.width, 495);
+  const pad = padX(width);
+  const inner = width - pad * 2;
+  const rowH = 34;
+  const height = list.length ? 54 + list.length * rowH : 104;
+  const maxPct = Math.max(1, ...list.map((l) => l.percentage || 0));
+
+  const rows = list.map((lang, i) => {
+    const y = 58 + i * rowH;
+    const pct = formatPercent(lang.percentage);
+    const barW = Math.max(4, ((lang.percentage || 0) / maxPct) * inner);
+    const reposText = lang.repoCount ? `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}` : '';
+    const rightMeta = reposText ? `${reposText} · ${pct}` : pct;
+    return `
+      <rect x="${pad}" y="${y - 8.5}" width="8" height="8" rx="2" fill="${lang.color}" />
+      ${text(pad + 13, y, fitUi(lang.name, 11.5, inner - monoWidth(rightMeta, 11) - 24, 600), 'ink', 'font-size="11.5" font-weight="600"')}
+      ${text(width - pad, y, rightMeta, 'mono mut', 'font-size="11" text-anchor="end"')}
+      <rect x="${pad}" y="${y + 6}" width="${inner}" height="7" rx="3.5" fill="${theme.barBg}" />
+      <rect class="ci" x="${pad}" y="${y + 6}" width="${barW.toFixed(1)}" height="7" rx="3.5" fill="${lang.color}" style="animation-delay:${i * 55}ms" />`;
+  }).join('');
+
+  return card({
+    width,
+    height,
+    title: `Top languages${options.username ? ` for ${options.username}` : ''}`,
+    theme,
+    body: `
+      ${languageTitle(options, theme, width, filtered.length ? languageCount(filtered.length) : null, 'language bars')}
+      ${list.length ? rows : emptyMessage(pad, 72)}
     `,
   });
 }

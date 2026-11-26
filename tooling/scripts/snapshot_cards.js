@@ -10,6 +10,7 @@ import { developerCard } from '../../src/cards/developer/index.js';
 import { signatureCard } from '../../src/cards/plates/signature.js';
 import { stackCard } from '../../src/cards/plates/stack.js';
 import { traceCard } from '../../src/cards/plates/trace.js';
+import { rhythmCard } from '../../src/cards/plates/rhythm.js';
 import { themes } from '../../src/svg/theme.js';
 
 let _hasXmllint = null;
@@ -335,6 +336,9 @@ const sampleCommits = (count, oldest, newest) =>
 MOCK_DATA.standard.signature = { ...MOCK_DATA.standard.stats, weeks: STANDARD_WEEKS };
 MOCK_DATA.long.signature = { ...MOCK_DATA.long.stats, weeks: STANDARD_WEEKS };
 MOCK_DATA.empty.signature = MOCK_DATA.empty.stats;
+MOCK_DATA.standard.rhythm = MOCK_DATA.standard.signature;
+MOCK_DATA.long.rhythm = MOCK_DATA.long.signature;
+MOCK_DATA.empty.rhythm = MOCK_DATA.empty.signature;
 
 const withRepoBreakdown = (languages) => languages.map((lang, i) => ({
   ...lang,
@@ -402,6 +406,7 @@ const CARDS_CONFIG = [
   { id: 'signature', card: signatureCard, layouts: ['default'] },
   { id: 'stack', card: stackCard, layouts: ['default'] },
   { id: 'trace', card: traceCard, layouts: ['default'] },
+  { id: 'rhythm', card: rhythmCard, layouts: ['default'] },
 ];
 
 /**

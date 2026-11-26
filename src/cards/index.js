@@ -7,6 +7,7 @@ import developerCard from './developer/index.js';
 import signatureCard from './plates/signature.js';
 import stackCard from './plates/stack.js';
 import traceCard from './plates/trace.js';
+import rhythmCard from './plates/rhythm.js';
 
 // Register all core SVG card plugins
 registerCard(profileCard);
@@ -17,6 +18,7 @@ registerCard(developerCard);
 registerCard(signatureCard);
 registerCard(stackCard);
 registerCard(traceCard);
+registerCard(rhythmCard);
 
 export {
   profileCard,
@@ -27,5 +29,6 @@ export {
   signatureCard,
   stackCard,
   traceCard,
+  rhythmCard,
 };
 

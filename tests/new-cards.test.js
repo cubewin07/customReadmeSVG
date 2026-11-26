@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { rhythmCard } from '../src/cards/plates/rhythm.js';
+import { resolveCard } from '../src/core/cards/registry.js';
+import '../src/cards/index.js';
+import { themes } from '../src/svg/theme.js';
+
+function assertValidXml(svg) {
+  execFileSync('xmllint', ['--noout', '-'], { input: svg, stdio: ['pipe', 'pipe', 'pipe'] });
+}
+
+const sampleWeeks = Array.from({ length: 52 }, (_, w) => ({
+  contributionDays: Array.from({ length: 7 }, (_, d) => ({
+    weekday: d,
+    contributionCount: d === 2 ? 12 : (w + d) % 4 === 0 ? 3 : 0,
+    date: new Date(Date.UTC(2025, 10, 2) + (w * 7 + d) * 86400000).toISOString().slice(0, 10),
+  })),
+}));
+
+test('rhythm plate resolves through registry and aliases', () => {
+  assert.equal(resolveCard('rhythm').id, 'rhythm');
+  assert.equal(resolveCard('cadence').id, 'rhythm');
+  assert.equal(resolveCard('tempo').id, 'rhythm');
+});
+
+test('rhythm plate renders valid XML with weekday peak and handles empty state', () => {
+  const svg = rhythmCard.renderSvg(
+    { login: 'cubewin07', totalContributions: 1200, currentStreak: 8, maxStreak: 24, weeks: sampleWeeks },
+    themes.dark,
+    { username: 'cubewin07' }
+  );
+  assertValidXml(svg);
+  assert.ok(svg.includes('RHYTHM'));
+  assert.ok(svg.includes('TUE'), 'Tuesday is the peak weekday in sampleWeeks');
+  assert.ok(svg.includes('52/52'), 'all 52 weeks are active');
+
+  const empty = rhythmCard.renderSvg({ login: 'ghost', weeks: [] }, themes.light, { username: 'ghost' });
+  assertValidXml(empty);
+  assert.ok(empty.includes('NO CONTRIBUTIONS IN THE LAST 52 WEEKS'));
+});

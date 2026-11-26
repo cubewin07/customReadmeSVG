@@ -83,10 +83,6 @@ export const profileCard = {
   },
 
   renderSvg(data, theme, options = {}) {
-    const isV0 = options.version === 'v0';
-    if (isV0) {
-      return renderV0Svg(data, theme, options);
-    }
     return renderV1Svg(data, theme, options);
   },
 };
@@ -516,10 +512,6 @@ export function renderV1ActivitySvg(data, theme, options = {}) {
       ] })}
     `,
   });
-}
-
-function renderV0Svg(data, theme, options = {}) {
-  return renderV1ClassicSvg(data, resolveTheme(theme, options), options);
 }
 
 export default profileCard;

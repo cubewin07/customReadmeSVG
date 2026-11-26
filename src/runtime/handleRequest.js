@@ -32,7 +32,6 @@ export async function handleRequest(pathname, options = {}) {
 
   const card = resolveCard(cardId);
   const theme = getTheme(query.theme);
-  const version = (query.version || query.v || 'v1').toLowerCase();
 
   const headers = {
     'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -50,7 +49,7 @@ export async function handleRequest(pathname, options = {}) {
   }
 
   const cacheObj = (query.cache === '0' || query.cache === 'false') ? null : sharedCache;
-  const cacheKey = `gh:${card.id}:${username}:${version}`;
+  const cacheKey = `gh:${card.id}:${username}`;
 
   try {
     const data = await card.fetchData(username, {
@@ -59,13 +58,13 @@ export async function handleRequest(pathname, options = {}) {
       ttlMs: card.cacheTtlMs,
     });
 
-    const body = card.renderSvg(data, theme, { username, version, ...query });
+    const body = card.renderSvg(data, theme, { username, ...query });
     return { status: 200, headers, body };
   } catch (err) {
     // Serve last good copy on API errors (stale-while-revalidate)
     const staleData = cacheObj?.getStale ? cacheObj.getStale(cacheKey) : null;
     if (staleData) {
-      const body = card.renderSvg(staleData, theme, { username, version, ...query });
+      const body = card.renderSvg(staleData, theme, { username, ...query });
       return { status: 200, headers, body };
     }
 

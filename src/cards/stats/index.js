@@ -1,7 +1,6 @@
 import { graphql } from '../../core/github/client.js';
 import { STATS_QUERY } from '../../core/github/queries.js';
 import { normalizeStats } from '../../core/github/normalize.js';
-import { escapeXml } from '../../svg/escape.js';
 import { calculateRank } from '../../core/stats/rank.js';
 import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme } from '../../svg/theme.js';
@@ -49,11 +48,6 @@ export const statsCard = {
   },
 
   renderSvg(data, theme, options = {}) {
-    const isV0 = options.version === 'v0';
-
-    if (isV0) {
-      return renderV0Svg(data, theme, options);
-    }
     return renderV1Svg(data, theme, options);
   },
 };
@@ -518,32 +512,6 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
       ${strip}
     `,
   });
-}
-
-function renderV0Svg(data, theme, options = {}) {
-  const username = escapeXml(options.username || 'User');
-  const totalStars = data?.totalStars ?? 0;
-  const totalCommits = data?.totalCommits ?? 0;
-  const totalRepos = data?.totalRepos ?? 0;
-  const followers = data?.followers ?? 0;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180" fill="none">
-  <style>
-    .header { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, sans-serif; font-weight: 700; font-size: 16px; fill: ${theme.title}; }
-    .stat-lbl { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, sans-serif; font-size: 13px; fill: ${theme.secondaryText}; }
-    .stat-val { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, sans-serif; font-weight: 700; font-size: 13px; fill: ${theme.title}; }
-  </style>
-  <rect x="0.5" y="0.5" rx="6" width="479" height="179" fill="${theme.bg}" stroke="${theme.border}"/>
-  <g transform="translate(25, 28)">
-    <text x="0" y="0" class="header">GitHub Stats (${username})</text>
-    <g transform="translate(0, 24)">
-      <text x="0" y="0" class="stat-lbl">Total Stars: <tspan class="stat-val">${totalStars}</tspan></text>
-      <text x="0" y="24" class="stat-lbl">Total Commits: <tspan class="stat-val">${totalCommits}</tspan></text>
-      <text x="0" y="48" class="stat-lbl">Public Repos: <tspan class="stat-val">${totalRepos}</tspan></text>
-      <text x="0" y="72" class="stat-lbl">Followers: <tspan class="stat-val">${followers}</tspan></text>
-    </g>
-  </g>
-</svg>`;
 }
 
 export default statsCard;

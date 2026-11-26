@@ -29,7 +29,6 @@ const CARDS = [
 function App() {
   const [username, setUsername] = useState('cubewin07');
   const [card, setCard] = useState('developer');
-  const [version, setVersion] = useState('v1');
   const [profileLayout, setProfileLayout] = useState('classic');
   const [langLayout, setLangLayout] = useState('polyglot');
   const [repoLayout, setRepoLayout] = useState('grid');
@@ -58,9 +57,6 @@ function App() {
   const path = card === 'profile' ? `/${cleanUser}` : `/${cleanUser}/${card}`;
   
   const params = new URLSearchParams();
-  if (version && card !== 'developer') {
-    params.set('version', version);
-  }
   if (card === 'profile') {
     if (profileLayout) params.set('layout', profileLayout);
   }
@@ -178,25 +174,6 @@ function App() {
                 <button className="preset-btn" onClick={() => setUsername('octocat')}>octocat</button>
                 <button className="preset-btn" onClick={() => setUsername('torvalds')}>torvalds</button>
                 <button className="preset-btn" onClick={() => setUsername('gaearon')}>gaearon</button>
-              </div>
-            </div>
-
-            {/* Card Version Switcher */}
-            <div className="control-group">
-              <label className="control-label">Card Design Version</label>
-              <div className="card-type-grid">
-                <button
-                  className={`card-type-btn ${version === 'v1' ? 'active' : ''}`}
-                  onClick={() => setVersion('v1')}
-                >
-                  v1 (Informative & Modern)
-                </button>
-                <button
-                  className={`card-type-btn ${version === 'v0' ? 'active' : ''}`}
-                  onClick={() => setVersion('v0')}
-                >
-                  v0 (Classic Basic)
-                </button>
               </div>
             </div>
 

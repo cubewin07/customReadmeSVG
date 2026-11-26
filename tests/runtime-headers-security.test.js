@@ -27,7 +27,7 @@ test('handleRequest returns no-store headers for 404 card not found', async () =
 
 test('handleRequest serves last good cached copy on API errors (stale-while-revalidate)', async () => {
   const testUser = 'nonexistent_test_user_xyz_999';
-  const cacheKey = `gh:profile:${testUser}:v1`;
+  const cacheKey = `gh:profile:${testUser}`;
 
   // Pre-seed cache with last good raw GraphQL response
   sharedCache.set(cacheKey, {
@@ -44,7 +44,7 @@ test('handleRequest serves last good cached copy on API errors (stale-while-reva
   }, -1000); // Expired TTL in past
 
   // Request should recover from API error by serving the stale cached copy
-  const res = await handleRequest(`/${testUser}`, { query: { version: 'v1' } });
+  const res = await handleRequest(`/${testUser}`);
   assert.equal(res.status, 200);
   assert.equal(
     res.headers['Cache-Control'],

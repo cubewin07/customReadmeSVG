@@ -81,7 +81,7 @@ test('dossier plate resolves through registry and renders spec grid + empty stat
 test('activity card resolves and renders heatmap, sparkline, and isometric layouts', () => {
   assert.equal(resolveCard('activity').id, 'activity');
   assert.equal(resolveCard('heatmap').id, 'activity');
-  assert.equal(resolveCard('pulse').id, 'activity');
+  assert.equal(resolveCard('calendar').id, 'activity');
 
   const data = { login: 'cubewin07', name: 'Tan Thang Le', totalContributions: 1200, currentStreak: 8, maxStreak: 24, weeks: sampleWeeks };
   for (const layout of ['heatmap', 'sparkline', 'isometric']) {

@@ -9,8 +9,11 @@ import stackCard from './plates/stack.js';
 import traceCard from './plates/trace.js';
 import rhythmCard from './plates/rhythm.js';
 import dossierCard from './plates/dossier.js';
+import pulseCard from './plates/pulse.js';
 import activityCard from './activity/index.js';
 import terminalCard from './terminal/index.js';
+import receiptCard from './receipt/index.js';
+import clockCard from './clock/index.js';
 
 // Register all core SVG card plugins
 registerCard(profileCard);
@@ -23,8 +26,11 @@ registerCard(stackCard);
 registerCard(traceCard);
 registerCard(rhythmCard);
 registerCard(dossierCard);
+registerCard(pulseCard);
 registerCard(activityCard);
 registerCard(terminalCard);
+registerCard(receiptCard);
+registerCard(clockCard);
 
 export {
   profileCard,
@@ -37,7 +43,10 @@ export {
   traceCard,
   rhythmCard,
   dossierCard,
+  pulseCard,
   activityCard,
   terminalCard,
+  receiptCard,
+  clockCard,
 };
 

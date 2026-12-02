@@ -22,7 +22,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const activityCard = {
   id: 'activity',
   title: 'Contribution Activity',
-  aliases: ['heatmap', 'calendar', 'pulse'],
+  aliases: ['heatmap', 'calendar'],
   cacheTtlMs: 3600000,
 
   async fetchData(username, options = {}) {

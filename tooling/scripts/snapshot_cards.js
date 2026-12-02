@@ -14,6 +14,9 @@ import { rhythmCard } from '../../src/cards/plates/rhythm.js';
 import { dossierCard } from '../../src/cards/plates/dossier.js';
 import { activityCard } from '../../src/cards/activity/index.js';
 import { terminalCard } from '../../src/cards/terminal/index.js';
+import { receiptCard } from '../../src/cards/receipt/index.js';
+import { pulseCard } from '../../src/cards/plates/pulse.js';
+import { clockCard } from '../../src/cards/clock/index.js';
 import { themes } from '../../src/svg/theme.js';
 
 let _hasXmllint = null;
@@ -388,6 +391,12 @@ MOCK_DATA.long.trace = {
     .map((repo, i) => ({ name: `${repo.name}-${i}`, language: repo.primaryLanguage, commitCount: 8493 - i * 500, commitDates: sampleCommits(60, 360, 1) })),
 };
 MOCK_DATA.empty.trace = { login: 'ghost', name: 'ghost', repos: [] };
+for (const key of ['standard', 'long', 'empty']) {
+  MOCK_DATA[key].receipt = MOCK_DATA[key].signature;
+  MOCK_DATA[key].pulse = MOCK_DATA[key].signature;
+  const trace = MOCK_DATA[key].trace;
+  MOCK_DATA[key].clock = { login: trace.login, name: trace.name, commitDates: trace.repos.flatMap((r) => r.commitDates || []) };
+}
 
 const CARDS_CONFIG = [
   {
@@ -422,6 +431,9 @@ const CARDS_CONFIG = [
   { id: 'dossier', card: dossierCard, layouts: ['default'] },
   { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric', 'radial'] },
   { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'gitlog', 'htop'] },
+  { id: 'receipt', card: receiptCard, layouts: ['default'] },
+  { id: 'pulse', card: pulseCard, layouts: ['default'] },
+  { id: 'clock', card: clockCard, layouts: ['clock', 'punchcard'] },
 ];
 
 /**

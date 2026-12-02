@@ -16,7 +16,7 @@ Dynamic, extensible SVG card generator for GitHub profile READMEs, powered by th
 * **GraphQL Data Layer**: Efficiently fetches profile, repository, language byte count, and metric data via GitHub GraphQL API.
 * **Pluggable Caching**: Built-in memory cache engine with customizable TTLs to stay well within GitHub API rate limits.
 * **Dev Server Middleware**: Seamless local development experience serving raw SVG requests directly via Vite dev server.
-* **Theme System**: Supports built-in color themes (`dark`, `light`, `radical`, `nord`, `gruvbox`, `dracula`, `tokyonight`, `catppuccin`, `synthwave`).
+* **Theme System**: 16 built-in themes, plus `accent` and transparent background overrides. See Query Parameters below.
 
 ---
 
@@ -109,10 +109,31 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 | `/:user/languages` | Top Languages | 6 Hours | Top 5–8 programming languages aggregated by byte size with color dots & percentages |
 | `/:user/repos` | Top Repositories | 2 Hours | Top 6 public non-fork repositories ordered by stargazers |
 | `/:user/stats` | GitHub Stats | 1 Hour | Total stars earned, total forks, commit contributions, repo count, & followers |
+| `/:user/pulse` | Pulse Plate | 1 Hour | Daily contributions drawn as an ECG trace, with a peak marker and a rhythm reading (steady, variable or bursty) |
+| `/:user/rhythm` | Rhythm Plate | 1 Hour | Weekday distribution beside a 52-week volume equaliser |
+| `/:user/dossier` | Dossier Plate | 1 Hour | Spec sheet: stack, flagship repo, tenure and activity |
+| `/:user/activity` | Contribution Activity | 1 Hour | A year of contributions as a heatmap, radial year ring, pulse curve or isometric city |
+| `/:user/clock` | Commit Clock | 2 Hours | Which hours you commit in, as a 24-hour clock or a weekday-by-hour punchcard, with a persona (early bird, night owl) |
+| `/:user/terminal` | Developer Terminal | 1 Hour | Your profile as `neofetch`, `git log` or `htop` |
+| `/:user/receipt` | Year Receipt | 1 Hour | A thermal receipt for your year, itemised, with a barcode made of your weekly commits |
 
 ### Query Parameters
 
-* `theme`: `dark` | `light` | `radical` | `nord` | `gruvbox` | `dracula` | `tokyonight` | `catppuccin` | `synthwave` (Default: `dark`)
+* `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt` and the receipt to thermal paper; other cards default to `light`.
+* `layout`: Pick a design for cards that have several:
+  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact`
+  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars`
+  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric`
+  * `clock`: `clock` | `punchcard`
+  * `terminal`: `neofetch` | `gitlog` | `htop`
+* `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
+* `bg`: Set `?bg=transparent` to drop the card background
+* `width`: `405` or `830` for half and full README width on standard cards
+* `tz`: Time zone for the commit clock, as an offset (`7`, `-5`, `5.5`, `UTC+13`) or an IANA name (`Asia/Ho_Chi_Minh`). Defaults to UTC.
+* `name`: Display name override for the signature, dossier and receipt cards
+* `langs_count`: Number of languages on the languages card (Default: `8`)
 * `role`: Custom role / title override for the Developer Showcase card (e.g. `?role=Senior+Software+Engineer`)
 * `status`: Custom status message for the Developer Showcase card (e.g. `?status=Shipping+v2.0+🚀`)
 * `bio`: Custom focus description override for the Developer Showcase card

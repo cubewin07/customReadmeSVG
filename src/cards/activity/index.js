@@ -94,16 +94,20 @@ export function renderHeatmapLayout(data, theme, options = {}) {
   const recent = a.weeks.slice(-weeksShown);
   const pitch = (inner + 2) / weeksShown;
   let lastMonth = '';
-  const monthMarkers = recent.map((w, idx) => {
+  const placed = [];
+  recent.forEach((w, idx) => {
     const iso = w?.contributionDays?.[0]?.date || '';
     const match = /^\d{4}-(\d{2})/.exec(iso);
     const label = match ? MONTHS[Number(match[1]) - 1] : '';
-    if (!label || label === lastMonth) return '';
+    if (!label || label === lastMonth) return;
     lastMonth = label;
     const x = pad + (weeksShown - recent.length + idx) * pitch;
-    if (x > width - pad - 22) return '';
-    return text(x.toFixed(1), 54, label, 'lbl');
-  }).join('');
+    if (x > width - pad - 22) return;
+    // A partial leading month gives way to the full month right after it.
+    if (placed.length && x - placed[placed.length - 1].x < 26) placed.pop();
+    placed.push({ x, label });
+  });
+  const monthMarkers = placed.map(({ x, label }) => text(x.toFixed(1), 54, label, 'lbl')).join('');
 
   const legendY = gridY + grid.height + 16;
   const ruleY = legendY + 10;

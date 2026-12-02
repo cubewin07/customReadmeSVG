@@ -93,7 +93,7 @@ export function renderNeofetchLayout(data, theme, options = {}) {
   const t = extractTerminalFields(data, options);
   const width = resolveCardWidth(options.width, 495);
   const pad = padX(width);
-  const height = 228;
+  const height = 240;
 
   // Left 7x7 emblem built from the user's real last 7 weeks of contributions
   const recent7 = t.weeks.slice(-7);
@@ -105,7 +105,7 @@ export function renderNeofetchLayout(data, theme, options = {}) {
   const cellGap = 3;
   const gridSpan = 7 * cellSize + 6 * cellGap;
   const gridX = pad;
-  const gridY = 66;
+  const gridY = 76;
 
   let emblem = '';
   for (let col = 0; col < 7; col++) {
@@ -134,7 +134,7 @@ export function renderNeofetchLayout(data, theme, options = {}) {
   ];
 
   const infoSvg = rows.map(([key, val], idx) => {
-    const y = 84 + idx * 18;
+    const y = 104 + idx * 18;
     const keyText = `${key}:`;
     const keyW = monoWidth(keyText, 11) + 6;
     return `
@@ -144,7 +144,7 @@ export function renderNeofetchLayout(data, theme, options = {}) {
 
   // Bottom terminal 8-color swatch bar
   const palette = [theme.accent, theme.title, ...levels.slice(1, 5), theme.secondaryText, theme.text].slice(0, 8);
-  const swatchY = 196;
+  const swatchY = 212;
   const swatches = palette.map((c, i) =>
     `<rect x="${infoX + i * 16}" y="${swatchY}" width="12" height="10" rx="2" fill="${c}" />`
   ).join('');
@@ -159,8 +159,8 @@ export function renderNeofetchLayout(data, theme, options = {}) {
       ${text(pad, 52, `$ neofetch --user ${fitMono(t.login, 11, width - pad * 2 - 130)}`, 'mono mut', 'font-size="11"')}
       ${emblem}
       ${text(gridX, gridY + gridSpan + 16, 'last 7w matrix', 'mono mut', 'font-size="9.5"')}
-      ${text(infoX, 60, fitMono(promptHeader, 12, infoW), 'mono', `font-size="12" font-weight="700" fill="${theme.accent}"`)}
-      ${hairline(infoX, 67, Math.min(width - pad, infoX + monoWidth(promptHeader, 12) + 8), 67, theme)}
+      ${text(infoX, 80, fitMono(promptHeader, 12, infoW), 'mono', `font-size="12" font-weight="700" fill="${theme.accent}"`)}
+      ${hairline(infoX, 87, Math.min(width - pad, infoX + monoWidth(promptHeader, 12) + 8), 87, theme)}
       ${infoSvg}
       ${swatches}
     `,

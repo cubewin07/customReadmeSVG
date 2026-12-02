@@ -59,7 +59,8 @@ export const dossierCard = {
     const topLangs = Array.isArray(data?.topLanguages) ? data.topLanguages.slice(0, 3) : [];
     const stackLabel = topLangs.length ? topLangs.map((l) => l.name).join(' / ') : 'NONE';
     const topRepoName = data?.topRepo?.name || 'NONE';
-    const location = (data?.location || '').trim() || 'UNSPECIFIED';
+    const location = (data?.location || '').trim();
+    const createdLabel = createdYear ? `SINCE ${createdYear}` : 'ON GITHUB';
     const company = (data?.company || '').trim() || 'INDEPENDENT';
     const reposCount = formatCompact(data?.repositories || 0);
     const starsCount = formatCompact(data?.totalStars || 0);
@@ -76,7 +77,9 @@ export const dossierCard = {
       { label: 'FLAGSHIP REPOSITORY', value: topRepoName.toUpperCase() },
       { label: 'REPOS / STARS', value: `${reposCount} / ${starsCount}` },
       { label: 'ORGANIZATION', value: company.toUpperCase() },
-      { label: 'LOCATION', value: location.toUpperCase() },
+      location
+        ? { label: 'LOCATION', value: location.toUpperCase() }
+        : { label: 'MEMBER', value: createdLabel },
       { label: 'FOLLOWERS / 12M ACTIVITY', value: `${followersCount} / ${totalContribs}` },
     ];
 

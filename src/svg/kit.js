@@ -46,7 +46,9 @@ export function formatCount(value) {
 
 export function formatPercent(value) {
   const num = Number(value) || 0;
-  return `${Number.isInteger(num) ? num : num.toFixed(1).replace(/\.0$/, '')}%`;
+  if (num <= 0) return '0%';
+  if (num >= 99.95) return '100%';
+  return `${num.toFixed(1)}%`;
 }
 
 export function text(x, y, content, cls = '', extra = '') {

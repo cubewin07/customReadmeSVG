@@ -229,7 +229,7 @@ export function renderListLayout(data, theme, options = {}) {
     const y = 58 + i * rowH;
     const repos = lang.repoCount ? `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}` : '';
     const months = lang.lastUsedMonthsAgo;
-    const recency = months === undefined || months === null ? '' : months <= 1 ? 'Recent' : `${months}mo ago`;
+    const recency = months === undefined || months === null ? '' : months <= 1 ? 'active now' : `${months}mo ago`;
     const meta = [repos, recency].filter(Boolean).join(' · ');
     return `
       ${i > 0 ? hairline(pad, y - 20, width - pad, y - 20, theme) : ''}
@@ -318,9 +318,9 @@ export function renderEvolutionLayout(data, theme, options = {}) {
   const height = list.length ? 102 + list.length * rowH : 104;
 
   const nameW = width <= 440 ? 84 : 112;
-  const deltaW = 52;
-  const trackX = pad + nameW;
-  const trackW = inner - nameW - deltaW;
+  const deltaW = 62;
+  const trackX = pad + nameW + 6;
+  const trackW = inner - nameW - deltaW - 12;
   const maxShare = Math.max(1, ...list.flatMap((l) => [l.percentage, l.recentShare ?? l.percentage]));
   const px = (share) => trackX + (share / maxShare) * trackW;
 
@@ -331,7 +331,7 @@ export function renderEvolutionLayout(data, theme, options = {}) {
     const delta = Math.round((recent - allTime) * 10) / 10;
     const a = px(allTime);
     const b = px(recent);
-    const deltaLabel = !hasRecent ? formatPercent(allTime) : delta === 0 ? 'no change' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)}`;
+    const deltaLabel = !hasRecent ? formatPercent(allTime) : delta === 0 ? 'no change' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(1)}`;
     return `
       ${text(pad, y, fitUi(lang.name, 11.5, nameW - 8), 'ink', 'font-size="11.5"')}
       <line x1="${trackX}" y1="${y - 4}" x2="${trackX + trackW}" y2="${y - 4}" stroke="${theme.barBg}" stroke-width="2" stroke-linecap="round" />

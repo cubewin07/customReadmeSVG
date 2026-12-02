@@ -33,14 +33,14 @@ test('Languages compact variant renders clean ~110px stacked bar and legend with
   const svg = languagesCard.renderSvg(mockLanguagesData, themes.dark, { layout: 'compact' });
   assertValidXml(svg);
   assert.ok(svg.includes('height="110"') || svg.includes('height="115"') || svg.includes('height="120"'), 'Height should be compact ~110px');
-  assert.ok(svg.includes('TypeScript') && svg.includes('50%'), 'Must show top language and percentage');
+  assert.ok(svg.includes('TypeScript') && svg.includes('50.0%'), 'Must show top language and percentage');
   assert.ok(!svg.includes('KB') && !svg.includes('MB'), 'Must not have inline KB/MB clutter');
 });
 
 test('Languages donut variant renders center top-language hole callout, top-5 legend, and Other percentage', () => {
   const svg = languagesCard.renderSvg(mockLanguagesData, themes.dark, { layout: 'donut' });
   assertValidXml(svg);
-  assert.ok(svg.includes('TypeScript') && svg.includes('50%'), 'Must render top language in donut');
+  assert.ok(svg.includes('TypeScript') && svg.includes('50.0%'), 'Must render top language in donut');
   assert.ok(svg.includes('Other') || svg.includes('languages across'), 'Must render category summary or other percentage');
   assert.ok(svg.includes('stroke-dasharray'), 'Must render SVG donut circle arcs');
 });

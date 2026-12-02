@@ -133,7 +133,7 @@ test('Profile redesign audit assertions: split legend, activity scale, classic h
   // 1. split layout includes language legend percentages inside Bento tile
   const splitSvg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'split' });
   assertValidXml(splitSvg);
-  assert.ok(splitSvg.includes('JavaScript') && splitSvg.includes('55%'), 'Split must include language percentages in legend');
+  assert.ok(splitSvg.includes('JavaScript') && splitSvg.includes('55.0%'), 'Split must include language percentages in legend');
 
   // 2. activity layout includes Less / More heatmap intensity scale legend
   const actSvg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'activity' });

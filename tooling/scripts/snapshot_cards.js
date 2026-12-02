@@ -398,7 +398,7 @@ const CARDS_CONFIG = [
   {
     id: 'languages',
     card: languagesCard,
-    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution', 'bars'],
+    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution', 'bars', 'treemap'],
   },
   {
     id: 'repos',
@@ -420,8 +420,8 @@ const CARDS_CONFIG = [
   { id: 'trace', card: traceCard, layouts: ['default'] },
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },
   { id: 'dossier', card: dossierCard, layouts: ['default'] },
-  { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric'] },
-  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'gitlog'] },
+  { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric', 'radial'] },
+  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'gitlog', 'htop'] },
 ];
 
 /**

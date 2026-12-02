@@ -3,6 +3,7 @@ import { LANGUAGES_QUERY } from '../../core/github/queries.js';
 import { normalizeLanguages } from '../../core/github/normalize.js';
 import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme } from '../../svg/theme.js';
+import { inkOn } from '../../svg/plate.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import {
   card,
@@ -42,7 +43,10 @@ export const languagesCard = {
     const theme = resolveTheme(rawTheme, options);
     const layout = (options.layout || 'donut').toLowerCase();
 
-    if (layout === 'polyglot' || layout === 'treemap' || layout === 'mosaic') {
+    if (layout === 'treemap' || layout === 'blocks') {
+      return renderTreemapLayout(data, theme, options);
+    }
+    if (layout === 'polyglot' || layout === 'mosaic') {
       return renderPolyglotLayout(data, theme, options);
     }
     if (layout === 'compact' || layout === 'mini') {
@@ -418,3 +422,100 @@ export function renderBarsLayout(data, theme, options = {}) {
 }
 
 export default languagesCard;
+
+/** Squarified treemap: lays out weights in rows that keep cells close to square. */
+export function squarify(items, x, y, w, h) {
+  const total = items.reduce((acc, it) => acc + it.weight, 0);
+  if (!items.length || total <= 0 || w <= 0 || h <= 0) return [];
+  const scale = (w * h) / total;
+  const queue = items.map((it) => ({ ...it, area: it.weight * scale }));
+  const out = [];
+  let rx = x;
+  let ry = y;
+  let rw = w;
+  let rh = h;
+
+  const worst = (row, side) => {
+    const sum = row.reduce((acc, r) => acc + r.area, 0);
+    const max = Math.max(...row.map((r) => r.area));
+    const min = Math.min(...row.map((r) => r.area));
+    return Math.max((side * side * max) / (sum * sum), (sum * sum) / (side * side * min));
+  };
+
+  while (queue.length) {
+    const side = Math.min(rw, rh);
+    const row = [queue.shift()];
+    while (queue.length && worst([...row, queue[0]], side) <= worst(row, side)) row.push(queue.shift());
+    const sum = row.reduce((acc, r) => acc + r.area, 0);
+    if (rw >= rh) {
+      const colW = sum / rh;
+      let cy = ry;
+      for (const r of row) {
+        const ch = r.area / colW;
+        out.push({ ...r, x: rx, y: cy, w: colW, h: ch });
+        cy += ch;
+      }
+      rx += colW;
+      rw -= colW;
+    } else {
+      const rowH = sum / rw;
+      let cx = rx;
+      for (const r of row) {
+        const cw = r.area / rowH;
+        out.push({ ...r, x: cx, y: ry, w: cw, h: rowH });
+        cx += cw;
+      }
+      ry += rowH;
+      rh -= rowH;
+    }
+  }
+  return out;
+}
+
+/**
+ * 7. TREEMAP: area is share of code, largest language in the top-left corner.
+ */
+export function renderTreemapLayout(data, theme, options = {}) {
+  const count = parseInt(options.langs_count || options.count || '8', 10);
+  const filtered = filterLanguages(data.languages || [], options);
+  const width = resolveCardWidth(options.width, 495);
+  const pad = padX(width);
+  const inner = width - pad * 2;
+  const mapY = 46;
+  const mapH = width >= 700 ? 210 : 168;
+  const shown = withOther(filtered, Math.max(3, Math.min(count, 12)), theme).filter((l) => l.percentage > 0);
+  const height = shown.length ? mapY + mapH + 22 : 100;
+  const gap = 3;
+
+  const cells = squarify(
+    shown.map((l) => ({ ...l, weight: l.percentage })),
+    pad, mapY, inner + gap, mapH + gap,
+  ).map((c, i) => {
+    const w = Math.max(0, c.w - gap);
+    const h = Math.max(0, c.h - gap);
+    const fill = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : theme.secondaryText;
+    const ink = /^#[0-9a-f]{6}$/i.test(fill) ? inkOn(fill) : theme.text;
+    const big = w >= 92 && h >= 46;
+    const fits = w >= 46 && h >= 28;
+    const nameSize = big ? 13 : 10.5;
+    const label = fits
+      ? `${text((c.x + 8).toFixed(1), (c.y + (big ? 20 : 15)).toFixed(1), fitUi(c.name, nameSize, w - 14, 600), '', `font-size="${nameSize}" font-weight="600" fill="${ink}"`)}
+         ${h >= (big ? 46 : 34) ? text((c.x + 8).toFixed(1), (c.y + h - 8).toFixed(1), formatPercent(c.percentage), 'mono', `font-size="${big ? 18 : 10.5}" font-weight="700" fill="${ink}"`) : ''}`
+      : '';
+    return `<g class="ci treemap-cell" style="animation-delay:${i * 70}ms">
+      <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" />
+      ${label}
+    </g>`;
+  }).join('');
+
+  return card({
+    width,
+    height,
+    title: 'Top languages as a treemap',
+    theme,
+    body: `
+      ${languageTitle(options, theme, width, languageCount(filtered.length), 'treemap')}
+      ${shown.length ? cells : emptyMessage(pad, 76)}
+    `,
+  });
+}

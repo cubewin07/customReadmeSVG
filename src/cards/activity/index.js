@@ -7,6 +7,7 @@ import { resolveCardWidth } from '../../svg/layout.js';
 import {
   card,
   contributionGrid,
+  fitMono,
   formatCount,
   hairline,
   heatLegend,
@@ -44,6 +45,9 @@ export const activityCard = {
     }
     if (layout === 'isometric' || layout === 'iso' || layout === '3d') {
       return renderIsometricLayout(data, theme, options);
+    }
+    if (layout === 'radial' || layout === 'ring' || layout === 'year') {
+      return renderRadialLayout(data, theme, options);
     }
     return renderHeatmapLayout(data, theme, options);
   },
@@ -273,3 +277,91 @@ export function renderIsometricLayout(data, theme, options = {}) {
 }
 
 export default activityCard;
+
+/**
+ * 4. RADIAL: the year as a clock face, one radial tick per day, starting at twelve o'clock.
+ */
+export function renderRadialLayout(data, theme, options = {}) {
+  const a = extractActivity(data, options);
+  const width = resolveCardWidth(options.width, 495);
+  const pad = padX(width);
+  const compact = width <= 440;
+  const outerR = compact ? 92 : 104;
+  const innerR = compact ? 50 : 58;
+  const cx = pad + outerR + 8;
+  const cy = 52 + outerR + 10;
+  const height = Math.round(cy + outerR + 26);
+
+  const days = a.days.slice(-364);
+  const max = Math.max(1, ...days.map((d) => d?.contributionCount || 0));
+  const levels = theme.heatmapLevels || [theme.barBg, theme.accent, theme.accent, theme.accent, theme.accent];
+  const span = outerR - innerR - 6;
+  const n = Math.max(1, days.length);
+
+  const ticks = days.map((day, i) => {
+    const count = day?.contributionCount || 0;
+    const angle = (-90 + (i / n) * 360) * (Math.PI / 180);
+    const ratio = count / max;
+    const len = count > 0 ? 6 + Math.sqrt(ratio) * (span - 6) : 3;
+    const lvl = !count ? 0 : ratio <= 0.25 ? 1 : ratio <= 0.5 ? 2 : ratio <= 0.75 ? 3 : 4;
+    const r1 = innerR + 3;
+    const r2 = r1 + len;
+    const x1 = cx + Math.cos(angle) * r1;
+    const y1 = cy + Math.sin(angle) * r1;
+    const x2 = cx + Math.cos(angle) * r2;
+    const y2 = cy + Math.sin(angle) * r2;
+    const color = lvl ? levels[lvl] : theme.barBg;
+    return `<line class="ci" style="animation-delay:${Math.round(i * 3.2)}ms" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${compact ? 1.4 : 1.6}" stroke-linecap="round" />`;
+  }).join('');
+
+  let lastMonth = '';
+  const monthTicks = days.map((day, i) => {
+    const match = /^\d{4}-(\d{2})-(\d{2})/.exec(day?.date || '');
+    if (!match) return '';
+    const label = MONTHS[Number(match[1]) - 1];
+    if (label === lastMonth) return '';
+    const first = lastMonth === '';
+    lastMonth = label;
+    if ((first && Number(match[2]) > 7) || i > n - 12) return '';
+    const angle = (-90 + (i / n) * 360) * (Math.PI / 180);
+    const lx = cx + Math.cos(angle) * (outerR + 2);
+    const ly = cy + Math.sin(angle) * (outerR + 2) + 3.5;
+    const anchor = Math.abs(Math.cos(angle)) < 0.2 ? 'middle' : Math.cos(angle) > 0 ? 'start' : 'end';
+    return text(lx.toFixed(1), ly.toFixed(1), label.charAt(0), 'mono mut', `font-size="9.5" text-anchor="${anchor}"`);
+  }).join('');
+
+  const hasData = days.some((d) => (d?.contributionCount || 0) > 0);
+  const sideX = cx + outerR + (compact ? 26 : 40);
+  const sideW = width - pad - sideX;
+  const facts = [
+    { label: 'Active days', value: `${a.activeDays}` },
+    { label: 'Current streak', value: `${a.currentStreak}d` },
+    { label: 'Best streak', value: `${a.maxStreak}d` },
+    { label: 'Peak weekday', value: a.busiestDay },
+  ];
+  const factH = (height - 64 - 16) / facts.length;
+  const sideSvg = facts.map((f, i) => {
+    const y = 64 + i * factH;
+    return `
+      ${i > 0 ? hairline(sideX, y - 12, width - pad, y - 12, theme) : ''}
+      ${text(sideX, y + 4, f.label, 'lbl')}
+      ${text(sideX, y + 26, fitMono(f.value, 18, sideW), 'num', 'font-size="18"')}`;
+  }).join('');
+
+  return card({
+    width,
+    height,
+    title: `${a.name}, a year of contributions as a ring`,
+    theme,
+    body: `
+      ${renderCardHeader({ title: 'year ring', owner: a.login, badgeText: 'last 52 weeks', width, theme })}
+      <circle cx="${cx}" cy="${cy}" r="${innerR}" stroke="${theme.subtleBorder || theme.border}" />
+      <circle cx="${cx}" cy="${cy}" r="${outerR - 2}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="1 4" />
+      <g class="year-ring">${ticks}</g>
+      ${monthTicks}
+      ${text(cx, cy + 4, hasData ? formatCount(a.total) : '0', 'num', `font-size="${compact ? 20 : 24}" text-anchor="middle"`)}
+      ${text(cx, cy + 22, 'contributions', 'lbl', 'text-anchor="middle" font-size="10"')}
+      ${sideSvg}
+    `,
+  });
+}

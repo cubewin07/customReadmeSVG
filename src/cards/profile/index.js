@@ -324,8 +324,8 @@ export function renderV1HeroSvg(data, theme, options = {}) {
   const avatarCy = bannerH + 8;
   const textX = pad + avatarR * 2 + 16;
   const bioLines = p.bio ? wrapText(p.bio, 12.5, inner - 6, 2) : [];
-  const bioY = avatarCy + avatarR + 20;
-  const metaY = bioY + bioLines.length * 17 + (bioLines.length ? 2 : -6);
+  const bioY = avatarCy + avatarR + 24;
+  const metaY = bioLines.length ? bioY + bioLines.length * 17 + 2 : bioY;
   const orgs = p.organizations.map((o) => o.name || o.login).filter(Boolean).slice(0, 2);
   const stripY = metaY + 14;
   const langs = p.topLanguages.slice(0, 5);
@@ -530,7 +530,6 @@ export function renderV1BentoSvg(data, theme, options = {}) {
   const rightX = midX + 14;
   const rightW = width - pad - rightX;
   const splitY = 112;
-  const height = 220;
 
   const langs = p.topLanguages.slice(0, 3);
   const miniWeeks = width <= 440 ? 14 : 18;
@@ -544,6 +543,9 @@ export function renderV1BentoSvg(data, theme, options = {}) {
     theme,
     rx: 1.5,
   });
+  const height = Math.max(220, Math.round(splitY + 30 + grid.height + 30));
+  const aboutLine = p.bio || p.company || p.location || '';
+  const tenureLine = p.tenureText || '';
 
   return card({
     width,
@@ -554,8 +556,8 @@ export function renderV1BentoSvg(data, theme, options = {}) {
       ${renderAvatar({ cx: pad + 20, cy: 40, r: 20, clipId: 'prof-bento-av', uri: p.avatarDataUri, name: p.name, theme })}
       ${text(pad + 50, 36, fitUi(p.name, 14.5, leftW - 50, 600), 'ink', 'font-size="14.5" font-weight="600"')}
       ${text(pad + 50, 52, fitMono(p.handle, 11, leftW - 50), 'mono mut', 'font-size="11"')}
-      ${text(pad, 78, fitUi(p.bio || p.company || p.location || p.tenureText || 'GitHub Developer', 11, leftW), 'mut', 'font-size="11"')}
-      ${text(pad, 96, fitMono(p.tenureText || (p.location ? p.location : ''), 10.5, leftW), 'mono mut', 'font-size="10.5"')}
+      ${aboutLine ? text(pad, 78, fitUi(aboutLine, 11, leftW), 'mut', 'font-size="11"') : ''}
+      ${tenureLine ? text(pad, aboutLine ? 96 : 80, fitMono(tenureLine, 10.5, leftW), 'mono mut', 'font-size="10.5"') : ''}
       ${hairline(midX, 16, midX, height - 16, theme)}
       ${hairline(pad, splitY, width - pad, splitY, theme)}
       ${text(rightX, 30, 'OVERVIEW', 'mono mut', 'font-size="10" letter-spacing="0.6"')}

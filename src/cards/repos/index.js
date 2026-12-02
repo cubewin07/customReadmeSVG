@@ -92,6 +92,16 @@ function descriptionLines(x, y, description, maxWidth, maxLines, size = 11.5, li
     .join('');
 }
 
+/** Description, or the latest commit subject when the repo has no description. */
+function repoBlurb(x, y, repo, maxWidth, maxLines, size = 11.5, lineHeight = 15.5) {
+  if (repo.description) return descriptionLines(x, y, repo.description, maxWidth, maxLines, size, lineHeight);
+  const commit = repo.lastCommit;
+  if (!commit?.message) return '';
+  const sha = commit.sha ? String(commit.sha).slice(0, 7) : '';
+  const shaW = sha ? monoWidth(sha, size - 1) + 7 : 0;
+  return `${sha ? text(x, y, sha, 'mono ink', `font-size="${size - 1}" fill-opacity="0.75"`) : ''}${text(x + shaW, y, fitUi(commit.message, size, maxWidth - shaW - 6), 'mut', `font-size="${size}"`)}`;
+}
+
 /** Eight weeks of commits as thin bars, so the shape reads without a chart frame. */
 function weeklyBars({ x, y, width, height, bins = [], theme }) {
   const values = bins.length ? bins.slice(-8) : new Array(8).fill(0);
@@ -156,7 +166,10 @@ function renderV1GridSvg(data, theme, options = {}) {
   const cols = width < 450 ? 1 : width >= 800 ? 3 : 2;
   const gutter = 28;
   const colW = (inner - gutter * (cols - 1)) / cols;
-  const rowH = 88;
+  const hasDescriptions = repos.some((r) => r.description);
+  const hasBlurbs = hasDescriptions || repos.some((r) => r.lastCommit?.message);
+  const rowH = hasDescriptions ? 88 : hasBlurbs ? 70 : 56;
+  const metaOffset = rowH - 12;
   const rows = Math.max(1, Math.ceil(repos.length / cols));
   const startY = 44;
   const height = repos.length ? startY + rows * rowH + 4 : 96;
@@ -173,8 +186,8 @@ function renderV1GridSvg(data, theme, options = {}) {
       ${row > 0 && col === 0 ? hairline(pad, y, width - pad, y, theme) : ''}
       ${divider}
       ${repoName(x, y + 22, repo.name, colW)}
-      ${descriptionLines(x, y + 40, repo.description, colW, 2)}
-      ${metaRow({ x, y: y + 76, maxWidth: colW, gap: 10, items: repoFacts(repo, theme) })}`;
+      ${repoBlurb(x, y + 40, repo, colW, 2)}
+      ${metaRow({ x, y: y + metaOffset, maxWidth: colW, gap: 10, items: repoFacts(repo, theme) })}`;
   }).join('');
 
   return reposCardShell({
@@ -218,7 +231,7 @@ function renderV1FeaturedSvg(data, theme, options = {}) {
     return `
       ${i > 0 ? hairline(x - 14, secondaryY + 10, x - 14, secondaryY + 64, theme) : ''}
       ${repoName(x, secondaryY + 22, repo.name, colW, 12.5)}
-      ${text(x, secondaryY + 39, fitUi(repo.description || '', 11, colW - 4), 'mut', 'font-size="11"')}
+      ${repoBlurb(x, secondaryY + 39, repo, colW, 1, 11)}
       ${metaRow({ x, y: secondaryY + 58, maxWidth: colW, gap: 10, items: repoFacts(repo, theme) })}`;
   }).join('');
 
@@ -232,8 +245,8 @@ function renderV1FeaturedSvg(data, theme, options = {}) {
     body: `
       ${repoName(pad, 70, lead.name, inner - barsW - tagW - 16, 16)}
       ${tag ? text(pad + Math.min(uiWidth(lead.name, 16, 600), inner - barsW - tagW - 16) + 8, 70, tag, 'mono mut', 'font-size="11"') : ''}
-      ${weeklyBars({ x: width - pad - barsW, y: 54, width: barsW, height: 18, bins: lead.sparkline, theme })}
-      ${descriptionLines(pad, 90, lead.description, inner, 1, 12)}
+      ${(lead.sparkline || []).some((v) => v > 0) ? weeklyBars({ x: width - pad - barsW, y: 54, width: barsW, height: 18, bins: lead.sparkline, theme }) : ''}
+      ${repoBlurb(pad, 90, lead, inner, 1, 12)}
       ${metaRow({ x: pad, y: 108, maxWidth: inner, gap: 12, items: (lead.topics || []).slice(0, 5).map((t) => ({ text: `#${t}`, mono: true })) })}
       ${shares.length ? shareStrip({ x: pad, y: topicsY, width: inner, items: shares, size: 6, height: 6, theme, className: 'language-bar' }) : ''}
       ${metaRow({ x: pad, y: 150, maxWidth: inner, items: repoFacts(lead, theme, { watchers: true }) })}
@@ -274,6 +287,14 @@ function renderV1SpotlightSvg(data, theme, options = {}) {
   const barsLabelY = commit?.sha ? 170 : 148;
   const barsY = barsLabelY + 6;
   const barsH = height - 16 - barsY;
+  const recentCommits = (lead.sparkline || []).reduce((acc, v) => acc + (v || 0), 0);
+  const leadShares = repoLanguageShares(lead).slice(0, 4);
+  const lowerBlock = recentCommits > 0 || !leadShares.length
+    ? `${text(pad, barsLabelY, 'Commits, last 8 weeks', 'lbl')}
+       ${weeklyBars({ x: pad, y: barsY, width: leftW, height: barsH, bins: lead.sparkline, theme })}`
+    : `${text(pad, barsLabelY, 'Languages', 'lbl')}
+       ${shareStrip({ x: pad, y: barsY, width: leftW, items: leadShares, size: 6, height: 8, theme, className: 'language-bar' })}
+       ${metaRow({ x: pad, y: barsY + 26, maxWidth: leftW, gap: 10, items: leadShares.map((l) => ({ text: `${l.name} ${Math.round(l.percentage)}%`, swatch: l.color })) })}`;
 
   const sideItems = others.map((repo, i) => {
     const y = 44 + i * 58;
@@ -291,11 +312,10 @@ function renderV1SpotlightSvg(data, theme, options = {}) {
     title: 'spotlight',
     body: `
       ${repoName(pad, 66, lead.name, leftW, 15)}
-      ${descriptionLines(pad, 84, lead.description, leftW, 2, 11.5)}
+      ${lead.description ? descriptionLines(pad, 84, lead.description, leftW, 2, 11.5) : text(pad, 84, `Last pushed ${formatRelativeTime(lead.pushedAt || lead.updatedAt) || 'recently'}`, 'mut', 'font-size="11.5"')}
       ${metaRow({ x: pad, y: factsY, maxWidth: leftW, gap: 10, items: repoFacts(lead, theme, { watchers: true, time: false }) })}
       ${commitBlock}
-      ${text(pad, barsLabelY, 'Commits, last 8 weeks', 'lbl')}
-      ${weeklyBars({ x: pad, y: barsY, width: leftW, height: barsH, bins: lead.sparkline, theme })}
+      ${lowerBlock}
       ${hasSide ? hairline(ruleX, 44, ruleX, height - 16, theme) : ''}
       ${sideItems}
     `,

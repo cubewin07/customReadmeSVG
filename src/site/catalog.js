@@ -62,6 +62,7 @@ export const CARDS = [
     id: 'clock', name: 'Commit clock', category: 'activity', isNew: true, blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
     variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }],
   },
+  { id: 'city', name: 'Repo city', category: 'activity', isNew: true, blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true },
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],

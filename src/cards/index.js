@@ -14,6 +14,7 @@ import activityCard from './activity/index.js';
 import terminalCard from './terminal/index.js';
 import receiptCard from './receipt/index.js';
 import clockCard from './clock/index.js';
+import cityCard from './city/index.js';
 
 // Register all core SVG card plugins
 registerCard(profileCard);
@@ -31,6 +32,7 @@ registerCard(activityCard);
 registerCard(terminalCard);
 registerCard(receiptCard);
 registerCard(clockCard);
+registerCard(cityCard);
 
 export {
   profileCard,
@@ -48,5 +50,6 @@ export {
   terminalCard,
   receiptCard,
   clockCard,
+  cityCard,
 };
 

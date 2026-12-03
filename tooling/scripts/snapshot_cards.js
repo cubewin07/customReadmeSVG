@@ -17,6 +17,7 @@ import { terminalCard } from '../../src/cards/terminal/index.js';
 import { receiptCard } from '../../src/cards/receipt/index.js';
 import { pulseCard } from '../../src/cards/plates/pulse.js';
 import { clockCard } from '../../src/cards/clock/index.js';
+import { cityCard } from '../../src/cards/city/index.js';
 import { themes } from '../../src/svg/theme.js';
 
 let _hasXmllint = null;
@@ -397,6 +398,32 @@ for (const key of ['standard', 'long', 'empty']) {
   const trace = MOCK_DATA[key].trace;
   MOCK_DATA[key].clock = { login: trace.login, name: trace.name, commitDates: trace.repos.flatMap((r) => r.commitDates || []) };
 }
+const cityRepo = (name, created, pushed, commits, extra = {}) => ({
+  name, createdAt: daysAgo(created), pushedAt: daysAgo(pushed), commits, stars: 0, openPrs: 0,
+  language: { name: 'JavaScript', color: '#f1e05a' }, ...extra,
+});
+MOCK_DATA.standard.city = {
+  login: 'cubewin07',
+  name: 'Le Tan Thang',
+  repos: [
+    cityRepo('movie-explorer', 520, 110, 1774, { stars: 12 }),
+    cityRepo('financial-management', 240, 1, 285, { openPrs: 2, stars: 1 }),
+    cityRepo('iStats', 160, 6, 156, { language: { name: 'Swift', color: '#F05138' }, openPrs: 1 }),
+    cityRepo('LearningSpringBoot', 500, 440, 460, { language: { name: 'Java', color: '#b07219' } }),
+    cityRepo('animeLog', 110, 2, 62, { language: { name: 'TypeScript', color: '#3178c6' }, openPrs: 1 }),
+    cityRepo('anime-stage', 7, 1, 14, { language: { name: 'Python', color: '#3572A5' } }),
+    cityRepo('csharp-practice', 165, 118, 40, { language: { name: 'C#', color: '#178600' } }),
+    cityRepo('profile', 640, 112, 21, { language: null }),
+  ],
+};
+MOCK_DATA.long.city = {
+  login: 'very-long-username-for-testing-overflow',
+  name: 'Very Long Name',
+  repos: Array.from({ length: 40 }, (_, i) => cityRepo(`an-extremely-long-repository-name-number-${i}`, 900 - i * 20, i * 9, 99999 - i * 2400, {
+    stars: i % 3 ? 0 : 50000, openPrs: i % 4 ? 0 : 120,
+  })),
+};
+MOCK_DATA.empty.city = { login: 'ghost', name: 'ghost', repos: [] };
 
 const CARDS_CONFIG = [
   {
@@ -434,6 +461,7 @@ const CARDS_CONFIG = [
   { id: 'receipt', card: receiptCard, layouts: ['default'] },
   { id: 'pulse', card: pulseCard, layouts: ['default'] },
   { id: 'clock', card: clockCard, layouts: ['clock', 'punchcard'] },
+  { id: 'city', card: cityCard, layouts: ['default'] },
 ];
 
 /**

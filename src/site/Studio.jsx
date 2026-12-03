@@ -10,6 +10,7 @@ const SNIPPETS = [
 ];
 
 const LANG_COUNTS = ['4', '6', '8', '10', '12'];
+const REPO_COUNTS = ['8', '16', '24', '36'];
 
 export default function Studio({ user, baseUrl, selection, onSelect }) {
   const [theme, setTheme] = useState('');
@@ -21,6 +22,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');
   const [langs, setLangs] = useState('8');
+  const [repos, setRepos] = useState('16');
   const [frame, setFrame] = useState('light');
   const [snippet, setSnippet] = useState('markdown');
   const [copied, setCopied] = useState(false);
@@ -42,6 +44,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
     role: opts.has('role') ? role.trim() : '',
     status: opts.has('status') ? status.trim() : '',
     langs_count: opts.has('langs') && langs !== '8' ? langs : '',
+    repos: opts.has('repos') && repos !== '16' ? repos : '',
   };
   const url = `${baseUrl}${cardPath(user, meta.id, params)}`;
   const alt = `${user}'s ${meta.name} card`;
@@ -178,6 +181,17 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
               <div className="segmented">
                 {LANG_COUNTS.map((n) => (
                   <button key={n} type="button" aria-pressed={langs === n} onClick={() => setLangs(n)}>{n}</button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {opts.has('repos') && (
+            <fieldset className="field">
+              <legend>Buildings</legend>
+              <div className="segmented">
+                {REPO_COUNTS.map((n) => (
+                  <button key={n} type="button" aria-pressed={repos === n} onClick={() => setRepos(n)}>{n}</button>
                 ))}
               </div>
             </fieldset>

@@ -486,3 +486,55 @@ export const TRACE_HISTORY_QUERY = `
     }
   }
 `;
+
+/**
+ * CITY_QUERY
+ * Fetches the owner's public, non-fork repositories with the facts the repo city draws:
+ * all-time commits on the default branch, open pull requests, stars, language and dates.
+ * Private repositories are excluded because their names appear on the card.
+ */
+export const CITY_QUERY = `
+  query GetUserCity($login: String!, $first: Int = 60) {
+    user(login: $login) {
+      login
+      name
+      repositories(
+        ownerAffiliations: [OWNER]
+        privacy: PUBLIC
+        isFork: false
+        orderBy: { field: PUSHED_AT, direction: DESC }
+        first: $first
+      ) {
+        totalCount
+        nodes {
+          name
+          createdAt
+          pushedAt
+          stargazerCount
+          primaryLanguage {
+            name
+            color
+          }
+          pullRequests(states: OPEN) {
+            totalCount
+          }
+          defaultBranchRef {
+            target {
+              ... on Commit {
+                history {
+                  totalCount
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    rateLimit {
+      limit
+      cost
+      remaining
+      resetAt
+    }
+  }
+`;

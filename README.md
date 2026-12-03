@@ -114,12 +114,13 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 | `/:user/dossier` | Dossier Plate | 1 Hour | Spec sheet: stack, flagship repo, tenure and activity |
 | `/:user/activity` | Contribution Activity | 1 Hour | A year of contributions as a heatmap, radial year ring, pulse curve or isometric city |
 | `/:user/clock` | Commit Clock | 2 Hours | Which hours you commit in, as a 24-hour clock or a weekday-by-hour punchcard, with a persona (early bird, night owl) |
+| `/:user/city` | Repo City | 2 Hours | Your public repos as an isometric city: height from commits, colour from language, lit windows for a push this week, cranes for open PRs, beacons for stars and vines for repos quiet 90+ days. Repos keep their plot as the city grows |
 | `/:user/terminal` | Developer Terminal | 1 Hour | Your profile as `neofetch`, `git log` or `htop` |
 | `/:user/receipt` | Year Receipt | 1 Hour | A thermal receipt for your year, itemised, with a barcode made of your weekly commits |
 
 ### Query Parameters
 
-* `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt` and the receipt to thermal paper; other cards default to `light`.
+* `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
   * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento`
   * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact`
@@ -133,6 +134,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `width`: `405` or `830` for half and full README width on standard cards
 * `tz`: Time zone for the commit clock, as an offset (`7`, `-5`, `5.5`, `UTC+13`) or an IANA name (`Asia/Ho_Chi_Minh`). Defaults to UTC.
 * `name`: Display name override for the signature, dossier and receipt cards
+* `repos`: Number of buildings on the repo city, 1 to 36 (Default: `16`). With more public repos than this, the ones with the most commits are kept.
 * `langs_count`: Number of languages on the languages card (Default: `8`)
 * `role`: Custom role / title override for the Developer Showcase card (e.g. `?role=Senior+Software+Engineer`)
 * `status`: Custom status message for the Developer Showcase card (e.g. `?status=Shipping+v2.0+🚀`)

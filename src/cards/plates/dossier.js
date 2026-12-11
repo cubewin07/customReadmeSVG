@@ -61,7 +61,9 @@ export const dossierCard = {
     const topRepoName = data?.topRepo?.name || 'NONE';
     const location = (data?.location || '').trim();
     const createdLabel = createdYear ? `SINCE ${createdYear}` : 'ON GITHUB';
-    const company = (data?.company || '').trim() || 'INDEPENDENT';
+    // An empty company field does not make someone independent: fall back to their first org.
+    const firstOrg = Array.isArray(data?.organizations) ? data.organizations.find((o) => o?.name || o?.login) : null;
+    const company = (data?.company || '').trim() || (firstOrg?.name || firstOrg?.login || '').trim() || 'INDEPENDENT';
     const reposCount = formatCompact(data?.repositories || 0);
     const starsCount = formatCompact(data?.totalStars || 0);
     const followersCount = formatCompact(data?.followers || 0);

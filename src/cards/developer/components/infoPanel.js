@@ -110,7 +110,9 @@ export function renderInfoPanel(data, theme) {
   let techKey = '';
   let cx = left;
   let rowIndex = 0;
-  for (const tname of techList) {
+  // Measured languages first, in strip order, so the key reads left to right like the cells.
+  const keyList = [...shares.map((s) => s.name), ...techList.filter((tname) => !shareByName.has(tname))];
+  for (const tname of keyList) {
     const share = shareByName.get(tname);
     const label = share ? `${tname} ${share.pct}%` : tname;
     const w = Math.round(measureText(label, 11.5) * 1.08) + 13;

@@ -42,7 +42,7 @@ export const rhythmCard = {
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const inner = width - pad * 2;
-    const height = 470;
+    const height = 520;
 
     const login = data?.login || options.username || '';
     // The equaliser draws the last 52 weeks; the weekday split and day counts use the whole

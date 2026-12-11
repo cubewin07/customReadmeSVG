@@ -28,24 +28,24 @@ export function normalizeProfile(rawData) {
     languageColor: topRepoNode.primaryLanguage?.color || '#58a6ff',
   } : null;
 
-  // Top Languages
+  // Top Languages: share of all bytes of code across public, non-fork repos, the same measure
+  // the languages card uses. `count` is the number of repos that contain the language.
   const langMap = new Map();
-  const topLangRepos = user.topLanguages?.nodes || repos;
-  for (const r of topLangRepos) {
-    if (r.primaryLanguage?.name) {
-      const name = r.primaryLanguage.name;
-      const color = r.primaryLanguage.color || '#58a6ff';
-      const prev = langMap.get(name) || { name, color, count: 0 };
+  let langBytes = 0;
+  for (const r of user.topLanguages?.nodes || []) {
+    for (const { node, size } of r?.languages?.edges || []) {
+      if (!node?.name || !(size > 0)) continue;
+      const prev = langMap.get(node.name) || { name: node.name, color: node.color || '#58a6ff', count: 0, size: 0 };
       prev.count += 1;
-      langMap.set(name, prev);
+      prev.size += size;
+      langMap.set(node.name, prev);
+      langBytes += size;
     }
   }
-  const topLangList = Array.from(langMap.values()).sort((a, b) => b.count - a.count).slice(0, 3);
-  const totalLangCount = topLangList.reduce((acc, l) => acc + l.count, 0) || 1;
-  const topLanguages = topLangList.map(l => ({
-    ...l,
-    percentage: Math.round((l.count / totalLangCount) * 100),
-  }));
+  const topLanguages = Array.from(langMap.values())
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 5)
+    .map(({ size, ...l }) => ({ ...l, percentage: Math.round((size / langBytes) * 1000) / 10 }));
 
   // Organizations
   const organizations = (user.organizations?.nodes || []).map(org => ({

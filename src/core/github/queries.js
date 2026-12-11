@@ -63,13 +63,18 @@ export const PROFILE_QUERY = `
         ownerAffiliations: [OWNER]
         privacy: PUBLIC
         isFork: false
-        orderBy: { field: STARGAZERS, direction: DESC }
-        first: 10
+        orderBy: { field: PUSHED_AT, direction: DESC }
+        first: 100
       ) {
         nodes {
-          primaryLanguage {
-            name
-            color
+          languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
+            edges {
+              size
+              node {
+                name
+                color
+              }
+            }
           }
         }
       }

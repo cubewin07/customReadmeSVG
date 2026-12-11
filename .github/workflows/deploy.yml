@@ -34,9 +34,12 @@ jobs:
         run: npm ci
 
       - name: Build production bundle
+        # Pages hosts static files under /customReadmeSVG/ and cannot run the card function, so the
+        # site loads its assets from that path and its card previews from Netlify. No token here:
+        # anything passed to a VITE_ build ends up readable in the public bundle.
         env:
-          VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
-          # GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
+          VITE_BASE: /customReadmeSVG/
+          VITE_CARD_ORIGIN: https://lucent-sprite-e50312.netlify.app
         run: npm run build
 
       - name: Upload build artifact for GitHub Pages

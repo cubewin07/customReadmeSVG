@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), vitePluginSvg()],
-    base: '/',
+    // Netlify serves the site at the root. The GitHub Pages build sets VITE_BASE to the repo path.
+    base: env.VITE_BASE || process.env.VITE_BASE || '/',
   };
 })

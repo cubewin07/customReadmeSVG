@@ -101,11 +101,13 @@ export const receiptCard = {
 
     const login = data?.login || options.username || 'developer';
     const name = String(options.name || data?.name || login).toUpperCase();
+    // The barcode prints the last 52 weeks; the totals use the whole calendar, the same 12 months
+    // that totalContributions covers.
     const weeks = Array.isArray(data?.weeks) ? data.weeks.slice(-52) : [];
-    const days = weeks.flatMap((w) => w?.contributionDays || []);
+    const days = (Array.isArray(data?.weeks) ? data.weeks : []).flatMap((w) => w?.contributionDays || []);
     const weeklyTotals = weeks.map((w) => (w?.contributionDays || []).reduce((acc, d) => acc + (d?.contributionCount || 0), 0));
     const activeDays = days.filter((d) => (d?.contributionCount || 0) > 0).length;
-    const total = data?.totalContributions ?? weeklyTotals.reduce((a, b) => a + b, 0);
+    const total = data?.totalContributions ?? days.reduce((acc, d) => acc + (d?.contributionCount || 0), 0);
     const now = new Date();
     const dateLabel = `${String(now.getUTCDate()).padStart(2, '0')} ${MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
     const receiptNo = `#${now.getUTCFullYear()}-${String(total).padStart(5, '0')}`;
@@ -119,7 +121,7 @@ export const receiptCard = {
       ['STARS EARNED', num(data?.totalStars)],
     ];
     const extras = [
-      ['ACTIVE DAYS', `${activeDays} / ${days.length || 364}`],
+      ['ACTIVE DAYS', `${activeDays} / ${days.length || 365}`],
       ['CURRENT STREAK', `${data?.currentStreak ?? 0} D`],
       ['LONGEST STREAK', `${data?.maxStreak ?? 0} D`],
       ['BEST MONTH', best],
@@ -138,7 +140,7 @@ export const receiptCard = {
     parts.push(plateText(INNER_X, y, `RECEIPT ${receiptNo}`, 'm ink', 'font-size="12"'));
     parts.push(plateText(INNER_X + INNER_W, y, dateLabel, 'm ink', 'font-size="12" text-anchor="end"'));
     y += 18;
-    parts.push(plateText(INNER_X, y, 'PERIOD: LAST 52 WEEKS', 'm mut', 'font-size="11"'));
+    parts.push(plateText(INNER_X, y, 'PERIOD: LAST 12 MONTHS', 'm mut', 'font-size="11"'));
     y += 14;
     parts.push(rule(y, theme));
     y += 26;

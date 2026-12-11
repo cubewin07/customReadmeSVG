@@ -45,8 +45,10 @@ export const rhythmCard = {
     const height = 470;
 
     const login = data?.login || options.username || '';
+    // The equaliser draws the last 52 weeks; the weekday split and day counts use the whole
+    // calendar, the same 12 months that totalContributions covers.
     const weeks = Array.isArray(data?.weeks) ? data.weeks.slice(-52) : [];
-    const days = weeks.flatMap((w) => w?.contributionDays || []);
+    const days = (Array.isArray(data?.weeks) ? data.weeks : []).flatMap((w) => w?.contributionDays || []);
 
     const weekdayTotals = new Array(7).fill(0);
     let activeDays = 0;

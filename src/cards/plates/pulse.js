@@ -71,15 +71,18 @@ export const pulseCard = {
     const height = 480;
 
     const login = data?.login || options.username || '';
+    // The trace draws the last 52 weeks; totals and day counts use the whole calendar, the same
+    // 12 months that totalContributions covers.
+    const allDays = (Array.isArray(data?.weeks) ? data.weeks : []).flatMap((w) => w?.contributionDays || []);
     const weeks = Array.isArray(data?.weeks) ? data.weeks.slice(-52) : [];
     const days = weeks.flatMap((w) => w?.contributionDays || []);
     const weeklyTotals = weeks.map((w) => (w?.contributionDays || []).reduce((acc, d) => acc + (d?.contributionCount || 0), 0));
     const sum = weeklyTotals.reduce((a, b) => a + b, 0);
-    const total = data?.totalContributions ?? sum;
+    const total = data?.totalContributions ?? allDays.reduce((acc, d) => acc + (d?.contributionCount || 0), 0);
     const perWeek = weeklyTotals.length ? Math.round(sum / weeklyTotals.length) : 0;
-    const activeDays = days.filter((d) => (d?.contributionCount || 0) > 0).length;
+    const activeDays = allDays.filter((d) => (d?.contributionCount || 0) > 0).length;
     const rhythm = rhythmLabel(weeklyTotals);
-    const peak = days.reduce((best, d) => ((d?.contributionCount || 0) > (best?.contributionCount || 0) ? d : best), null);
+    const peak = allDays.reduce((best, d) => ((d?.contributionCount || 0) > (best?.contributionCount || 0) ? d : best), null);
 
     // Monitor geometry
     const monX = pad;

@@ -29,8 +29,14 @@ export function reveal(node) {
   return () => io.disconnect();
 }
 
-/** Absolute origin the cards are served from, honouring Vite's base path. */
+/**
+ * Absolute origin the cards are served from. Static hosts such as GitHub Pages cannot run the card
+ * function, so their build sets VITE_CARD_ORIGIN to the Netlify deployment; otherwise the cards
+ * come from this site, honouring Vite's base path.
+ */
 export function getBaseUrl() {
+  const cardOrigin = import.meta.env.VITE_CARD_ORIGIN;
+  if (cardOrigin) return String(cardOrigin).replace(/\/$/, '');
   if (typeof window === 'undefined') return '';
   const base = import.meta.env.BASE_URL || '/';
   if (base === '/' || base === './') return window.location.origin;

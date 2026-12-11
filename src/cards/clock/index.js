@@ -237,7 +237,7 @@ function renderPunchcard(data, theme, options) {
   const axis = [0, 3, 6, 9, 12, 15, 18, 21].map((h) =>
     text((gridX + h * pitch + pitch / 2).toFixed(1), axisY, String(h).padStart(2, '0'), 'mono mut', 'font-size="9.5" text-anchor="middle"')).join('');
   const ruleY = axisY + 12;
-  const height = ruleY + 34;
+  const height = Math.round(ruleY + 34);
   const line = stats.total
     ? `${who.name} · peak ${hourLabel(stats.peakHour)} · ${WEEKDAYS[stats.busiestDay]} busiest · ${pct(stats.weekendShare)} on weekends`
     : who.blurb;

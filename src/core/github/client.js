@@ -65,8 +65,13 @@ export async function graphql(query, variables = {}, options = {}) {
       { headers, timeout: 10000 }
     );
 
-    if (response.data.errors && response.data.errors.length > 0) {
-      const errMessage = response.data.errors.map(e => e.message).join('; ');
+    // A token without an optional scope (read:org for organizations) still gets the rest of the
+    // data, with the fields it cannot read set to null. Render from that instead of failing.
+    const errors = response.data.errors || [];
+    const onlyScopes = errors.length > 0 && response.data.data
+      && errors.every((e) => e?.type === 'INSUFFICIENT_SCOPES');
+    if (errors.length > 0 && !onlyScopes) {
+      const errMessage = errors.map(e => e.message).join('; ');
       throw new Error(`GitHub GraphQL API Error: ${errMessage}`);
     }
 

@@ -48,7 +48,8 @@ export function normalizeProfile(rawData) {
     .map(({ size, ...l }) => ({ ...l, percentage: Math.round((size / langBytes) * 1000) / 10 }));
 
   // Organizations
-  const organizations = (user.organizations?.nodes || []).map(org => ({
+  // Without read:org the nodes come back null.
+  const organizations = (user.organizations?.nodes || []).filter((org) => org?.login || org?.name).map(org => ({
     name: org.name || org.login,
     login: org.login,
     avatarUrl: org.avatarUrl,

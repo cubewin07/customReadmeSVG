@@ -101,6 +101,20 @@ export const PROFILE_QUERY = `
 `;
 
 /**
+ * PROFILE_QUERY without organizations. Reading organizations needs the read:org scope, and GitHub
+ * rejects the whole query (no data at all) when the token lacks it, so the client retries with this.
+ */
+export const PROFILE_QUERY_WITHOUT_ORGS = PROFILE_QUERY.replace(`
+      organizations(first: 4) {
+        nodes {
+          name
+          avatarUrl
+          login
+        }
+      }
+`, '\n');
+
+/**
  * LANGUAGES_QUERY
  * Fetches owned non-fork repositories (first 100) and top 10 language byte sizes per repository.
  * Includes pageInfo for future pagination support.

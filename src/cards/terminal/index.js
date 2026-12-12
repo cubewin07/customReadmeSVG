@@ -1,5 +1,5 @@
 import { graphql } from '../../core/github/client.js';
-import { PROFILE_QUERY } from '../../core/github/queries.js';
+import { PROFILE_QUERY, PROFILE_QUERY_WITHOUT_ORGS } from '../../core/github/queries.js';
 import { normalizeProfile } from '../../core/github/normalize.js';
 import { resolveTheme } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
@@ -22,6 +22,7 @@ export const terminalCard = {
   async fetchData(username, options = {}) {
     const data = await graphql(PROFILE_QUERY, { login: username }, {
       ...options,
+      fallbackQuery: PROFILE_QUERY_WITHOUT_ORGS,
       cacheKey: options.cacheKey || `gh:terminal:${username}`,
       ttlMs: options.ttlMs || this.cacheTtlMs,
     });

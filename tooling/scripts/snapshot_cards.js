@@ -89,7 +89,7 @@ const STANDARD_WEEKS = Array.from({ length: 53 }, (_, w) => ({
   })),
 }));
 
-const MOCK_DATA = {
+export const MOCK_DATA = {
   standard: {
     profile: {
       login: 'cubewin07',

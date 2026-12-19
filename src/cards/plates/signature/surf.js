@@ -13,6 +13,7 @@ import {
   plateText,
 } from '../../../svg/plate.js';
 import { counter, keyframes } from './motion.js';
+import { letters, longestGap, poseDefs, poses, shark, sun, tailSpray } from './surf-life.js';
 
 const WIDTH = PLATE_WIDTH;
 const HEIGHT = 704;
@@ -20,8 +21,8 @@ const PAD = PLATE_PAD;
 const INNER = WIDTH - PAD * 2;
 const SEA_BOTTOM = 586;
 const METRICS_Y = 648;
-const LOOP = 15;
-const RIDE_DURATION = 13.6;
+const LOOP = 14;
+const RIDE_DURATION = 12.7;
 const FLIP_DURATION = 1.9;
 const SURFER_SCALE = 1.35;
 const SURFER_R = Math.round(25 * SURFER_SCALE);
@@ -552,11 +553,11 @@ function buildWoodblockFoam(wave, { frontFill, foamFill, darkOutline, lightSurfa
   const peakFoam = `
     <g transform="translate(${r1(wave.peakX)},${r1(wave.peakY)}) scale(${s.toFixed(3)})">
       <path d="M-55.6 51.1 C-41.9 30.3 -26.6 12 -8 0 C30 -14 78 2 92 52 C94 59 92 71 86 74 C83 63 81 54 77 52 C73 60 70 68 65 66 C64 56 63 46 57 43 C52 50 50 57 45 54 C45 44 45 35 38 32 C31 39 27 47 21 45 C22 36 21 28 14 26 C7 32 3 38 -3 35 C-2 28 -4 22 -11 22 C-19 28 -25 36 -31 35 C-32 29 -37 32 -42 39 C-47 45 -51 48 -55.6 51.1 Z" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.8 / s).toFixed(2)}" stroke-linejoin="round"/>
-      <circle cx="99" cy="66" r="5.2" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.5 / s).toFixed(2)}"/>
-      <circle cx="80" cy="83" r="3.8" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.4 / s).toFixed(2)}"/>
-      <circle cx="60" cy="77" r="2.9" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.3 / s).toFixed(2)}"/>
-      <circle cx="105" cy="49" r="3.2" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.3 / s).toFixed(2)}"/>
-      <circle cx="42" cy="65" r="2.5" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.2 / s).toFixed(2)}"/>
+      <circle class="surf-drip" cx="99" cy="66" r="5.2" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.5 / s).toFixed(2)}"/>
+      <circle class="surf-drip" cx="80" cy="83" r="3.8" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.4 / s).toFixed(2)}"/>
+      <circle class="surf-drip" cx="60" cy="77" r="2.9" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.3 / s).toFixed(2)}"/>
+      <circle class="surf-drip" cx="105" cy="49" r="3.2" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.3 / s).toFixed(2)}"/>
+      <circle class="surf-drip" cx="42" cy="65" r="2.5" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="${(1.2 / s).toFixed(2)}"/>
     </g>
   `;
 
@@ -570,8 +571,8 @@ function buildWoodblockFoam(wave, { frontFill, foamFill, darkOutline, lightSurfa
   const secondaryFoam = wave.secondaryCrests.map(({ x, y }) => `
     <g transform="translate(${r1(x)},${r1(y)})">
       <path d="M-18 14 C-10 3 -2 -3 11 -3 C23 -3 33 4 38 19 C38 23 35 28 32 27 C31 21 29 17 26 17 C23 22 21 25 18 24 C18 18 17 14 13 13 C9 17 6 21 3 19 C3 14 1 11 -4 11 C-9 14 -13 17 -18 14 Z" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="1.6" stroke-linejoin="round"/>
-      <circle cx="43" cy="24" r="2.7" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="1.2"/>
-      <circle cx="34" cy="33" r="2.1" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="1.1"/>
+      <circle class="surf-drip" cx="43" cy="24" r="2.7" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="1.2"/>
+      <circle class="surf-drip" cx="34" cy="33" r="2.1" fill="${foamFill}" stroke="${edgeStroke}" stroke-width="1.1"/>
     </g>
   `).join('');
 
@@ -593,6 +594,18 @@ function buildRideAnimation(wave, hasPeak) {
   const outerWakeStops = [];
 
   const toPct = (t) => (t / LOOP) * 100;
+  const timeline = [];
+  // He pops a small air off each lesser crest.
+  const hopAt = (x) => wave.secondaryCrests.reduce((lift, crest) => {
+    const u = (x - crest.x + 6) / 128;
+    return u > 0 && u < 1 ? Math.max(lift, 4 * 44 * u * (1 - u)) : lift;
+  }, 0);
+  const strike = (t, x, deg) => {
+    const hop = hopAt(x);
+    const pumping = Math.floor(t / 0.42) % 2 === 0;
+    timeline.push([toPct(t), hop > 10 ? 'grab' : deg > 16 ? 'crouch' : deg < -20 ? 'carve' : pumping ? 'stand' : 'crouch', hop > 10]);
+    return hop;
+  };
   const poseFromSample = (x, sample) => {
     const deg = clamp((sample.angle * 180) / Math.PI, -52, 46);
     const rad = (deg * Math.PI) / 180;
@@ -608,6 +621,7 @@ function buildRideAnimation(wave, hasPeak) {
     const pushCalm = (t, x) => {
       const p = poseFromSample(x, wave.rideSampleAtX(x));
       const pct = toPct(t);
+      p.cy -= strike(t, x, p.deg);
       posStops.push([pct, `transform:translate(${r1(p.cx)}px,${r1(p.cy)}px);opacity:1`]);
       rotStops.push([pct, `transform:rotate(${r1(p.deg)}deg)`]);
       wakeStops.push([pct, `stroke-dashoffset:${r1((1 - p.frac) * 1000)};opacity:1`]);
@@ -628,7 +642,7 @@ function buildRideAnimation(wave, hasPeak) {
       poseFromSample(xEnd, wave.rideSampleAtX(xEnd)),
       poseFromSample(xStart, wave.rideSampleAtX(xStart)),
     );
-    return { posStops, rotStops, wakeStops, outerWakeStops: null, stillPose, flipInfo: null };
+    return { posStops, rotStops, wakeStops, outerWakeStops: null, stillPose, timeline, flipInfo: null };
   }
 
   const launchPt = wave.peak.launchPt;
@@ -637,7 +651,7 @@ function buildRideAnimation(wave, hasPeak) {
   const xLand = clamp(landPt.x, xLaunch + 78, WIDTH - 20);
   const dPre = Math.max(40, xLaunch - xDrop);
   const dPost = Math.max(40, xEnd - xLand);
-  const preFraction = clamp(dPre / (dPre + dPost), 0.12, 0.80);
+  const preFraction = clamp(dPre / (dPre + dPost), 0.12, 0.88);
   const groundDuration = RIDE_DURATION - tDrop - FLIP_DURATION;
   const tLaunch = tDrop + groundDuration * preFraction;
   const tLand = tLaunch + FLIP_DURATION;
@@ -646,6 +660,7 @@ function buildRideAnimation(wave, hasPeak) {
   const pushApproach = (t, x) => {
     const p = poseFromSample(x, wave.rideApproachAtX(x));
     const pct = toPct(t);
+    p.cy -= strike(t, x, p.deg);
     posStops.push([pct, `transform:translate(${r1(p.cx)}px,${r1(p.cy)}px);opacity:1`]);
     rotStops.push([pct, `transform:rotate(${r1(p.deg)}deg)`]);
     wakeStops.push([pct, `stroke-dashoffset:${r1((1 - p.frac) * 1000)};opacity:1`]);
@@ -661,6 +676,8 @@ function buildRideAnimation(wave, hasPeak) {
     const u = i / preSteps;
     pushApproach(tDrop + u * (tLaunch - tDrop), xDrop + dPre * u);
   }
+
+  timeline.push([toPct(tLaunch), 'grab', true]);
 
   // 2. Backflip arc (24 samples — parabolic flight directly off the curling lip + full -360 deg backflip).
   const pLaunch = poseFromSample(xLaunch, wave.rideApproachAtX(xLaunch));
@@ -703,6 +720,7 @@ function buildRideAnimation(wave, hasPeak) {
     const x = xLand + dPost * u;
     const p = poseFromSample(x, wave.rideLandingAtX(x));
     const pct = toPct(t);
+    timeline.push([pct, i < 6 ? 'crouch' : 'carve', false]);
     posStops.push([pct, `transform:translate(${r1(p.cx)}px,${r1(p.cy)}px);opacity:1`]);
     rotStops.push([pct, `transform:rotate(${r1(p.deg - 360)}deg)`]);
     wakeStops.push([pct, `stroke-dashoffset:${r1((1 - p.frac) * 1000)};opacity:1`]);
@@ -724,6 +742,7 @@ function buildRideAnimation(wave, hasPeak) {
     rotStops,
     wakeStops,
     outerWakeStops,
+    timeline,
     stillPose: apexPose || { cx: wave.peakX + 38, cy: Math.max(98, wave.peakY - 96), deg: -176 },
     flipInfo: {
       tDrop,
@@ -1001,6 +1020,35 @@ export function renderSurf(facts, theme) {
     </g>`;
   }
 
+  const accent = isHex(theme.accent) ? theme.accent : '#FF7A2F';
+  const launchPct = ride.flipInfo ? ride.flipInfo.pLaunchPct : 70;
+  const ridePct = (RIDE_DURATION / LOOP) * 100;
+  const sky = sun({
+    cx: WIDTH * 0.5, cy: Math.max(196, nameBaseline - 148), r: 158, launch: launchPct, out: ridePct - 1, loop: LOOP,
+    fill: lightSurface ? safeMix(accent, baseBg, 0.45) : safeMix(accent, baseBg, 0.14), ray: safeMix(baseBg, lightSurface ? accent : barBg, lightSurface ? 0.2 : 0.8),
+  });
+  const word = letters({ name: nameShown, x: PAD - 3, y: nameBaseline, size: nameSize, peakX: wave.peakX, launch: launchPct, loop: LOOP });
+  const riding = poses(ride.timeline, LOOP, {
+    accent: theme.accent, edge: darkOutline, still: ride.flipInfo ? 'grab' : 'stand',
+    standing: `<use href="#surf-rider-body" fill="${darkOutline}" stroke="${darkOutline}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/><use href="#surf-rider-body" fill="${theme.accent}"/>`,
+  });
+  const tail = tailSpray(ride.timeline.map(([pct, , air]) => [pct, `opacity:${air ? 0 : 1}`]).concat([[ridePct, 'opacity:0']]), LOOP, { foam: foamFill, edge: darkOutline });
+
+  // The shark shows up for a real gap of a week or more that he reaches before the launch.
+  const gap = longestGap(facts.days);
+  let fin = null;
+  if (ride.flipInfo && gap.days >= 7 && wave.weekXs[gap.toWeek] + 150 < ride.flipInfo.xLaunch) {
+    const { xDrop, tDrop, xLaunch, tLaunch } = ride.flipInfo;
+    const gapText = `${gap.days} QUIET DAYS`;
+    const gapW = monoTextWidth(gapText, 17) + 22;
+    fin = shark({
+      gap, xs: wave.weekXs, loop: LOOP, fill: safeMix(baseBg, '#000000', lightSurface ? 0.55 : 0.5), edge: lightSurface ? darkOutline : foamFill,
+      yAt: (x) => wave.spline.atX(clamp(x, 0, WIDTH)).y,
+      timeAt: (x) => tDrop + ((x - xDrop) / Math.max(1, xLaunch - xDrop)) * (tLaunch - tDrop),
+      label: (x, y) => `<rect x="${r1(x - gapW / 2)}" y="${r1(y + 20)}" width="${r1(gapW)}" height="28" rx="3" fill="${foamFill}"/>${plateText(r1(x), r1(y + 40), gapText, 'm', `font-size="17" text-anchor="middle" fill="${lightSurface ? darkOutline : frontFill}"`)}`,
+    });
+  }
+
   // Metrics row (original 5 columns; first column uses live synced counter()).
   const staticMetrics = [
     { value: facts.commits.toLocaleString('en-US'), label: 'commits' },
@@ -1064,6 +1112,9 @@ export function renderSurf(facts, theme) {
     ${spray.css}
     ${flagCss}
     ${contribCounter.css}
+    ${sky.css}${word.css}${riding.css}${tail.css}${fin ? fin.css : ''}
+    .surf-drip{transform-box:fill-box;animation:surf-drip 1.5s ease-in infinite}.surf-drip:nth-of-type(2n){animation-delay:-.5s}.surf-drip:nth-of-type(3n){animation-delay:-1s}
+    @keyframes surf-drip{0%{transform:translate(-3px,-10px);opacity:0}25%{opacity:1}100%{transform:translate(5px,34px);opacity:0}}
   `;
 
   // Sculpted poster-grade surfer silhouette scaled 1.35x (~88px tall, center-of-mass at 0,0):
@@ -1078,13 +1129,14 @@ export function renderSurf(facts, theme) {
       <path d="M-41.5 22 Q-14 29.6 18.5 27.2 Q36 25.4 46 15.6 Q34 17.8 14.5 20.6 Q-13.5 21.8 -40 19.4 Z"/>
       <path d="M-25 26.2 Q-29.5 34.2 -38 34.6 Q-31.5 29.2 -33 24.8 Z"/>
     </g>
-    ${contribCounter.defs}
+    ${contribCounter.defs}${poseDefs()}
   `;
 
   const body = `
+    <g clip-path="url(#surf-sea-clip)">${sky.body}</g>
     ${plateText(PAD, 44, roleShown, 'm ink', 'font-size="16"')}
     ${loginShown ? plateText(WIDTH - PAD, 44, loginShown, 'm mut', 'font-size="16" text-anchor="end"') : ''}
-    ${plateText(PAD - 3, nameBaseline, nameShown, 'd ink', `font-size="${r1(nameSize)}"`)}
+    ${word.body}
     <g clip-path="url(#surf-sea-clip)">
       <g class="surf-sw1">
         <path d="${swell1.area}" fill="${sw1Fill}"/>
@@ -1098,6 +1150,7 @@ export function renderSurf(facts, theme) {
         <path d="${swell3.area}" fill="${sw3Fill}"/>
         <path d="${swell3.line}" stroke="${theme.text}" stroke-opacity="0.30" stroke-width="1.8"/>
       </g>
+      ${fin ? fin.fin : ''}
       ${secondaryBodies}
       <path d="${wave.waveArea}" fill="${frontFill}"/>
       <g clip-path="url(#surf-front-clip)" stroke="${contourStroke}">
@@ -1108,15 +1161,16 @@ export function renderSurf(facts, theme) {
       <path class="surf-wake" pathLength="1000" d="${wave.waveLine}" stroke="${theme.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       ${foamOverlay}
       ${ride.outerWakeStops ? `<path class="surf-wake-lip" pathLength="1000" d="${wave.wakeOuterPath}" stroke="${theme.accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${fin ? fin.label : ''}
       ${buildMonthLabels(facts, wave, monthLabelColor)}
     </g>
     ${spray.body}
     <g class="surf-pos">
       <g class="surf-rot">
         <g transform="scale(${SURFER_SCALE})">
-          <use href="#surf-rider-body" fill="${darkOutline}" stroke="${darkOutline}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
+          ${tail.body}
           <use href="#surf-rider-board" fill="${darkOutline}" stroke="${darkOutline}" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round"/>
-          <use href="#surf-rider-body" fill="${theme.accent}"/>
+          ${riding.body}
           <use href="#surf-rider-board" fill="${foamFill}"/>
           <path d="M-34 21.8 Q-8 24.8 18 23.2 Q32 21.8 40 17.8" stroke="${theme.accent}" stroke-width="1.8" stroke-linecap="round"/>
         </g>

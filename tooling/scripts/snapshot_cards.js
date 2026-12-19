@@ -451,7 +451,7 @@ const CARDS_CONFIG = [
     card: developerCard,
     layouts: ['default'],
   },
-  { id: 'signature', card: signatureCard, layouts: ['ridges', 'surf'] },
+  { id: 'signature', card: signatureCard, layouts: ['ridges', 'surf', 'swarm'] },
   { id: 'stack', card: stackCard, layouts: ['default'] },
   { id: 'trace', card: traceCard, layouts: ['default'] },
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },

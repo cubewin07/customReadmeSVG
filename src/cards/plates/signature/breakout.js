@@ -32,6 +32,7 @@ import {
   breakoutLayout,
   simulateBreakout,
 } from './breakout-sim.js';
+import { cracks, letters, power, shake, shards, squash } from './breakout-juice.js';
 
 export { MAX_SIM_ATTEMPTS, breakoutLayout, simulateBreakout };
 
@@ -68,8 +69,8 @@ function brickPalette(theme) {
 
   const tiers = dark
     ? [
-      safeMix(bar, sec, 0.16, bar),
-      safeMix(bar, sec, 0.36, bar),
+      safeMix(bar, sec, 0.42, bar),
+      safeMix(bar, sec, 0.72, bar),
       safeMix(bar, accent, 0.56, accent),
       safeMix(bar, accent, 0.76, accent),
       safeMix(accent, bg, 0.12, accent),
@@ -151,11 +152,11 @@ function buildBallKeyframes(ball, hasBricks) {
   const coastY = clamp(last.y + ((last.y - prev.y) / endDt) * 0.28, MIN_Y, CATCH_Y);
 
   if (hasBricks) {
-    stops.push([pct(PLAY_END + 0.1), `opacity:1;transform:translate(${r1((last.x + coastX) / 2)}px,${r1((last.y + coastY) / 2)}px)`]);
-    stops.push([pct(PLAY_END + 0.38), `opacity:0;transform:translate(${r1(coastX)}px,${r1(coastY)}px)`]);
+    stops.push([pct(last.t + 0.1), `opacity:1;transform:translate(${r1((last.x + coastX) / 2)}px,${r1((last.y + coastY) / 2)}px)`]);
+    stops.push([pct(last.t + 0.38), `opacity:0;transform:translate(${r1(coastX)}px,${r1(coastY)}px)`]);
   } else {
-    stops.push([pct(PLAY_END + 0.05), `opacity:1;transform:translate(${r1(last.x)}px,${r1(last.y)}px)`]);
-    stops.push([pct(PLAY_END + 0.35), `opacity:0;transform:translate(${r1(coastX)}px,${r1(coastY)}px)`]);
+    stops.push([pct(last.t + 0.05), `opacity:1;transform:translate(${r1(last.x)}px,${r1(last.y)}px)`]);
+    stops.push([pct(last.t + 0.35), `opacity:0;transform:translate(${r1(coastX)}px,${r1(coastY)}px)`]);
   }
 
   if (spawned) {
@@ -250,8 +251,11 @@ export function renderBreakout(facts, theme) {
   });
 
   const usedBuckets = new Set();
-  const brickEls = sim.bricks.map((b) => {
-    const bt = clamp(Math.round(b.breakTime * 10) / 10, 0.1, PLAY_END);
+  const breakAt = (b) => clamp(Math.round(b.breakTime * 10) / 10, 0.1, PLAY_END);
+  const boss = sim.peakBrick;
+  const cracked = boss ? cracks(boss, sim.bossHits, pal.peakPip) : { css: '', body: '' };
+  const brickEls = [...sim.bricks].sort((a, b) => a.isPeak - b.isPeak).map((b) => {
+    const bt = breakAt(b);
     usedBuckets.add(bt);
     const bCls = `bk-b${Math.round(bt * 10)}`;
     const tCls = `bk-t${tierOf(b, facts.maxCount)}`;
@@ -259,10 +263,8 @@ export function renderBreakout(facts, theme) {
     const cCls = `bk-c${b.col}`;
     const rx = r1(Math.min(2.4, b.h * 0.22));
     if (b.isPeak) {
-      const pipR = r1(Math.min(b.w, b.h) * 0.29);
-      const diamond = `${r1(b.cx)},${r1(b.cy - pipR)} ${r1(b.cx + pipR)},${r1(b.cy)} ${r1(b.cx)},${r1(b.cy + pipR)} ${r1(b.cx - pipR)},${r1(b.cy)}`;
       const inset = 0.8;
-      return `<g class="bk-k ${tCls} ${bCls} ${cCls}${hCls}"><rect x="${r1(b.x0)}" y="${r1(b.y0)}" width="${r1(b.w)}" height="${r1(b.h)}" rx="${rx}"/><rect class="bk-peak-ring" x="${r1(b.x0 + inset)}" y="${r1(b.y0 + inset)}" width="${r1(Math.max(2, b.w - inset * 2))}" height="${r1(Math.max(2, b.h - inset * 2))}" rx="${rx}" fill="none" stroke="${pal.peakOutline}" stroke-width="2.2"/><polygon points="${diamond}" fill="${pal.peakPip}"/></g>`;
+      return `<g class="bk-k ${tCls} ${bCls} ${cCls}${hCls}"><rect x="${r1(b.x0)}" y="${r1(b.y0)}" width="${r1(b.w)}" height="${r1(b.h)}" rx="${rx}"/><rect class="bk-peak-ring" x="${r1(b.x0 + inset)}" y="${r1(b.y0 + inset)}" width="${r1(Math.max(2, b.w - inset * 2))}" height="${r1(Math.max(2, b.h - inset * 2))}" rx="${rx}" fill="none" stroke="${pal.peakOutline}" stroke-width="2.2"/>${cracked.body}</g>`;
     }
     return `<rect class="bk-k ${tCls} ${bCls} ${cCls}${hCls}" x="${r1(b.x0)}" y="${r1(b.y0)}" width="${r1(b.w)}" height="${r1(b.h)}" rx="${rx}"/>`;
   }).join('');
@@ -281,16 +283,20 @@ export function renderBreakout(facts, theme) {
   ]);
 
   const peakBlinkKf = keyframes('bk-blink', [[0, 'opacity:1'], [50, 'opacity:0.18'], [100, 'opacity:1']]);
-  const nameKf = hasBricks ? keyframes('bk-name', [[0, 'transform:scale(1)'], [pct(13.65), 'transform:scale(1)'], [pct(14.0), 'transform:scale(1.045)'], [pct(14.45), 'transform:scale(1)'], [100, 'transform:scale(1)']]) : '';
   const clearCenterY = Math.round(layout.wallBottom + (PADDLE_Y - layout.wallBottom) * 0.44);
   const clearStats = fitMonoText(`${facts.activeDays.toLocaleString('en-US')} ACTIVE DAYS  /  ${facts.maxStreak} DAY BEST STREAK`, 18, INNER - 60);
   const clearKf = hasBricks ? keyframes('bk-clear', [[0, 'opacity:0;transform:translateY(10px)'], [pct(13.7), 'opacity:0;transform:translateY(10px)'], [pct(13.95), 'opacity:1;transform:translateY(0px)'], [pct(17.05), 'opacity:1;transform:translateY(0px)'], [pct(17.3), 'opacity:0;transform:translateY(-6px)'], [100, 'opacity:0;transform:translateY(10px)']]) : '';
+  const word = letters(layout, sim.bricks, { dim: safeMix(pal.bg, pal.text, 0.2, pal.bar), lit: pal.text, pop: pal.accent });
+  const burst = shards(sim.bricks, 350 - sim.bricks.length, { timeOf: breakAt, colorOf: (b) => (b.isPeak ? pal.accent : pal.tiers[Number(tierOf(b, facts.maxCount)) - 1]) });
+  const gear = power(sim, { accent: pal.accent, ink: safeInkOn(pal.accent), beam: pal.dark ? pal.text : '#FFFFFF', text: pal.text });
   const peakPop = renderPeakPopup(sim, facts, pal);
 
   const ballEls = sim.balls.map((ball, idx) => {
     const pos = sim.posterBalls[idx] || ball.points[0];
     const isHot = idx % 2 === 0;
-    return `<g class="bk-ball bk-ball-${idx}" style="transform:translate(${r1(pos.x)}px,${r1(pos.y)}px)"><circle r="${r1(BALL_R + 2.6)}" fill="${pal.bg}"/><circle r="${BALL_R}" fill="${isHot ? pal.accent : pal.text}"/><circle r="3.4" fill="${isHot ? pal.flash : pal.accent}"/></g>`;
+    const ghosts = [[0.085, 0.5, 0.28], [0.045, 0.74, 0.5]].map(([lag, size, alpha]) =>
+      `<g class="bk-ball-${idx} bk-ghost" style="animation-delay:${r1((lag - LOOP_S) * 100) / 100}s"><circle r="${r1(BALL_R * size)}" fill="${isHot ? pal.accent : pal.text}" fill-opacity="${alpha}"/></g>`).join('');
+    return `${ghosts}<g class="bk-ball bk-ball-${idx}" style="transform:translate(${r1(pos.x)}px,${r1(pos.y)}px)"><circle r="${r1(BALL_R + 2.6)}" fill="${pal.bg}"/><circle r="${BALL_R}" fill="${isHot ? pal.accent : pal.text}"/><circle r="3.4" fill="${isHot ? pal.flash : pal.accent}"/></g>`;
   }).join('');
 
   const hudName = fitMonoText(facts.name, 22, 365);
@@ -313,7 +319,8 @@ export function renderBreakout(facts, theme) {
     ${sim.balls.map((_, idx) => `.bk-ball-${idx}{animation:bk-ball-${idx} ${LOOP_S}s linear infinite;}`).join('')}
     ${sim.balls.map((ball) => buildBallKeyframes(ball, hasBricks)).join('')}
     .bk-paddle{transform:translateX(${r1(sim.posterPaddleX)}px);animation:bk-paddle ${LOOP_S}s linear infinite;}${buildPaddleKeyframes(sim.paddleTrack)}
-    .bk-name{transform-box:fill-box;transform-origin:center;${hasBricks ? `animation:bk-name ${LOOP_S}s ease-out infinite;` : ''}}${nameKf}
+    .bk-ghost{opacity:0;}
+    ${word.css}${burst.css}${cracked.css}${gear.css}${squash(sim.catches)}${boss ? shake(boss.breakTime) : ''}
     .bk-clear{opacity:0;${hasBricks ? `animation:bk-clear ${LOOP_S}s ease-out infinite;` : ''}}${clearKf}
     ${peakPop.css}${scoreCounter.css}
   `;
@@ -333,12 +340,13 @@ export function renderBreakout(facts, theme) {
     <line x1="${COURT_LEFT}" y1="${COURT_TOP + courtH}" x2="${COURT_RIGHT}" y2="${COURT_TOP + courtH}" stroke="${railColor}" stroke-width="1" stroke-dasharray="6 6"/>
     <g clip-path="url(#bk-court-clip)">
       ${renderMonthLabels(facts, layout, hasBricks)}
-      <g class="bk-name">${plateText(WIDTH / 2, layout.nameBaseline, layout.nameShown, 'd ink', `font-size="${r1(layout.nameSize)}" text-anchor="middle"`)}</g>
-      <g>${brickEls}</g>
+      <g class="bk-court">${word.body}
+      <g>${brickEls}</g><g>${burst.body}</g></g>
+      ${gear.capsule}
       ${peakPop.body}
       ${hasBricks ? `<g class="bk-clear"><rect x="${WIDTH / 2 - badgeW / 2}" y="${clearCenterY - 28}" width="${badgeW}" height="${badgeH}" rx="6" fill="${pal.accent}"/><text x="${WIDTH / 2}" y="${clearCenterY + 7}" class="d" font-size="36" text-anchor="middle" fill="${badgeInk}" letter-spacing="2.5">YEAR CLEARED</text>${plateText(WIDTH / 2, clearCenterY + 42, clearStats, 'm ink', 'font-size="18" text-anchor="middle"')}</g>` : `<g><text x="${WIDTH / 2}" y="${clearCenterY}" class="m mut" font-size="16" text-anchor="middle">${escapeXml('0 ACTIVE DAYS  ·  NO BRICKS ON THE WALL')}</text></g>`}
       ${ballEls}
-      <g class="bk-paddle"><rect x="${r1(-PADDLE_HALF_W)}" y="${PADDLE_Y}" width="${PADDLE_W}" height="${PADDLE_H}" rx="8.5" fill="${pal.text}"/><rect x="${r1(-PADDLE_HALF_W * 0.44)}" y="${PADDLE_Y + 4}" width="${r1(PADDLE_W * 0.44)}" height="${PADDLE_H - 8}" rx="4.5" fill="${pal.accent}"/></g>
+      <g class="bk-paddle">${gear.beams}<g class="bk-sq">${gear.cannons}<rect x="${r1(-PADDLE_HALF_W)}" y="${PADDLE_Y}" width="${PADDLE_W}" height="${PADDLE_H}" rx="8.5" fill="${pal.text}"/><rect x="${r1(-PADDLE_HALF_W * 0.44)}" y="${PADDLE_Y + 4}" width="${r1(PADDLE_W * 0.44)}" height="${PADDLE_H - 8}" rx="4.5" fill="${pal.accent}"/></g></g>
     </g>
     ${plateText(PAD, 570, footLeft, 'm mut', 'font-size="15"')}
     ${plateText(WIDTH - PAD, 570, footRight, 'm mut', 'font-size="15" text-anchor="end"')}

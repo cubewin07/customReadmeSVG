@@ -18,7 +18,9 @@ export const MIN_Y = COURT_TOP + BALL_R;
 export const CATCH_Y = PADDLE_Y - BALL_R;
 export const LOOP_S = 20;
 export const PLAY_END = 13.4;
-export const CHAIN_START = 11.6;
+export const BALLS_END = 11.4;
+export const LASER_REACH = 60;
+export const BOSS_HITS = 3;
 export const BREAK_DUR = 0.34;
 export const MAX_SIM_ATTEMPTS = 60;
 
@@ -84,7 +86,7 @@ function buildBricksAndGrid(facts, layout) {
     bricks.push({
       id: bricks.length, col, row, count, isPeak: day.index === peakIndex,
       x0, y0, x1: x0 + w, y1: y0 + h, cx: x0 + w / 2, cy: y0 + h / 2, w, h,
-      weight: 1 + Math.min(8, count / 12), alive: true, breakTime: null, hitByBall: false, chainTime: null,
+      weight: 1 + Math.min(8, count / 12), alive: true, breakTime: null, hitByBall: false,
     });
   }
   const cellHead = new Int16Array(layout.cols * layout.rows).fill(-1);
@@ -254,9 +256,9 @@ function choosePaddleX(state, ball, xLand, dtLand, lo, hi, nowT) {
   const wallMidY = (layout.wallTop + layout.wallBottom) * 0.5;
   const others = balls.filter((b) => b.id !== ball.id).map((b) => estimateReturn(b, wallMidY)).filter(Boolean);
   const liveCentroidX = state.liveWeight > 0 ? state.liveSumX / state.liveWeight : WIDTH / 2;
-  const huntPeak = Boolean(peakBrick && peakBrick.alive && nowT >= PLAY_END * 0.56);
-  const prepPeak = Boolean(peakBrick && peakBrick.alive && nowT >= PLAY_END * 0.48);
-  const holdPeak = Boolean(peakBrick && peakBrick.alive && nowT < PLAY_END * 0.55);
+  const huntPeak = Boolean(peakBrick && peakBrick.alive && nowT >= 3.4);
+  const prepPeak = Boolean(peakBrick && peakBrick.alive && nowT >= 2.6);
+  const holdPeak = Boolean(peakBrick && peakBrick.alive && nowT < 3.2);
   const peakSetupX = peakBrick ? clamp(peakBrick.cx, MIN_X + 70, MAX_X - 70) : WIDTH / 2;
   const zoneCenterX = nowT < 1.8 ? clamp(tunnel.tunnelX, 300, 900) : clamp(prepPeak ? peakBrick.cx : liveCentroidX, 240, 1000);
   const focusX = prepPeak ? peakBrick.cx : liveCentroidX;
@@ -326,8 +328,19 @@ function maybeSpawnSplitBall(state, hx, theta, tHit, pendingSpawns) {
   pendingSpawns.push({ id: newId, spawnTime: tHit, x: hx, y: CATCH_Y, vx: Math.sin(bestAngle) * sp, vy: -Math.cos(bestAngle) * sp, speed: sp, lockedAim: false, aimPx: null, points: [{ t: tHit, x: hx, y: CATCH_Y }] });
 }
 
+/** The boss only cracks until its last hit; the cooldown keeps one touch from counting twice. */
+function hitBrick(state, b, tHit) {
+  if (b.isPeak) {
+    const last = state.bossHits[state.bossHits.length - 1];
+    if (last !== undefined && tHit - last < 0.12) return;
+    state.bossHits = [...state.bossHits, tHit];
+    if (state.bossHits.length < BOSS_HITS) return;
+  }
+  breakBrick(state, b, tHit, true);
+}
+
 function breakBrick(state, b, tHit, fromBall) {
-  b.alive = false; b.breakTime = tHit; b.hitByBall = fromBall; state.lastHit = b;
+  b.alive = false; b.breakTime = tHit; b.hitByBall = fromBall;
   if (fromBall) state.brokenByBalls++;
   if (!b.isPeak) { state.liveWeight -= b.weight; state.liveSumX -= b.cx * b.weight; }
 }
@@ -373,19 +386,19 @@ function stepBall(state, ball, t, prevPaddleX, pendingSpawns) {
 
     const segX1 = x0 + dx * maxF; const segY1 = y0 + dy * maxF;
     const minY = (y0 < segY1 ? y0 : segY1) - BALL_R - 0.5; const maxY = (y0 > segY1 ? y0 : segY1) + BALL_R + 0.5;
-    let hitBrick = null; let hitF = maxF;
+    let struck = null; let hitF = maxF;
     if (maxY >= state.layout.wallTop && minY <= state.layout.wallBottom) {
       visitGridRegion(state, Math.min(x0, segX1) - BALL_R - 0.5, minY, Math.max(x0, segX1) + BALL_R + 0.5, maxY, (b) => {
         const f = sweptCircleBrick(x0, y0, dx, dy, hitF, b);
-        if (f >= 0 && f <= hitF) { hitF = f; hitBrick = b; }
+        if (f >= 0 && f <= hitF) { hitF = f; struck = b; }
       });
     }
-    if (hitBrick) {
+    if (struck) {
       const hx = x0 + dx * hitF; const hy = y0 + dy * hitF; const tHit = curT + rem * hitF;
       visitGridRegion(state, hx - BALL_R - 1, hy - BALL_R - 1, hx + BALL_R + 1, hy + BALL_R + 1, (b) => {
-        if (distSq(hx, hy, b) <= seamR2) breakBrick(state, b, tHit, true);
+        if (distSq(hx, hy, b) <= seamR2) hitBrick(state, b, tHit);
       });
-      reflectOffBrick(ball, hx, hy, hitBrick);
+      reflectOffBrick(ball, hx, hy, struck);
       ball.x = clamp(hx, MIN_X, MAX_X); ball.y = clamp(hy, MIN_Y, CATCH_Y); ball.lockedAim = false;
       ball.points.push({ t: tHit, x: ball.x, y: ball.y });
       curT = tHit; rem *= 1 - hitF;
@@ -422,7 +435,7 @@ function snapshotSim(state, stepIdx) {
     times[i] = bricks[i].breakTime === null ? -1 : bricks[i].breakTime;
   }
   return {
-    stepIdx, paddleX: state.paddleX, lastHit: state.lastHit, chainArmed: state.chainArmed,
+    stepIdx, paddleX: state.paddleX, bossHits: state.bossHits,
     brokenByBalls: state.brokenByBalls, liveWeight: state.liveWeight, liveSumX: state.liveSumX,
     nextSpawnTime: state.nextSpawnTime, paddleLen: paddleSamples.length, catchLen: catches.length,
     flags, times, balls: balls.map((b) => [b.x, b.y, b.vx, b.vy, b.points.length]),
@@ -431,12 +444,11 @@ function snapshotSim(state, stepIdx) {
 
 function restoreSim(state, snap) {
   const { bricks, balls, paddleSamples, catches } = state;
-  Object.assign(state, { paddleX: snap.paddleX, lastHit: snap.lastHit, chainArmed: snap.chainArmed, brokenByBalls: snap.brokenByBalls, liveWeight: snap.liveWeight, liveSumX: snap.liveSumX, nextSpawnTime: snap.nextSpawnTime });
+  Object.assign(state, { paddleX: snap.paddleX, bossHits: snap.bossHits, brokenByBalls: snap.brokenByBalls, liveWeight: snap.liveWeight, liveSumX: snap.liveSumX, nextSpawnTime: snap.nextSpawnTime });
   paddleSamples.length = snap.paddleLen; catches.length = snap.catchLen;
   for (let i = 0; i < bricks.length; i++) {
     bricks[i].alive = (snap.flags[i] & 1) !== 0; bricks[i].hitByBall = (snap.flags[i] & 2) !== 0;
     bricks[i].breakTime = snap.times[i] < 0 ? null : snap.times[i];
-    if (!snap.chainArmed) bricks[i].chainTime = null;
   }
   balls.length = snap.balls.length;
   for (let i = 0; i < snap.balls.length; i++) {
@@ -521,6 +533,52 @@ function buildScoreStops(bricks, peakBrick) {
   return raw.filter(([bt], idx) => idx <= 3 || idx === raw.length - 1 || idx % stride === 0 || Math.abs(bt - peakT) < 0.01);
 }
 
+/** A brick broken late in the game, the boss if possible, drops a capsule where the paddle is about to be. */
+function dropCapsule(bricks, paddleSamples) {
+  const track = finalizeTrack(paddleSamples);
+  let best = null;
+  for (const b of bricks) {
+    if (!b.hitByBall || b.breakTime < BALLS_END - 3 || b.breakTime > BALLS_END - 0.95) continue;
+    for (let t = b.breakTime + 0.85; t <= Math.min(b.breakTime + 1.9, BALLS_END - 0.05); t += 0.05) {
+      const paddleX = sampleLinearTrack(track, t).x;
+      const x = clamp(b.cx, paddleX - PADDLE_HALF_W + 20, paddleX + PADDLE_HALF_W - 20);
+      const cost = Math.abs(x - b.cx) - (b.isPeak ? 160 : 0) + (BALLS_END - t) * 6;
+      if (!best || cost < best.cost) best = { cost, t0: b.breakTime, x0: b.cx, y0: b.cy, t1: t, x1: x };
+    }
+  }
+  return best;
+}
+
+/** With the balls gone, the paddle runs to the nearer end of what is left and sweeps it with two beams. */
+function sweepLaser(state, paddleMinX, paddleMaxX) {
+  const left = state.bricks.filter((b) => b.alive);
+  if (!left.length) return null;
+  const lo = clamp(Math.min(...left.map((b) => b.cx)) + LASER_REACH - 8, paddleMinX, paddleMaxX);
+  const hi = clamp(Math.max(...left.map((b) => b.cx)) - LASER_REACH + 8, paddleMinX, paddleMaxX);
+  const rightward = Math.abs(state.paddleX - lo) <= Math.abs(state.paddleX - hi);
+  const [from, to] = rightward ? [Math.min(lo, hi), Math.max(lo, hi)] : [Math.max(lo, hi), Math.min(lo, hi)];
+  const start = BALLS_END + Math.max(0.12, Math.abs(from - state.paddleX) / 1650);
+  const end = PLAY_END - 0.1;
+  const speed = (to - from) / (end - start);
+  for (const b of left) {
+    const climb = (state.layout.wallBottom - b.cy) / 2600;
+    const passes = [-LASER_REACH, LASER_REACH]
+      .map((beam) => (Math.abs(speed) < 1 ? start : start + (b.cx - beam - from) / speed))
+      .filter((at) => at >= start - 0.02 && at <= end + 0.02).sort((p, q) => p - q);
+    const first = Math.max(start, passes[0] ?? end) + climb;
+    let t = first;
+    if (b.isPeak) {
+      // The first beam cracks the boss, the second brings it down.
+      t = Math.max(first + 0.14, (passes[1] ?? first) + climb);
+      while (state.bossHits.length < BOSS_HITS - 1) state.bossHits = [...state.bossHits, first + state.bossHits.length * 0.06];
+      state.bossHits = [...state.bossHits, Math.min(PLAY_END, t)];
+    }
+    breakBrick(state, b, Math.min(PLAY_END, t), false);
+  }
+  state.paddleSamples.push({ t: start, x: from, mustKeep: true }, { t: end, x: to, mustKeep: true }, { t: PLAY_END, x: to, mustKeep: true });
+  return { start, end: PLAY_END, from, to };
+}
+
 function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnMiss = false) {
   const rand = mulberry32(seed);
   const { bricks, grid } = buildBricksAndGrid(facts, layout);
@@ -535,12 +593,13 @@ function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnM
   for (let i = 0; i < bricks.length; i++) if (!bricks[i].isPeak) { liveWeight += bricks[i].weight; liveSumX += bricks[i].cx * bricks[i].weight; }
   const state = {
     bricks, grid, layout, balls, peakBrick, tunnel, maxBalls, rand, paddleX: startX,
-    paddleSamples: [{ t: 0, x: startX, mustKeep: true }], catches: [], lastHit: null,
-    chainArmed: false, brokenByBalls: 0, liveWeight, liveSumX, nextSpawnTime: 0.55, branchBias: 0, lastPaddleSampleT: 0,
+    paddleSamples: [{ t: 0, x: startX, mustKeep: true }], catches: [], bossHits: [],
+    brokenByBalls: 0, liveWeight, liveSumX, nextSpawnTime: 0.55, branchBias: 0, lastPaddleSampleT: 0,
   };
 
   const wallMidY = (layout.wallTop + layout.wallBottom) * 0.5;
-  const steps = Math.round(PLAY_END / DT);
+  const ballsEnd = bricks.length ? BALLS_END : PLAY_END;
+  const steps = Math.round(ballsEnd / DT);
   const snapshots = [];
   let rewinds = 0; let clearBiasStep = -1; let justRestoredStep = -1; let missed = false;
 
@@ -549,15 +608,6 @@ function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnM
     if (step % 32 === 0 && step !== justRestoredStep) { snapshots.push(snapshotSim(state, step)); if (snapshots.length > 14) snapshots.shift(); }
     justRestoredStep = -1;
     const t = step * DT;
-    if (!state.chainArmed && t >= CHAIN_START) {
-      state.chainArmed = true;
-      const ox = state.lastHit ? state.lastHit.cx : WIDTH / 2; const oy = state.lastHit ? state.lastHit.cy : wallMidY;
-      let maxD = 1;
-      for (let i = 0; i < bricks.length; i++) if (bricks[i].alive) maxD = Math.max(maxD, Math.hypot(bricks[i].cx - ox, bricks[i].cy - oy));
-      for (let i = 0; i < bricks.length; i++) if (bricks[i].alive) bricks[i].chainTime = CHAIN_START + (Math.hypot(bricks[i].cx - ox, bricks[i].cy - oy) / maxD) * (PLAY_END - CHAIN_START - 0.08);
-    }
-    if (state.chainArmed) for (let i = 0; i < bricks.length; i++) if (bricks[i].alive && bricks[i].chainTime !== null && t >= bricks[i].chainTime) breakBrick(state, bricks[i], t, false);
-
     const prevPaddleX = state.paddleX;
     updatePaddle(state, t, (step + 1) * DT, paddleMinX, paddleMaxX, wallMidY);
     const pendingSpawns = []; let stepMissed = false;
@@ -578,9 +628,10 @@ function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnM
     for (let i = 0; i < pendingSpawns.length; i++) balls.push(pendingSpawns[i]);
   }
 
-  for (let i = 0; i < bricks.length; i++) if (bricks[i].alive) breakBrick(state, bricks[i], PLAY_END, false);
-  for (let i = 0; i < balls.length; i++) balls[i].points.push({ t: PLAY_END, x: balls[i].x, y: balls[i].y });
-  state.paddleSamples.push({ t: PLAY_END, x: state.paddleX, mustKeep: true });
+  for (let i = 0; i < balls.length; i++) balls[i].points.push({ t: ballsEnd, x: balls[i].x, y: balls[i].y });
+  state.paddleSamples.push({ t: ballsEnd, x: state.paddleX, mustKeep: true });
+  const capsule = dropCapsule(bricks, state.paddleSamples);
+  const laser = sweepLaser(state, paddleMinX, paddleMaxX);
 
   const paddleTrack = finalizeTrack(state.paddleSamples);
   const scoreStops = buildScoreStops(bricks, peakBrick);
@@ -589,7 +640,7 @@ function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnM
   const posterTime = byBreak.length > 0 ? clamp(byBreak[Math.min(byBreak.length - 1, Math.max(0, cutCount - 1))].breakTime, 1.5, PLAY_END - 0.5) : 3.5;
 
   return {
-    layout, bricks, balls, paddleTrack, catches: state.catches, missed, seed, totalDaySum, peakBrick,
+    layout, bricks, balls, paddleTrack, catches: state.catches, bossHits: state.bossHits, capsule, laser, missed, seed, totalDaySum, peakBrick,
     firstBreakTime: bricks.length ? Math.min(...bricks.map((b) => b.breakTime)) : null,
     brokenIn2s: bricks.filter((b) => b.hitByBall && b.breakTime <= 2.0).length,
     brokenByBalls: state.brokenByBalls, ballBreakRatio: bricks.length ? state.brokenByBalls / bricks.length : 1,
@@ -604,7 +655,7 @@ function runSingleSimulation(facts, layout, seed, startBalls, maxBalls, abortOnM
 export function simulateBreakout(facts, layout = breakoutLayout(facts)) {
   const baseSeed = hashSeed(facts);
   const plan = facts.activeDays === 0 ? [[3, 3, 2], [2, 2, 1]] : [[3, 5, 8], [3, 6, 6], [3, 4, 6], [3, 5, 12], [3, 6, 14], [3, 4, 10], [2, 3, 1]];
-  const peakLo = PLAY_END * 0.55; const peakHi = PLAY_END * 0.85;
+  const peakLo = 5; const peakHi = BALLS_END - 1;
   let best = null; let bestQuality = -Infinity; let attempts = 0;
 
   for (let p = 0; p < plan.length && attempts < MAX_SIM_ATTEMPTS - 3; p++) {
@@ -618,7 +669,7 @@ export function simulateBreakout(facts, layout = breakoutLayout(facts)) {
       const hitTwoSec = sim.bricks.length < 15 || sim.brokenIn2s >= 12;
       const hitRatio = sim.bricks.length < 10 || sim.ballBreakRatio >= 0.50;
       const quality = (hitTwoSec ? 140 : sim.brokenIn2s * 9) + (hitRatio ? 240 : sim.ballBreakRatio * 320)
-        + sim.ballBreakRatio * 140 + sim.brokenIn2s * 2 + (peakInWindow ? 240 : (peakHit ? 50 : 0)) + (sim.balls.length >= 4 ? 25 : 0);
+        + sim.ballBreakRatio * 140 + sim.brokenIn2s * 2 + (peakHit ? (peakInWindow ? 240 : 160) : 0) + (sim.balls.length >= 4 ? 25 : 0);
       if (quality > bestQuality) { best = sim; bestQuality = quality; }
       if (hitTwoSec && hitRatio && (!sim.peakBrick || sim.bricks.length < 20 || peakInWindow) && (sim.bricks.length < 10 || sim.ballBreakRatio >= 0.55)) {
         return { ...best, attempts };

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { signatureCard } from '../src/cards/plates/signature.js';
 import { signatureFacts } from '../src/cards/plates/signature/facts.js';
 import { breakoutLayout, renderBreakout, simulateBreakout } from '../src/cards/plates/signature/breakout.js';
-import { MAX_SIM_ATTEMPTS } from '../src/cards/plates/signature/breakout-sim.js';
+import { BOSS_HITS, LASER_REACH, MAX_SIM_ATTEMPTS } from '../src/cards/plates/signature/breakout-sim.js';
 import { resolveTheme, themes } from '../src/svg/theme.js';
 
 const BALL_R = 10.2;
@@ -124,6 +124,27 @@ function assertSimulationInvariants(label, data, options = {}) {
     }
   }
 
+  // 4. The boss takes three hits before it falls, and the last one breaks it.
+  if (sim.peakBrick) {
+    assert.equal(sim.bossHits.length, BOSS_HITS, `${label}: the boss takes ${BOSS_HITS} hits`);
+    assert.ok(Math.abs(sim.bossHits[BOSS_HITS - 1] - sim.peakBrick.breakTime) < 0.001, `${label}: the last hit breaks the boss`);
+    for (let i = 1; i < BOSS_HITS; i++) assert.ok(sim.bossHits[i] > sim.bossHits[i - 1], `${label}: boss hits are in order`);
+  }
+
+  // 5. The capsule falls from a broken brick and lands on the paddle before the laser fires.
+  if (sim.capsule) {
+    const { t0, t1, x1 } = sim.capsule;
+    assert.ok(sim.bricks.some((b) => b.breakTime === t0 && b.hitByBall), `${label}: the capsule comes out of a brick`);
+    assert.ok(Math.abs(x1 - sampleTrack(sim.paddleTrack, t1)) <= PADDLE_HALF_W, `${label}: the paddle catches the capsule`);
+    if (sim.laser) assert.ok(t1 < sim.laser.start, `${label}: the laser waits for its capsule`);
+  }
+  // 6. The laser only breaks a brick when a beam is on it.
+  for (const brick of sim.laser ? sim.bricks.filter((b) => !b.hitByBall) : []) {
+    const climb = (sim.layout.wallBottom - brick.cy) / 2600;
+    const paddle = sampleTrack(sim.paddleTrack, brick.breakTime - climb);
+    const gap = Math.min(Math.abs(paddle - LASER_REACH - brick.cx), Math.abs(paddle + LASER_REACH - brick.cx));
+    assert.ok(gap < 30 || brick.breakTime >= PLAY_END - 0.02 || brick.isPeak, `${label}: brick ${brick.id} broke ${gap.toFixed(0)}px from a beam`);
+  }
   return sim;
 }
 
@@ -200,7 +221,7 @@ test('realistic years open fast, keep the balls busy, and stay under the attempt
     assert.ok(sim.attempts <= MAX_SIM_ATTEMPTS, `year ${i}: ${sim.attempts} attempts`);
     assert.ok(sim.brokenIn2s >= 8, `year ${i}: only ${sim.brokenIn2s} bricks broken in the first 2s`);
   }
-  // The balls break what they can reach and a closing chain reaction clears the rest, so this is a typical value.
+  // The balls break what they can reach and a closing laser sweep clears the rest, so this is a typical value.
   const median = sims.map((sim) => sim.ballBreakRatio).sort((a, b) => a - b)[5];
   assert.ok(median >= 0.4, `balls should break at least 40% of a typical year, got ${Math.round(median * 100)}%`);
 });
@@ -219,7 +240,7 @@ test('renderBreakout is deterministic and follows card rules, sizing, budget, an
   assert.equal(svg1, svg2, 'same input must produce byte-identical SVG');
   assertValidXml(svg1);
   assert.ok(svg1.includes('viewBox="0 0 1200 590"'), 'tighter 1200x590 plate height');
-  assert.ok(svg1.length <= 160 * 1024, `SVG size ${(svg1.length / 1024).toFixed(1)} KB exceeded 160 KB cap`);
+  assert.ok(svg1.length <= 180 * 1024, `SVG size ${(svg1.length / 1024).toFixed(1)} KB exceeded 180 KB cap`);
 
   // Strip embedded woff2 fonts before content assertions.
   const stripped = svg1.replace(/base64,[^)]+/g, '');
@@ -262,14 +283,15 @@ test('animated element count and SVG size stay within caps even when all 371 day
   };
   const svg = signatureCard.renderSvg(dense, themes.cobalt, { username: 'full-year', layout: 'breakout' });
   assertValidXml(svg);
-  assert.ok(svg.length <= 160 * 1024, `dense SVG size ${(svg.length / 1024).toFixed(1)} KB exceeded 160 KB cap`);
+  assert.ok(svg.length <= 180 * 1024, `dense SVG size ${(svg.length / 1024).toFixed(1)} KB exceeded 180 KB cap`);
 
   // Count animated elements: bricks + peak ring + balls + paddle + score strip + name + clear banner + peak popup.
   const bricks = (svg.match(/class="bk-k /g) || []).length;
   const balls = (svg.match(/class="bk-ball /g) || []).length;
-  const others = ['bk-paddle', 'bk-score', 'bk-name', 'bk-clear', 'bk-peak', 'bk-peak-ring']
+  const effects = (svg.match(/class="(bk-s|bk-ball-\d+ bk-ghost|d ink bk-l [^"]*)"/g) || []).length;
+  const others = ['bk-paddle', 'bk-score', 'bk-court', 'bk-sq', 'bk-cap', 'bk-arm', 'bk-beam', 'bk-flick', 'bk-clear', 'bk-peak', 'bk-peak-ring']
     .filter((cls) => svg.includes(`class="${cls}"`)).length;
-  assert.ok(bricks + balls + others <= 400, `animated elements (${bricks + balls + others}) exceeded 400`);
+  assert.ok(bricks + balls + effects + others <= 420, `animated elements (${bricks + balls + effects + others}) exceeded 420`);
 });
 
 test('hostile names, themes (paper, dark, light, transparent), and empty data render valid XML', () => {

@@ -14,15 +14,11 @@ import {
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { MONTHS, shortDate } from './signature/facts.js';
+import { renderSignatureLayout } from './signature/index.js';
 
 const WINDOW_DAYS = 28;
 const ROW_GAP = 16;
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-function shortDate(iso) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
-  return match ? `${Number(match[3])} ${MONTHS[Number(match[2]) - 1]}` : '';
-}
 
 function monthOf(iso) {
   const match = /^\d{4}-(\d{2})/.exec(iso || '');
@@ -96,6 +92,9 @@ export const signatureCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = plateTheme(rawTheme, options);
+    const animated = renderSignatureLayout(options.layout, data, theme, options);
+    if (animated) return animated;
+
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const inner = width - pad * 2;

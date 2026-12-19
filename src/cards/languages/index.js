@@ -18,6 +18,13 @@ import {
   text,
   waffle,
 } from '../../svg/kit.js';
+import { renderPour } from './pour.js';
+import { renderShelf } from './shelf.js';
+import { renderVariant } from '../variants.js';
+
+/** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
+const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
+const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf) };
 
 export const languagesCard = {
   id: 'languages',
@@ -41,6 +48,8 @@ export const languagesCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = (options.layout || 'donut').toLowerCase();
 
     if (layout === 'treemap' || layout === 'blocks') {

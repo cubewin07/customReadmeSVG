@@ -26,6 +26,12 @@ import {
   tickRing,
   uiWidth,
 } from '../../svg/kit.js';
+import { renderTrading } from './trading.js';
+import { renderSlots } from './slots.js';
+import { renderFightbill } from './fightbill.js';
+import { renderVariant } from '../variants.js';
+
+const VARIANTS = { trading: renderTrading, slots: renderSlots, fightbill: renderFightbill };
 
 export const statsCard = {
   id: 'stats',
@@ -48,6 +54,8 @@ export const statsCard = {
   },
 
   renderSvg(data, theme, options = {}) {
+    const variant = renderVariant(VARIANTS, data, resolveTheme(theme, options), options);
+    if (variant) return variant;
     return renderV1Svg(data, theme, options);
   },
 };

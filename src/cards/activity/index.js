@@ -15,9 +15,14 @@ import {
   padX,
   text,
 } from '../../svg/kit.js';
+import { renderVinyl } from './vinyl.js';
+import { renderHanabi } from './hanabi.js';
+import { renderVariant } from '../variants.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi };
 
 export const activityCard = {
   id: 'activity',
@@ -38,6 +43,8 @@ export const activityCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = (options.layout || 'heatmap').toLowerCase();
 
     if (layout === 'sparkline' || layout === 'curve' || layout === 'wave') {

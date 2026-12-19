@@ -19,6 +19,11 @@ import {
   text,
   uiWidth,
 } from '../../svg/kit.js';
+import { renderMarquee } from './marquee.js';
+import { renderVending } from './vending.js';
+import { renderVariant } from '../variants.js';
+
+const VARIANTS = { marquee: renderMarquee, vending: renderVending };
 
 export const reposCard = {
   id: 'repos',
@@ -41,6 +46,8 @@ export const reposCard = {
   },
 
   renderSvg(data, theme, options = {}) {
+    const variant = renderVariant(VARIANTS, data, resolveTheme(theme, options), options);
+    if (variant) return variant;
     return renderV1Svg(data, theme, options);
   },
 };

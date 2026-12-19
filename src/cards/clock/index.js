@@ -4,6 +4,8 @@ import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import { card, fitUi, formatCount, hairline, padX, text } from '../../svg/kit.js';
+import { renderWindows } from './windows.js';
+import { renderVariant } from '../variants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -101,6 +103,10 @@ function sector(cx, cy, r0, r1, a0, a1) {
   return `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z`;
 }
 
+const VARIANTS = {
+  windows: (data, theme, options) => renderWindows({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
+};
+
 export const clockCard = {
   id: 'clock',
   title: 'Commit Clock',
@@ -122,6 +128,8 @@ export const clockCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = String(options.layout || 'clock').toLowerCase();
     if (layout === 'punchcard' || layout === 'grid' || layout === 'week') {
       return renderPunchcard(data, theme, options);

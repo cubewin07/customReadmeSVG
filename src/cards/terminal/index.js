@@ -12,6 +12,10 @@ import {
   padX,
   text,
 } from '../../svg/kit.js';
+import { renderTrain } from './train.js';
+import { renderVariant } from '../variants.js';
+
+const VARIANTS = { train: renderTrain };
 
 export const terminalCard = {
   id: 'terminal',
@@ -33,6 +37,8 @@ export const terminalCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = (options.layout || 'neofetch').toLowerCase();
 
     if (layout === 'gitlog' || layout === 'log' || layout === 'status') {

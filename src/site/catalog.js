@@ -17,11 +17,14 @@ export const CARDS = [
     variants: [
       { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true }, { id: 'breakout', name: 'Breakout', isNew: true },
       { id: 'swarm', name: 'Swarm', isNew: true }, { id: 'board', name: 'Departures', isNew: true },
+      { id: 'vinyl', name: 'Vinyl', isNew: true }, { id: 'hanabi', name: 'Hanabi', isNew: true },
+      { id: 'passport', name: 'Passport', isNew: true },
     ],
   },
   { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true, isNew: true },
   { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true },
-  { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true },
+  { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true,
+    variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map', isNew: true }] },
   { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true },
   { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true },
 
@@ -38,6 +41,7 @@ export const CARDS = [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' }, { id: 'impact', name: 'Impact' },
+      { id: 'trading', name: 'Trading card', isNew: true }, { id: 'slots', name: 'Slot machine', isNew: true }, { id: 'fightbill', name: 'Fight bill', isNew: true },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -47,6 +51,7 @@ export const CARDS = [
     variants: [
       { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap', isNew: true }, { id: 'donut', name: 'Donut' },
       { id: 'list', name: 'Ranking' }, { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
+      { id: 'pour', name: 'Aperitivo', isNew: true }, { id: 'shelf', name: 'Bookshelf', isNew: true },
     ],
   },
   {
@@ -54,6 +59,7 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' }, { id: 'spotlight', name: 'Spotlight' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'leaderboard', name: 'Top by stars' }, { id: 'compact', name: 'Ledger' },
+      { id: 'marquee', name: 'Cinema marquee', isNew: true }, { id: 'vending', name: 'Vending machine', isNew: true },
     ],
   },
 
@@ -66,13 +72,13 @@ export const CARDS = [
   },
   {
     id: 'clock', name: 'Commit clock', category: 'activity', isNew: true, blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
-    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }],
+    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows', isNew: true }],
   },
   { id: 'city', name: 'Repo city', category: 'activity', isNew: true, blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true },
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop', isNew: true }],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop', isNew: true }, { id: 'train', name: 'sl train', isNew: true }],
   },
   { id: 'receipt', name: 'Receipt', category: 'fun', isNew: true, blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'] },
 ];

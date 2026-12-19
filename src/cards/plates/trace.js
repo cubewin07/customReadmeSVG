@@ -11,6 +11,8 @@ import {
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { renderMetro } from './trace/metro.js';
+import { renderVariant } from '../variants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 365;
@@ -53,6 +55,8 @@ function monthTicks(start, end) {
   return ticks;
 }
 
+const VARIANTS = { metro: renderMetro };
+
 export const traceCard = {
   id: 'trace',
   title: 'Shipping Trace',
@@ -75,6 +79,8 @@ export const traceCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = plateTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const now = options.now ? new Date(options.now) : new Date();

@@ -21,6 +21,8 @@ import {
   shareStrip,
   text,
 } from '../../svg/kit.js';
+import { renderPassport } from './passport.js';
+import { renderVariant } from '../variants.js';
 
 async function fetchAvatarBase64(url) {
   if (!url) return null;
@@ -49,6 +51,8 @@ async function fetchAvatarBase64(url) {
     return null;
   }
 }
+
+const VARIANTS = { passport: renderPassport };
 
 export const profileCard = {
   id: 'profile',
@@ -84,6 +88,8 @@ export const profileCard = {
   },
 
   renderSvg(data, theme, options = {}) {
+    const variant = renderVariant(VARIANTS, data, resolveTheme(theme, options), options);
+    if (variant) return variant;
     return renderV1Svg(data, theme, options);
   },
 };

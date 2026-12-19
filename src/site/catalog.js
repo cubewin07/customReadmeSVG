@@ -15,7 +15,7 @@ export const CARDS = [
   {
     id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over your year, as ridgelines, a surf ride, a game and more.', options: ['name', 'role'], wide: true,
     variants: [
-      { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true },
+      { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true }, { id: 'breakout', name: 'Breakout', isNew: true },
       { id: 'swarm', name: 'Swarm', isNew: true }, { id: 'board', name: 'Departures', isNew: true },
     ],
   },

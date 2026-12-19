@@ -1,0 +1,106 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { handleRequest } from '../../src/runtime/handleRequest.js';
+
+const WEEK_MS = 604800000;
+const RETRY_DELAY_MS = 2000;
+
+// Leave a single entry here (e.g. ['surf']) to pin hero.svg to one layout.
+export const HERO_ROTATION = ['ridges', 'surf', 'breakout', 'swarm', 'board'];
+
+export const LIVE_CARDS = [
+  { file: 'signature-ridges.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'ridges' } },
+  { file: 'signature-surf.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'surf' } },
+  { file: 'signature-breakout.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'breakout' } },
+  { file: 'signature-swarm.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'swarm' } },
+  { file: 'signature-board.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'board' } },
+  { file: 'hero.svg', path: '/cubewin07/signature', query: { name: 'Brian Le' } },
+  { file: 'trace.svg', path: '/cubewin07/trace', query: {} },
+  { file: 'stats-dark.svg', path: '/cubewin07/stats', query: { theme: 'dark', layout: 'hud' } },
+  { file: 'stats-light.svg', path: '/cubewin07/stats', query: { theme: 'light', layout: 'hud' } },
+  { file: 'languages-dark.svg', path: '/cubewin07/languages', query: { theme: 'dark', layout: 'treemap' } },
+  { file: 'languages-light.svg', path: '/cubewin07/languages', query: { theme: 'light', layout: 'treemap' } },
+  { file: 'clock-dark.svg', path: '/cubewin07/clock', query: { theme: 'dark', tz: 'Pacific/Auckland' } },
+  { file: 'clock-light.svg', path: '/cubewin07/clock', query: { theme: 'light', tz: 'Pacific/Auckland' } },
+  { file: 'activity-dark.svg', path: '/cubewin07/activity', query: { theme: 'dark', layout: 'radial' } },
+  { file: 'activity-light.svg', path: '/cubewin07/activity', query: { theme: 'light', layout: 'radial' } },
+  { file: 'city.svg', path: '/cubewin07/city', query: {} },
+];
+
+export function heroLayout(now = Date.now()) {
+  return HERO_ROTATION[Math.floor(now / WEEK_MS) % HERO_ROTATION.length];
+}
+
+// Bad maths shows up inside attributes and styles. Text nodes are left alone, because a repository
+// may really be called "undefined", and the base64 fonts are skipped, because they can spell anything.
+const BROKEN_VALUE_RE = /="[^"]*(?:NaN|undefined|Infinity)[^"]*"|[(:,\s](?:NaN|undefined|Infinity)(?:px|%|s|deg)?[),;}\s]/;
+const FONT_RE = /base64,[A-Za-z0-9+/=]+/g;
+const TEXT_RE = />[^<]*</g;
+
+function assertValidCard(file, res) {
+  if (!res || res.status !== 200) {
+    throw new Error(`${file}: expected status 200, got ${res?.status ?? 'none'}`);
+  }
+  const body = res.body;
+  if (typeof body !== 'string' || !body.trimStart().startsWith('<svg')) {
+    throw new Error(`${file}: response body does not start with <svg`);
+  }
+  const styles = (body.match(/<style>[\s\S]*?<\/style>/g) || []).join('').replace(FONT_RE, '');
+  const broken = BROKEN_VALUE_RE.exec(styles) || BROKEN_VALUE_RE.exec(body.replace(/<style>[\s\S]*?<\/style>/g, '').replace(TEXT_RE, '><'));
+  if (broken) {
+    throw new Error(`${file}: broken value in the SVG near ${broken[0].slice(0, 80)}`);
+  }
+  return body;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function renderWithRetry(card, query, render, retryDelayMs) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await render(card.path, { query });
+      return assertValidCard(card.file, res);
+    } catch (err) {
+      if (attempt === 1) {
+        const msg = err?.message || String(err);
+        throw new Error(msg.includes(card.file) ? msg : `${card.file}: ${msg}`);
+      }
+      if (retryDelayMs > 0) await sleep(retryDelayMs);
+    }
+  }
+}
+
+export async function buildLiveCards({
+  outDir,
+  now = Date.now(),
+  render = handleRequest,
+  retryDelayMs = RETRY_DELAY_MS,
+}) {
+  const layout = heroLayout(now);
+  const rendered = [];
+
+  for (const card of LIVE_CARDS) {
+    const query = card.file === 'hero.svg'
+      ? { ...card.query, layout }
+      : { ...card.query };
+    const body = await renderWithRetry(card, query, render, retryDelayMs);
+    rendered.push({ file: card.file, body });
+  }
+
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const { file, body } of rendered) {
+    fs.writeFileSync(path.join(outDir, file), body, 'utf-8');
+  }
+
+  return rendered.map(({ file, body }) => ({ file, bytes: Buffer.byteLength(body, 'utf-8') }));
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMain) {
+  const outDir = path.resolve(process.cwd(), 'assets/live');
+  const results = await buildLiveCards({ outDir });
+  for (const { file, bytes } of results) {
+    console.log(`${file} (${bytes} B)`);
+  }
+}

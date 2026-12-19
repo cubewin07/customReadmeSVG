@@ -35,8 +35,8 @@ Four more layouts play the same year as a short looping scene. Every number in t
 
 | `layout=` | What happens |
 |---|---|
-| `surf` | The year is a sea drawn from your weekly totals. A surfer rides it and backflips off your busiest week. |
-| `breakout` | Your active days are the bricks. A self-playing game smashes them to uncover your name, one day's contributions at a time. |
+| `surf` | The year is a sea drawn from your weekly totals. A surfer pumps, carves and pops small airs along it, a shark tails him through your longest quiet stretch, and he backflips off your busiest week. |
+| `breakout` | Your active days are the bricks. A self-playing game smashes them to light up your name. The busiest day is a boss, and a laser clears the rest. |
 | `swarm` | One dot per day: they spell your name, become the calendar, stack into months, then the busiest day swells into the finale. |
 | `board` | A split-flap departures board. Recent months are flights, and their status comes from the data. |
 
@@ -47,6 +47,53 @@ Four more layouts play the same year as a short looping scene. Every number in t
 <p align="center">
   <img src="assets/live/signature-swarm.svg" alt="Swarm: one dot per day spelling a name" width="49%" />
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
+</p>
+
+### Scenes: thirteen layouts for the other cards
+> Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
+
+| Card | `layout=` | What happens |
+|---|---|---|
+| `activity` | `vinyl` | The year is pressed into a record, one groove a week, and the needle jumps on your busiest day. |
+| `activity` | `hanabi` | One firework a month, as high as its total. The best month is the finale. |
+| `clock` | `windows` | An apartment block with a window per hour of the week, lit when you commit. A cat sits in the busiest one. |
+| `languages` | `pour` | Your languages are poured into a glass, as deep as their share. |
+| `languages` | `shelf` | Your languages are books: the more code, the thicker the spine. |
+| `repos` | `marquee` | Your repositories take turns on a cinema sign. |
+| `repos` | `vending` | Your repositories are cans, and the most starred one drops. |
+| `stats` | `trading` | A holographic trading card, with your rank as its rarity. |
+| `stats` | `slots` | A slot machine whose reels stop on your real numbers. |
+| `stats` | `fightbill` | A boxing poster: you against the year, scored row by row. |
+| `profile` | `passport` | Your account as a passport, with a stamp for each milestone. |
+| `terminal` | `train` | You typed `sl` instead of `ls`, so a steam train made of your languages goes by first. |
+| `trace` | `metro` | A transit map: a line per repository, a stop per active month, and a hub at the busiest one. |
+
+<p align="center">
+  <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
+  <img src="assets/live/repos-marquee.svg" alt="Marquee: repositories on a cinema sign" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/activity-vinyl.svg" alt="Vinyl: a year pressed into a record" width="49%" />
+  <img src="assets/live/activity-hanabi.svg" alt="Hanabi: a firework for every month" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/languages-pour.svg" alt="Pour: languages filling a glass" width="49%" />
+  <img src="assets/live/languages-shelf.svg" alt="Shelf: languages as books" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/stats-trading.svg" alt="Trading card: stats on a holographic card" width="49%" />
+  <img src="assets/live/stats-slots.svg" alt="Slots: reels that stop on real numbers" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/repos-vending.svg" alt="Vending: repositories as cans" width="49%" />
+  <img src="assets/live/clock-windows.svg" alt="Windows: commit hours as lit windows" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/profile-passport.svg" alt="Passport: milestones as stamps" width="49%" />
+  <img src="assets/live/stats-fightbill.svg" alt="Fight bill: you against the year" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="60%" />
 </p>
 
 ### Stack: `/:user/stack`
@@ -141,18 +188,19 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
   * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
-  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact`
-  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars`
-  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric`
-  * `clock`: `clock` | `punchcard`
-  * `terminal`: `neofetch` | `gitlog` | `htop`
+  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill`
+  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf`
+  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi`
+  * `clock`: `clock` | `punchcard` | `windows`
+  * `trace`: `lanes` | `metro`
+  * `terminal`: `neofetch` | `gitlog` | `htop` | `train`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards
 * `tz`: Time zone for the commit clock, as an offset (`7`, `-5`, `5.5`, `UTC+13`) or an IANA name (`Asia/Ho_Chi_Minh`). Defaults to UTC.
-* `name`: Display name override for the signature, dossier and receipt cards
+* `name`: Display name override for the signature, dossier and receipt cards, and for the scene layouts that print a name
 * `repos`: Number of buildings on the repo city, 1 to 36 (Default: `16`). With more public repos than this, the ones with the most commits are kept.
 * `langs_count`: Number of languages on the languages card (Default: `8`)
 * `role`: Custom role / title override for the Developer Showcase card (e.g. `?role=Senior+Software+Engineer`)

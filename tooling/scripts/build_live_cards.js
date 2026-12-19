@@ -26,6 +26,19 @@ export const LIVE_CARDS = [
   { file: 'activity-dark.svg', path: '/cubewin07/activity', query: { theme: 'dark', layout: 'radial' } },
   { file: 'activity-light.svg', path: '/cubewin07/activity', query: { theme: 'light', layout: 'radial' } },
   { file: 'city.svg', path: '/cubewin07/city', query: {} },
+  { file: 'activity-vinyl.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'vinyl' } },
+  { file: 'activity-hanabi.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'hanabi' } },
+  { file: 'clock-windows.svg', path: '/cubewin07/clock', query: { name: 'Brian Le', layout: 'windows', tz: 'Pacific/Auckland' } },
+  { file: 'languages-pour.svg', path: '/cubewin07/languages', query: { layout: 'pour' } },
+  { file: 'languages-shelf.svg', path: '/cubewin07/languages', query: { layout: 'shelf' } },
+  { file: 'repos-marquee.svg', path: '/cubewin07/repos', query: { name: 'Brian Le', layout: 'marquee' } },
+  { file: 'repos-vending.svg', path: '/cubewin07/repos', query: { name: 'Brian Le', layout: 'vending' } },
+  { file: 'stats-trading.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'trading' } },
+  { file: 'stats-slots.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'slots' } },
+  { file: 'stats-fightbill.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'fightbill' } },
+  { file: 'profile-passport.svg', path: '/cubewin07/profile', query: { name: 'Brian Le', layout: 'passport' } },
+  { file: 'terminal-train.svg', path: '/cubewin07/terminal', query: { theme: 'dark', layout: 'train' } },
+  { file: 'trace-metro.svg', path: '/cubewin07/trace', query: { name: 'Brian Le', layout: 'metro' } },
 ];
 
 export function heroLayout(now = Date.now()) {

@@ -14,8 +14,9 @@ import {
 } from '../../svg/plate.js';
 import { renderVariant } from '../variants.js';
 import { renderFigure } from './figure.js';
+import { renderCasefile } from './casefile.js';
 
-const VARIANTS = { figure: renderFigure };
+const VARIANTS = { figure: renderFigure, casefile: renderCasefile };
 
 function formatCompact(n) {
   const num = Number(n) || 0;
@@ -64,7 +65,10 @@ export const dossierCard = {
     const nameBaseline = Math.round(74 + nameSize * DISPLAY_CAP);
 
     const topLangs = Array.isArray(data?.topLanguages) ? data.topLanguages.slice(0, 3) : [];
-    const stackLabel = topLangs.length ? topLangs.map((l) => l.name).join(' / ') : 'NONE';
+    // As many of the top languages as the column can show whole.
+    const stackRoom = inner / 3 - 14;
+    const stacks = topLangs.map((_, i) => topLangs.slice(0, topLangs.length - i).map((l) => l.name).join(' / '));
+    const stackLabel = stacks.find((s) => displayWidth(s.toUpperCase(), 30) <= stackRoom) || topLangs[0]?.name || 'NONE';
     const topRepoName = data?.topRepo?.name || 'NONE';
     const location = (data?.location || '').trim();
     const createdLabel = createdYear ? `SINCE ${createdYear}` : 'ON GITHUB';

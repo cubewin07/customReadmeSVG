@@ -5,7 +5,6 @@ import { resolveTheme } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import { card, fitUi, formatCount, hairline, padX, text } from '../../svg/kit.js';
 import { renderCuckoo } from './cuckoo.js';
-import { renderSundial } from './sundial.js';
 import { renderWindows } from './windows.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
@@ -107,7 +106,6 @@ function sector(cx, cy, r0, r1, a0, a1) {
 }
 
 const VARIANTS = {
-  sundial: (data, theme, options) => renderSundial({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
   windows: (data, theme, options) => renderWindows({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
   cuckoo: (data, theme, options) => renderCuckoo({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
 };

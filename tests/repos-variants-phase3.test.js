@@ -185,15 +185,6 @@ test('Repos featured variant renders headline project with language bar, sparkli
   assert.ok(svg.includes('neural-canvas-editor'));
 });
 
-test('Repos spotlight variant renders 3-line wrapped description, last commit SHA, sparkline, and watchers', () => {
-  const svg = reposCard.renderSvg(mockRepoData, themes.dark, { layout: 'spotlight' });
-  assertValidXml(svg);
-  assert.ok(svg.includes('7f3a9b1'), 'Must include last commit SHA');
-  assert.ok(svg.includes('perf(engine)') || svg.includes('optimize'), 'Must include last commit message');
-  assert.ok(svg.includes('sparkline'), 'Must include commit sparkline');
-  assert.ok(svg.includes('85'), 'Must include watchers count');
-});
-
 test('Repos timeline variant sorts by pushedAt DESC and renders Git branch stem with commit log', () => {
   const svg = reposCard.renderSvg(mockRepoData, themes.dark, { layout: 'timeline' });
   assertValidXml(svg);
@@ -203,15 +194,6 @@ test('Repos timeline variant sorts by pushedAt DESC and renders Git branch stem 
   assert.ok(neuralPos !== -1 && quantumPos !== -1);
   assert.ok(neuralPos < quantumPos, 'Timeline must sort by pushedAt DESC, not stars');
   assert.ok(svg.includes('c4e201a'), 'Must include commit SHA');
-});
-
-test('Repos leaderboard variant renders rank standings, comparative stars bar, and watchers', () => {
-  const svg = reposCard.renderSvg(mockRepoData, themes.dark, { layout: 'leaderboard' });
-  assertValidXml(svg);
-  assert.ok(svg.includes('#1') || svg.includes('🥇'));
-  assert.ok(svg.includes('quantum-orchestrator'));
-  assert.ok(svg.includes('85'), 'Must include watchers count');
-  assert.ok(svg.includes('stars-bar') || svg.includes('rect'), 'Must include stars bar');
 });
 
 test('Repos card supports width customization (830px full, 405px half, 495px default)', () => {
@@ -224,8 +206,8 @@ test('Repos card supports width customization (830px full, 405px half, 495px def
   assert.ok(svgHalf.includes('width="405"'));
 });
 
-test('Repos redesign audit assertions: responsive geometry across all 5 layouts', () => {
-  const layouts = ['grid', 'featured', 'spotlight', 'timeline', 'leaderboard'];
+test('Repos redesign audit assertions: responsive geometry across layouts', () => {
+  const layouts = ['grid', 'featured', 'timeline', 'compact'];
   const widths = [405, 495, 830];
 
   for (const l of layouts) {
@@ -241,8 +223,4 @@ test('Repos redesign audit assertions: responsive geometry across all 5 layouts'
   assert.ok(timeline830.includes('width="830"'));
   assert.ok(/transform="translate\([5-7][0-9]{2}/.test(timeline830) || /x="[5-8][0-9]{2}"/.test(timeline830), 'Timeline metadata must right-align past x=500 on 830px width');
 
-  // Spotlight at 405px: right column should be >= 140px width
-  const spotlight405 = reposCard.renderSvg(mockRepoData, themes.dark, { layout: 'spotlight', width: 405 });
-  assert.ok(spotlight405.includes('width="405"'));
-  assert.ok(/width="1[4-9][0-9]"/.test(spotlight405) || /width="[2-9][0-9]{2}"/.test(spotlight405), 'Spotlight right column cards must have width >= 140 on 405px card');
 });

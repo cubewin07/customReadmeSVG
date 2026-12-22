@@ -8,8 +8,6 @@ import { resolveTheme } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import {
   card,
-  cellMeter,
-  cellsThatFit,
   fitUi,
   hairline,
   metaRow,
@@ -21,11 +19,10 @@ import {
 } from '../../svg/kit.js';
 import { renderClaw } from './claw.js';
 import { renderMarquee } from './marquee.js';
-import { renderVending } from './vending.js';
 import { renderMoles } from './moles.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { marquee: renderMarquee, vending: renderVending, claw: renderClaw, moles: renderMoles };
+const VARIANTS = { marquee: renderMarquee, claw: renderClaw, moles: renderMoles };
 
 export const reposCard = {
   id: 'repos',
@@ -146,19 +143,13 @@ function renderV1Svg(data, rawTheme, options = {}) {
   const theme = resolveTheme(rawTheme, options);
   const layout = (options.layout || 'grid').toLowerCase();
 
-  if (layout === 'featured' || layout === 'hero') {
+  if (layout === 'featured' || layout === 'hero' || layout === 'spotlight' || layout === 'showcase') {
     return renderV1FeaturedSvg(data, theme, options);
-  }
-  if (layout === 'spotlight' || layout === 'showcase') {
-    return renderV1SpotlightSvg(data, theme, options);
   }
   if (layout === 'timeline' || layout === 'activity' || layout === 'tree') {
     return renderV1TimelineSvg(data, theme, options);
   }
-  if (layout === 'leaderboard' || layout === 'ranked' || layout === 'rank') {
-    return renderV1LeaderboardSvg(data, theme, options);
-  }
-  if (layout === 'compact' || layout === 'ledger' || layout === 'table') {
+  if (layout === 'compact' || layout === 'ledger' || layout === 'table' || layout === 'leaderboard' || layout === 'ranked' || layout === 'rank') {
     return renderV1CompactSvg(data, theme, options);
   }
   return renderV1GridSvg(data, theme, options);
@@ -266,72 +257,6 @@ function renderV1FeaturedSvg(data, theme, options = {}) {
 }
 
 /**
- * 3. SPOTLIGHT: a case study of one repo, with its latest commit, beside a short list.
- */
-function renderV1SpotlightSvg(data, theme, options = {}) {
-  const width = resolveCardWidth(options.width);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const repos = (data.repos || []).slice(0, 4);
-  const lead = repos[0];
-  const others = repos.slice(1);
-
-  if (!lead) {
-    return reposCardShell({ width, height: 96, options, theme, title: 'spotlight', body: text(pad, 70, NO_REPOS, 'mut', 'font-size="12"') });
-  }
-
-  const hasSide = others.length > 0;
-  const leftW = hasSide ? Math.round(inner * (width <= 440 ? 0.54 : 0.58)) : inner;
-  const ruleX = pad + leftW + 14;
-  const sideX = ruleX + 14;
-  const sideW = width - pad - sideX;
-  const height = 218;
-
-  const commit = lead.lastCommit;
-  const factsY = 128;
-  const commitBlock = commit?.sha
-    ? `${text(pad, 150, commit.sha, 'mono ink', 'font-size="11"')}
-       ${text(pad + monoWidth(commit.sha, 11) + 8, 150, fitUi(commit.message || '', 11, leftW - monoWidth(commit.sha, 11) - 12), 'mut', 'font-size="11"')}`
-    : '';
-  const barsLabelY = commit?.sha ? 170 : 148;
-  const barsY = barsLabelY + 6;
-  const barsH = height - 16 - barsY;
-  const recentCommits = (lead.sparkline || []).reduce((acc, v) => acc + (v || 0), 0);
-  const leadShares = repoLanguageShares(lead).slice(0, 4);
-  const lowerBlock = recentCommits > 0 || !leadShares.length
-    ? `${text(pad, barsLabelY, 'Commits, last 8 weeks', 'lbl')}
-       ${weeklyBars({ x: pad, y: barsY, width: leftW, height: barsH, bins: lead.sparkline, theme })}`
-    : `${text(pad, barsLabelY, 'Languages', 'lbl')}
-       ${shareStrip({ x: pad, y: barsY, width: leftW, items: leadShares, size: 6, height: 8, theme, className: 'language-bar' })}
-       ${metaRow({ x: pad, y: barsY + 26, maxWidth: leftW, gap: 10, items: leadShares.map((l) => ({ text: `${l.name} ${Math.round(l.percentage)}%`, swatch: l.color })) })}`;
-
-  const sideItems = others.map((repo, i) => {
-    const y = 44 + i * 58;
-    return `
-      ${i > 0 ? hairline(sideX, y, width - pad, y, theme) : ''}
-      ${repoName(sideX, y + 20, repo.name, sideW, 12)}
-      ${metaRow({ x: sideX, y: y + 40, maxWidth: sideW, gap: 8, items: repoFacts(repo, theme, { time: false }) })}`;
-  }).join('');
-
-  return reposCardShell({
-    width,
-    height,
-    options,
-    theme,
-    title: 'spotlight',
-    body: `
-      ${repoName(pad, 66, lead.name, leftW, 15)}
-      ${lead.description ? descriptionLines(pad, 84, lead.description, leftW, 2, 11.5) : text(pad, 84, `Last pushed ${formatRelativeTime(lead.pushedAt || lead.updatedAt) || 'recently'}`, 'mut', 'font-size="11.5"')}
-      ${metaRow({ x: pad, y: factsY, maxWidth: leftW, gap: 10, items: repoFacts(lead, theme, { watchers: true, time: false }) })}
-      ${commitBlock}
-      ${lowerBlock}
-      ${hasSide ? hairline(ruleX, 44, ruleX, height - 16, theme) : ''}
-      ${sideItems}
-    `,
-  });
-}
-
-/**
  * 4. TIMELINE: repositories as a git log, newest first, on one commit rail.
  */
 function renderV1TimelineSvg(data, theme, options = {}) {
@@ -381,44 +306,6 @@ function renderV1TimelineSvg(data, theme, options = {}) {
 }
 
 /**
- * 5. LEADERBOARD: ranked by stars, each repo metered against the leader.
- */
-function renderV1LeaderboardSvg(data, theme, options = {}) {
-  const width = resolveCardWidth(options.width);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const repos = (data.repos || []).slice(0, 5);
-  const rowH = 48;
-  const startY = 50;
-  const height = repos.length ? startY + repos.length * rowH + 2 : 96;
-  const maxStars = Math.max(1, ...repos.map((r) => r.stargazerCount || 0));
-  const rankW = 26;
-  const meterW = inner - rankW;
-  const meterTotal = cellsThatFit(meterW, 6, 2);
-
-  const rows = repos.map((repo, i) => {
-    const y = startY + i * rowH;
-    const facts = repoFacts(repo, theme, { time: false, watchers: true, language: width > 440 });
-    const factsW = width <= 440 ? 150 : Math.min(inner * 0.6, 300);
-    return `
-      ${i > 0 ? hairline(pad, y - 8, width - pad, y - 8, theme) : ''}
-      ${text(pad, y + 12, `#${i + 1}`, 'mono mut', 'font-size="11"')}
-      ${repoName(pad + rankW, y + 12, repo.name, inner - rankW - factsW - 10, 13)}
-      ${metaRow({ x: width - pad, y: y + 12, end: true, maxWidth: factsW, gap: 10, items: facts })}
-      ${cellMeter({ x: pad + rankW, y: y + 20, total: meterTotal, ratio: (repo.stargazerCount || 0) / maxStars, size: 6, gap: 2, color: repo.primaryLanguage?.color, theme, className: 'stars-bar', delay: i * 60 })}`;
-  }).join('');
-
-  return reposCardShell({
-    width,
-    height,
-    options,
-    theme,
-    title: 'top by stars',
-    body: repos.length ? rows : text(pad, 70, NO_REPOS, 'mut', 'font-size="12"'),
-  });
-}
-
-/**
  * 6. COMPACT: dense single-line-per-repo ledger for tight READMEs.
  */
 function renderV1CompactSvg(data, theme, options = {}) {
@@ -448,7 +335,7 @@ function renderV1CompactSvg(data, theme, options = {}) {
     options,
     theme,
     title: 'repositories',
-    badgeText: repos.length ? `${repos.length} compact` : null,
+    badgeText: repos.length ? `${repos.length} shown` : null,
     body: repos.length ? rows : text(pad, 70, NO_REPOS, 'mut', 'font-size="12"'),
   });
 }

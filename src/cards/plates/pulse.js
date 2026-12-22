@@ -13,8 +13,9 @@ import {
 } from '../../svg/plate.js';
 import { renderVariant } from '../variants.js';
 import { renderScarf } from './scarf.js';
+import { renderDash } from './dash.js';
 
-const VARIANTS = { scarf: renderScarf };
+const VARIANTS = { scarf: renderScarf, dash: renderDash };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -193,7 +194,7 @@ export const pulseCard = {
         </g>
         <rect x="${monX + 0.5}" y="${monY + 0.5}" width="${monW - 1}" height="${monH - 1}" rx="6" stroke="${theme.subtleBorder || theme.border}"/>
         <circle cx="${monX + 18}" cy="${monY + 18}" r="5" fill="${theme.accent}" class="live"/>
-        ${plateText(monX + 30, monY + 23, hasData ? 'LIVE' : 'NO SIGNAL', 'm hot', 'font-size="13"')}
+        ${plateText(monX + 30, monY + 23, hasData ? '52 WEEKS' : 'NO SIGNAL', 'm hot', 'font-size="13"')}
         ${peakMark}
         ${monthLabels}
         <line x1="${pad}" y1="${metricsY - 52}" x2="${width - pad}" y2="${metricsY - 52}" stroke="${theme.subtleBorder || theme.border}"/>

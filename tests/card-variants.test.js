@@ -7,13 +7,14 @@ import { MOCK_DATA } from '../tooling/scripts/snapshot_cards.js';
 
 /** The rules every illustrated variant shares; each variant's own file tests its own idea. */
 const VARIANTS = [
-  ['activity', 'vinyl'], ['activity', 'hanabi'], ['clock', 'windows'], ['languages', 'pour'], ['languages', 'shelf'],
-  ['repos', 'marquee'], ['repos', 'vending'], ['stats', 'trading'], ['stats', 'slots'], ['stats', 'fightbill'], ['profile', 'passport'], ['terminal', 'train'], ['trace', 'metro'],
-  ['stats', 'gazette'], ['languages', 'elements'], ['clock', 'sundial'], ['activity', 'garden'], ['city', 'nights'],
+  ['activity', 'vinyl'], ['activity', 'hanabi'], ['clock', 'windows'],
+  ['repos', 'marquee'], ['stats', 'trading'], ['stats', 'fightbill'], ['profile', 'passport'], ['terminal', 'train'], ['trace', 'metro'],
+  ['stats', 'gazette'], ['languages', 'elements'], ['activity', 'garden'],
   ['languages', 'aquarium'], ['city', 'planets'], ['trace', 'ducks'], ['activity', 'coaster'], ['profile', 'wanted'],
   ['stack', 'burger'], ['rhythm', 'xylophone'], ['pulse', 'scarf'], ['repos', 'claw'], ['terminal', 'invaders'],
   ['dossier', 'figure'], ['receipt', 'cereal'], ['clock', 'cuckoo'], ['trace', 'pianola'], ['city', 'islands'],
   ['activity', 'kaiju'], ['stats', 'pinball'], ['languages', 'sushi'], ['repos', 'moles'], ['terminal', 'rogue'],
+  ['pulse', 'dash'], ['stack', 'rocket'], ['dossier', 'casefile'], ['rhythm', 'striker'], ['receipt', 'oracle'],
 ];
 
 const NOW = '2026-12-19T00:00:00Z';
@@ -64,5 +65,5 @@ for (const [card, layout] of VARIANTS) {
 test('private repositories are never named', () => {
   const data = structuredClone(MOCK_DATA.standard.stack);
   for (const lang of data.languages) for (const repo of lang.repos || []) Object.assign(repo, { name: 'top-secret-repo', isPrivate: true });
-  for (const layout of ['pour', 'shelf']) assert.ok(!render('languages', layout, data).includes('top-secret-repo'), layout);
+  for (const layout of ['elements', 'aquarium', 'sushi']) assert.ok(!render('languages', layout, data).includes('top-secret-repo'), layout);
 });

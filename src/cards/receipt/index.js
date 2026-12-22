@@ -5,8 +5,9 @@ import { displayWidth, fitDisplay, fitMonoText, monoTextWidth, plate, plateText 
 import { resolveTheme } from '../../svg/theme.js';
 import { renderVariant } from '../variants.js';
 import { renderCereal } from './cereal.js';
+import { renderOracle } from './oracle.js';
 
-const VARIANTS = { cereal: renderCereal };
+const VARIANTS = { cereal: renderCereal, oracle: renderOracle };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 

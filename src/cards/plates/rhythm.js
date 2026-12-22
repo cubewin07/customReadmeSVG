@@ -13,8 +13,9 @@ import {
 } from '../../svg/plate.js';
 import { renderVariant } from '../variants.js';
 import { renderXylophone } from './xylophone.js';
+import { renderStriker } from './striker.js';
 
-const VARIANTS = { xylophone: renderXylophone };
+const VARIANTS = { xylophone: renderXylophone, striker: renderStriker };
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];

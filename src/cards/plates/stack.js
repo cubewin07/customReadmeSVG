@@ -17,8 +17,9 @@ import {
 } from '../../svg/plate.js';
 import { renderVariant } from '../variants.js';
 import { renderBurger } from './burger.js';
+import { renderRocket } from './rocket.js';
 
-const VARIANTS = { burger: renderBurger };
+const VARIANTS = { burger: renderBurger, rocket: renderRocket };
 
 const FAMILIES = {
   Web: ['JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Less', 'Sass', 'Vue', 'Svelte', 'Astro', 'MDX', 'EJS'],

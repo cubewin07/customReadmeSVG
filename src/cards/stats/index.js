@@ -28,13 +28,12 @@ import {
 } from '../../svg/kit.js';
 import { renderTrading } from './trading.js';
 import { renderGazette } from './gazette.js';
-import { renderSlots } from './slots.js';
 import { renderFightbill } from './fightbill.js';
 import { renderPinball } from './pinball.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { gazette: renderGazette, trading: renderTrading, slots: renderSlots, fightbill: renderFightbill, pinball: renderPinball };
+const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball };
 
 export const statsCard = {
   id: 'stats',
@@ -121,7 +120,7 @@ function renderV1Svg(data, rawTheme, options = {}) {
   if (layout === 'ring' || layout === 'classic-ring') {
     return renderV1RingSvg(data, theme, options);
   }
-  if (layout === 'mix' || layout === 'bars' || layout === 'progress') {
+  if (layout === 'mix' || layout === 'bars' || layout === 'progress' || layout === 'impact' || layout === 'scoreboard' || layout === 'kpi') {
     return renderV1MixSvg(data, theme, options);
   }
   if (layout === 'crest' || layout === 'hero' || layout === 'card' || layout === 'rank-hero' || layout === 'radar') {
@@ -135,9 +134,6 @@ function renderV1Svg(data, rawTheme, options = {}) {
   }
   if (layout === 'streak' || layout === 'consistency') {
     return renderV1StreakSvg(data, theme, options);
-  }
-  if (layout === 'impact' || layout === 'scoreboard' || layout === 'kpi') {
-    return renderV1ImpactSvg(data, theme, options);
   }
   return renderV1CyberTelemetrySvg(data, theme, options);
 }
@@ -534,45 +530,6 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
       ${text(ringCx, 189, 'OVERALL RANK', 'mono mut', 'font-size="9.5" letter-spacing="0.5" text-anchor="middle"')}
       ${text(ringCx, 203, `SCORE ${s.rank.score}/100`, 'mono ink', 'font-size="9.5" text-anchor="middle"')}
       ${strip}
-    `,
-  });
-}
-
-/**
- * 8. IMPACT: Editorial 4-column KPI scoreboard with effort split strip and rank badge.
- */
-export function renderV1ImpactSvg(data, theme, options = {}) {
-  const s = statsFields(data, options);
-  const width = resolveCardWidth(options.width);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const height = 166;
-
-  const totalEffort = Math.max(1, s.totalCommits + s.pullRequests + s.reviews + s.issues);
-  const effort = [
-    { label: 'Commits', color: theme.accent, opacity: SHADE_RAMP[0], percentage: (s.totalCommits / totalEffort) * 100 },
-    { label: 'PRs', color: theme.accent, opacity: SHADE_RAMP[1], percentage: (s.pullRequests / totalEffort) * 100 },
-    { label: 'Reviews', color: theme.accent, opacity: SHADE_RAMP[2], percentage: (s.reviews / totalEffort) * 100 },
-    { label: 'Issues', color: theme.accent, opacity: SHADE_RAMP[3], percentage: (s.issues / totalEffort) * 100 },
-  ];
-
-  return card({
-    width,
-    height,
-    title: `${s.name}, GitHub impact scoreboard`,
-    theme,
-    body: `
-      ${renderCardHeader({ title: 'impact', owner: s.login, badgeText: `Rank ${s.rank.level} · ${s.rank.score}/100`, width, theme })}
-      ${metricRow({ x: pad, y: 48, width: inner, size: 22, gap: 12, items: [
-        { label: 'Commits', value: formatCount(s.totalCommits) },
-        { label: 'Pull requests', value: formatCount(s.pullRequests) },
-        { label: 'Stars', value: formatCount(s.totalStars) },
-        { label: 'Followers', value: formatCount(s.followers) },
-      ] })}
-      ${hairline(pad, 108, width - pad, 108, theme)}
-      ${text(pad, 124, 'CONTRIBUTION MIX', 'mono mut', 'font-size="9.5" letter-spacing="0.5"')}
-      ${text(width - pad, 124, `${formatCount(s.totalContributions)} total · ${s.maxStreak}d best streak`, 'mono mut', 'font-size="10" text-anchor="end"')}
-      ${shareStrip({ x: pad, y: 132, width: inner, items: effort, size: 8, height: 12, theme, className: 'impact-strip' })}
     `,
   });
 }

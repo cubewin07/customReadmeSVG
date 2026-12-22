@@ -226,22 +226,6 @@ function languageLegend({ x, y, width, languages }) {
   });
 }
 
-function monthlyBars({ x, y, width, height, values, theme }) {
-  const list = values.length ? values : [];
-  const max = Math.max(1, ...list);
-  const peak = list.indexOf(Math.max(...list));
-  const gap = 3;
-  const slotW = (width - gap * (list.length - 1)) / Math.max(1, list.length);
-  const barW = Math.min(slotW, 12);
-  const bars = list.map((v, i) => {
-    const h = v > 0 ? Math.max(2, (v / max) * height) : 0;
-    return h
-      ? `<rect class="ci" x="${(x + i * (slotW + gap) + (slotW - barW) / 2).toFixed(1)}" y="${(y + height - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${theme.accent}" fill-opacity="${i === peak ? 1 : 0.45}" />`
-      : '';
-  }).join('');
-  return `<g class="activity-bars">${bars}${hairline(x, y + height + 0.5, x + width, y + height + 0.5, theme)}</g>`;
-}
-
 function renderV1Svg(data, rawTheme, options = {}) {
   const theme = resolveTheme(rawTheme, options);
   const layout = (options.layout || 'classic').toLowerCase();
@@ -252,13 +236,10 @@ function renderV1Svg(data, rawTheme, options = {}) {
   if (layout === 'compact' || layout === 'mini') {
     return renderV1CompactSvg(data, theme, options);
   }
-  if (layout === 'split' || layout === 'sidebar') {
-    return renderV1SplitSvg(data, theme, options);
-  }
   if (layout === 'activity' || layout === 'dashboard' || layout === 'grid') {
     return renderV1ActivitySvg(data, theme, options);
   }
-  if (layout === 'bento' || layout === 'tiles') {
+  if (layout === 'bento' || layout === 'tiles' || layout === 'split' || layout === 'sidebar') {
     return renderV1BentoSvg(data, theme, options);
   }
   return renderV1ClassicSvg(data, theme, options);
@@ -407,78 +388,6 @@ export function renderV1CompactSvg(data, theme, options = {}) {
         { label: 'Followers', value: formatCount(p.followers), flex: 1.2 },
         { label: 'Active', value: p.accountAgeYears ? `${p.accountAgeYears}y` : '–', flex: 0.8 },
       ] })}
-    `,
-  });
-}
-
-/**
- * 4. SPLIT: identity sidebar beside about, languages and a year of activity.
- */
-export function renderV1SplitSvg(data, theme, options = {}) {
-  const p = extractProfileFields(data, options);
-  const width = resolveCardWidth(options.width, 495);
-  const pad = padX(width);
-  const sideW = width <= 440 ? 118 : width >= 700 ? 200 : 142;
-  const ruleX = pad + sideW + 12;
-  const mainX = ruleX + 16;
-  const mainW = width - pad - mainX;
-
-  const nameLines = wrapText(p.name, 15, sideW, 2);
-  const nameEndY = 92 + (nameLines.length - 1) * 19;
-  const sideFacts = [
-    p.createdAtYear ? `Since ${p.createdAtYear}` : '',
-    p.company,
-    p.location,
-    p.website.replace(/^https?:\/\//, ''),
-  ].filter(Boolean);
-
-  const bioLines = p.bio ? wrapText(p.bio, 12.5, mainW - 6, 3) : [];
-  const statusMsg = p.status?.message ? fitUi(p.status.message, 11.5, mainW) : '';
-  let y = 34;
-  const aboutLabel = p.bio ? text(mainX, y, 'About', 'lbl') : '';
-  const bioSvg = renderBioLines({ x: mainX, y: y + 18, lines: bioLines, theme });
-  if (p.bio) y += 18 + bioLines.length * 17;
-  const statusSvg = statusMsg ? text(mainX, y, statusMsg, 'mut', 'font-size="11.5"') : '';
-  if (statusMsg) y += 18;
-
-  const langs = p.topLanguages.slice(0, 4);
-  let langSvg = '';
-  if (langs.length) {
-    y += 4;
-    langSvg = `${text(mainX, y, 'Languages', 'lbl')}
-      ${shareStrip({ x: mainX, y: y + 7, width: mainW, items: langs, theme, className: 'language-strip' })}
-      ${languageLegend({ x: mainX, y: y + 31, width: mainW, languages: langs })}`;
-    y += 54;
-  }
-
-  const hasActivity = p.monthlyContributions.some((v) => v > 0);
-  const total = p.calendar.totalContributions;
-  y += 2;
-  const activitySvg = `${text(mainX, y, 'Activity', 'lbl')}
-    ${text(width - pad, y, total ? `${formatCount(total)} this year` : 'No contributions yet', 'mono mut', 'font-size="11" text-anchor="end"')}
-    ${hasActivity ? monthlyBars({ x: mainX, y: y + 8, width: mainW, height: 34, values: p.monthlyContributions, theme }) : ''}`;
-  y += hasActivity ? 42 : 0;
-
-  const sideY = nameEndY + 38;
-  const sideEnd = sideY + sideFacts.length * 18;
-  const height = Math.max(y + 20, sideEnd + 8, 180);
-
-  return card({
-    width,
-    height,
-    title: `${p.name}, GitHub profile`,
-    theme,
-    body: `
-      ${renderAvatar({ cx: pad + 26, cy: 46, r: 26, clipId: 'prof-split-av', uri: p.avatarDataUri, name: p.name, theme })}
-      ${nameLines.map((line, i) => text(pad, 92 + i * 19, line, 'ink', 'font-size="15" font-weight="600"')).join('')}
-      ${text(pad, nameEndY + 17, fitMono(p.handle, 11.5, sideW), 'mono mut', 'font-size="11.5"')}
-      ${sideFacts.map((fact, i) => text(pad, sideY + i * 18, fitUi(fact, 11.5, sideW), 'mut', 'font-size="11.5"')).join('')}
-      ${hairline(ruleX, 18, ruleX, height - 18, theme)}
-      ${aboutLabel}
-      ${bioSvg}
-      ${statusSvg}
-      ${langSvg}
-      ${activitySvg}
     `,
   });
 }

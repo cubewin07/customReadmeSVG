@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: thirty-eight layouts for the other cards
+### Scenes: thirty-seven layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -57,21 +57,15 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `activity` | `vinyl` | The year is pressed into a record, one groove a week, and the needle jumps on your busiest day. |
 | `activity` | `hanabi` | One firework a month, as high as its total. The best month is the finale. |
 | `clock` | `windows` | An apartment block with a window per hour of the week, lit when you commit. A cat sits in the busiest one. |
-| `languages` | `pour` | Your languages are poured into a glass, as deep as their share. |
-| `languages` | `shelf` | Your languages are books: the more code, the thicker the spine. |
 | `repos` | `marquee` | Your repositories take turns on a cinema sign. |
-| `repos` | `vending` | Your repositories are cans, and the most starred one drops. |
 | `stats` | `trading` | A holographic trading card, with your rank as its rarity. |
-| `stats` | `slots` | A slot machine whose reels stop on your real numbers. |
 | `stats` | `fightbill` | A boxing poster: you against the year, scored row by row. |
 | `profile` | `passport` | Your account as a passport, with a stamp for each milestone. |
 | `terminal` | `train` | You typed `sl` instead of `ls`, so a steam train made of your languages goes by first. |
 | `trace` | `metro` | A transit map: a line per repository, a stop per active month, and a hub at the busiest one. |
 | `stats` | `gazette` | A newspaper front page: the year is the headline, its months are the photograph. |
 | `languages` | `elements` | A periodic table: each language is an element, numbered by its share. |
-| `clock` | `sundial` | A 24-hour sundial: a ray per hour, lit as the sun comes past. |
 | `activity` | `garden` | A plant for each week, as tall as that week was busy, with a sunflower for the best one. |
-| `city` | `nights` | Your repositories as a night skyline, with cranes for open pull requests. |
 | `languages` | `aquarium` | A tank of fish: the bigger the share, the bigger the fish. |
 | `city` | `planets` | A solar system of repositories, oldest closest to the sun, sized by commits. |
 | `trace` | `ducks` | A duck race: each repository paddles as far as its commits, month by month. |
@@ -92,69 +86,63 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `languages` | `sushi` | A sushi belt with twenty plates shared out by language, and a cat that steals the favourite. |
 | `repos` | `moles` | Whack-a-mole: the hammer goes for the repositories without a push in 30 days. |
 | `terminal` | `rogue` | A dungeon crawl: a room per language, as big as its share. |
+| `pulse` | `dash` | A dog runs through your year and jumps a sofa for every long rest. |
+| `stack` | `rocket` | A rocket with a stage per language: the biggest burns first and falls away. |
+| `dossier` | `casefile` | A detective's board that ties the facts about your account together with red string. |
+| `rhythm` | `striker` | A fairground high striker: each weekday swings once, and the busiest rings the bell. |
+| `receipt` | `oracle` | An octopus tells your fortune, based entirely on what already happened. |
 
 <p align="center">
+  <img src="assets/live/pulse-dash.svg" alt="Dash: a dog jumping the long rests of the year" width="49%" />
+  <img src="assets/live/stack-rocket.svg" alt="Rocket: a stage for every language" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/dossier-casefile.svg" alt="Casefile: an account on a detective's board" width="49%" />
+  <img src="assets/live/rhythm-striker.svg" alt="Striker: weekdays on a fairground high striker" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/receipt-oracle.svg" alt="Oracle: an octopus telling fortunes from the past year" width="49%" />
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/repos-marquee.svg" alt="Marquee: repositories on a cinema sign" width="49%" />
-</p>
-<p align="center">
   <img src="assets/live/activity-vinyl.svg" alt="Vinyl: a year pressed into a record" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/activity-hanabi.svg" alt="Hanabi: a firework for every month" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/languages-pour.svg" alt="Pour: languages filling a glass" width="49%" />
-  <img src="assets/live/languages-shelf.svg" alt="Shelf: languages as books" width="49%" />
-</p>
-<p align="center">
   <img src="assets/live/stats-trading.svg" alt="Trading card: stats on a holographic card" width="49%" />
-  <img src="assets/live/stats-slots.svg" alt="Slots: reels that stop on real numbers" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/repos-vending.svg" alt="Vending: repositories as cans" width="49%" />
   <img src="assets/live/clock-windows.svg" alt="Windows: commit hours as lit windows" width="49%" />
-</p>
-<p align="center">
   <img src="assets/live/profile-passport.svg" alt="Passport: milestones as stamps" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/stats-fightbill.svg" alt="Fight bill: you against the year" width="49%" />
-</p>
-<p align="center">
   <img src="assets/live/stats-gazette.svg" alt="Gazette: the year as a newspaper front page" width="49%" />
-  <img src="assets/live/languages-elements.svg" alt="Elements: languages as a periodic table" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/clock-sundial.svg" alt="Sundial: commit hours around a 24-hour dial" width="49%" />
+  <img src="assets/live/languages-elements.svg" alt="Elements: languages as a periodic table" width="49%" />
   <img src="assets/live/activity-garden.svg" alt="Garden: a plant for every week" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/city-nights.svg" alt="Nights: repositories as a skyline" width="49%" />
   <img src="assets/live/city-planets.svg" alt="Planets: repositories in orbit" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/trace-ducks.svg" alt="Ducks: repositories racing by commits" width="99%" />
-</p>
-<p align="center">
   <img src="assets/live/languages-aquarium.svg" alt="Aquarium: languages as fish" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/activity-coaster.svg" alt="Coaster: the year as a roller coaster" width="49%" />
+  <img src="assets/live/profile-wanted.svg" alt="Wanted: the year as a wanted poster" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/profile-wanted.svg" alt="Wanted: the year as a wanted poster" width="60%" />
-</p>
-<p align="center">
-  <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="60%" />
-</p>
-<p align="center">
+  <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="49%" />
   <img src="assets/live/stack-burger.svg" alt="Burger: a filling for every language" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/repos-claw.svg" alt="Claw: repositories as toys in a claw machine" width="49%" />
-</p>
-<p align="center">
   <img src="assets/live/pulse-scarf.svg" alt="Scarf: a stitch for every day" width="49%" />
+</p>
+<p align="center">
   <img src="assets/live/terminal-invaders.svg" alt="Invaders: languages as a fleet of space invaders" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/rhythm-xylophone.svg" alt="Xylophone: contributions by weekday" width="60%" />
-</p>
-<p align="center">
-  <img src="assets/live/trace-pianola.svg" alt="Pianola: repositories as piano keys" width="99%" />
+  <img src="assets/live/rhythm-xylophone.svg" alt="Xylophone: contributions by weekday" width="49%" />
 </p>
 <p align="center">
   <img src="assets/live/dossier-figure.svg" alt="Figure: a developer action figure" width="49%" />
@@ -174,6 +162,12 @@ Four more layouts play the same year as a short looping scene. Every number in t
 </p>
 <p align="center">
   <img src="assets/live/terminal-rogue.svg" alt="Rogue: languages as a dungeon" width="60%" />
+</p>
+<p align="center">
+  <img src="assets/live/trace-ducks.svg" alt="Ducks: repositories racing by commits" width="99%" />
+</p>
+<p align="center">
+  <img src="assets/live/trace-pianola.svg" alt="Pianola: repositories as piano keys" width="99%" />
 </p>
 
 ### Stack: `/:user/stack`
@@ -268,19 +262,19 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
   * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
-  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport` | `wanted`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette` | `pinball`
-  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium` | `sushi`
-  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending` | `claw` | `moles`
+  * `profile`: `classic` | `hero` | `compact` | `dashboard` | `bento` | `passport` | `wanted`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `trading` | `fightbill` | `gazette` | `pinball`
+  * `languages`: `polyglot` | `treemap` | `donut` | `compact` | `evolution` | `bars` | `elements` | `aquarium` | `sushi`
+  * `repos`: `grid` | `featured` | `timeline` | `compact` | `marquee` | `claw` | `moles`
   * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju`
-  * `clock`: `clock` | `punchcard` | `windows` | `sundial` | `cuckoo`
+  * `clock`: `clock` | `punchcard` | `windows` | `cuckoo`
   * `trace`: `lanes` | `metro` | `ducks` | `pianola`
-  * `stack`: `flame` | `burger`
-  * `pulse`: `ecg` | `scarf`
-  * `rhythm`: `equaliser` | `xylophone`
-  * `dossier`: `sheet` | `figure`
-  * `receipt`: `thermal` | `cereal`
-  * `city`: `nights` | `planets` | `islands` (the isometric city is the default)
+  * `stack`: `flame` | `burger` | `rocket`
+  * `pulse`: `ecg` | `scarf` | `dash`
+  * `rhythm`: `equaliser` | `xylophone` | `striker`
+  * `dossier`: `sheet` | `figure` | `casefile`
+  * `receipt`: `thermal` | `cereal` | `oracle`
+  * `city`: `planets` | `islands` (the isometric city is the default)
   * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders` | `rogue`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import CardImage from './CardImage.jsx';
-import { CATEGORIES, DESIGNS, SCENES, cardPath, isScene } from './catalog.js';
+import { CATEGORIES, DESIGNS, SCENES, cardPath, defaultsFor, isScene } from './catalog.js';
 import { useMedia } from './hooks.js';
 
 const FILTERS = [
@@ -34,7 +34,7 @@ export default function Wall({ user, baseUrl, onPick }) {
             {column.map((d) => (
               <li key={`${d.card}-${d.layout}`}>
                 <button type="button" onClick={() => onPick(d.card, d.layout || undefined)}>
-                  <CardImage src={`${baseUrl}${cardPath(user, d.card, { layout: d.layout })}`} alt="" />
+                  <CardImage src={`${baseUrl}${cardPath(user, d.card, { layout: d.layout, ...defaultsFor(d.card) })}`} alt="" />
                   <span className="wall-label"><b>{d.name}</b>{d.name !== d.cardName && <span>{d.cardName}</span>}<span className="wall-go">Customize</span></span>
                 </button>
               </li>

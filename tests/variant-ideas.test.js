@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as cards from '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
+import { MOCK_DATA } from '../tooling/scripts/snapshot_cards.js';
 import { DESIGNS, SCENES } from '../src/site/catalog.js';
 import { calculateRank } from '../src/core/stats/rank.js';
 
@@ -46,35 +47,12 @@ test('windows lights only the hours with commits and seats the cat at the busies
 
 const languages = [['JavaScript', 50], ['Swift', 30], ['Go', 12], ['CSS', 4], ['HTML', 2], ['Shell', 1], ['C', 1]].map(([name, percentage]) => ({ name, percentage, size: percentage * 1000, color: '#336699', repos: [] }));
 
-test('pour fills the glass in proportion and folds the rest into one layer', () => {
-  const svg = render('languages', 'pour', { languages });
-  const depth = [...svg.matchAll(/<g class="pr-l\d"><rect x="\d+" y="[\d.]+" width="\d+" height="([\d.]+)"/g)].map((m) => Number(m[1]));
-  assert.equal(depth.length, 6);
-  assert.ok(Math.abs(depth[0] / depth[1] - 50 / 30) < 0.05, `JavaScript to Swift is ${depth[0] / depth[1]}`);
-  assert.ok(words(svg).includes('2 MORE'));
-  assert.ok(!words(render('languages', 'pour', { languages }, { hide: 'swift' })).includes('SWIFT'), 'hide works');
-});
-
-test('shelf makes thicker books for bigger languages', () => {
-  const svg = render('languages', 'shelf', { languages });
-  const widths = [...svg.matchAll(/<rect y="-\d+" width="(\d+)" height="\d+" rx="3" fill="#336699"/g)].map((m) => Number(m[1]));
-  assert.equal(widths.length, 7);
-  assert.deepEqual(widths, [...widths].sort((a, b) => b - a));
-  assert.ok(words(svg).includes('50%'));
-});
-
 const repo = (name, stars, extra = {}) => ({ name, stargazerCount: stars, forkCount: 0, primaryLanguage: { name: 'Go', color: '#00ADD8' }, ...extra });
 
-test('marquee and vending never show a private repository', () => {
+test('marquee and claw never show a private repository', () => {
   const data = { repos: [repo('open-one', 1), repo('hush-hush', 9, { isPrivate: true }), repo('open-two', 3)] };
-  for (const layout of ['marquee', 'vending']) assert.doesNotMatch(render('repos', layout, data), /hush/i, layout);
+  for (const layout of ['marquee', 'claw']) assert.doesNotMatch(render('repos', layout, data), /hush/i, layout);
   assert.match(words(render('repos', 'marquee', data)).join('|'), /Go {2}\/ {2}1 star\|/);
-});
-
-test('vending drops the most starred repository', () => {
-  const svg = render('repos', 'vending', { repos: [repo('alpha', 1), repo('bravo', 8), repo('charlie', 3)] });
-  const dropped = /<g class="vm-drop">([\s\S]*?)<\/text>/.exec(svg)[1];
-  assert.match(dropped, /BRAVO/);
 });
 
 test('trading prints the same rank as the stats card, as a rarity', () => {
@@ -85,13 +63,6 @@ test('trading prints the same rank as the stats card, as a rarity', () => {
   assert.ok(shown.includes('900') && shown.includes('21'));
   const bars = [...svg.matchAll(/class="tc-m\d" y="\d+" width="([\d.]+)"/g)].map((m) => Number(m[1]));
   assert.ok(bars.every((w) => w > 0 && w <= 400));
-});
-
-test('slots stop on the real total, digit by digit', () => {
-  const svg = render('stats', 'slots', busy);
-  const total = String(busy.totalContributions).padStart(4, '*');
-  const rows = [...svg.matchAll(/\.sl-r\d+\{transform:translateY\((-?[\d.]+)px\)/g)].map((m) => Math.round(-Number(m[1]) / 150));
-  assert.equal(rows.map((row) => (row === 0 ? '*' : String(row - 1))).join(''), total);
 });
 
 test('fight bill scores each row by the bigger number', () => {
@@ -145,14 +116,6 @@ test('elements numbers languages by share and never rounds one down to nothing',
   assert.ok(said.some((w) => /^(<|&lt;)0\.1%$/.test(w)));
 });
 
-test('sundial parks on the peak hour, as the sun by day and the moon by night', () => {
-  const at = (hour) => render('clock', 'sundial', { login: 'octo', commitDates: Array(4).fill(`2026-12-01T${hour}:10:00Z`) }, { tz: 'UTC' });
-  const [noon, night] = [at('12'), at('22')];
-  assert.ok(noon.includes('.sd-orb{transform:rotate(187.5deg)') && words(noon).includes('12:00'));
-  assert.ok(noon.includes('.sd-sun{opacity:1') && noon.includes('.sd-moon{opacity:0'));
-  assert.ok(night.includes('.sd-sun{opacity:0') && night.includes('.sd-moon{opacity:1'));
-});
-
 test('garden grows one plant per active week and one sunflower', () => {
   const data = year((w) => (w === 30 ? 9 : w % 4 ? 2 : 0));
   const svg = render('activity', 'garden', data);
@@ -160,15 +123,6 @@ test('garden grows one plant per active week and one sunflower', () => {
   assert.equal((svg.match(/<g class="gd-p\d+"/g) || []).length, active);
   assert.equal((svg.match(/fill="#FFC400"><ellipse/g) || []).length, 1);
   assert.ok(words(svg).includes('Best week, the sunflower: 63'));
-});
-
-test('nights lights, cranes and commits come from the repositories', () => {
-  const repo = (name, extra) => ({ name, createdAt: '2025-01-01T00:00:00Z', pushedAt: '2025-02-01T00:00:00Z', commits: 100, stars: 0, openPrs: 0, language: null, ...extra });
-  const svg = render('city', 'nights', { login: 'octo', name: 'Octo Cat', repos: [repo('a', { pushedAt: '2026-12-18T00:00:00Z', openPrs: 2 }), repo('b', { commits: 5 }), repo('c')] });
-  const said = words(svg).join('|');
-  assert.match(said, /205 commits across 3 buildings/);
-  assert.match(said, /1 lit: pushed this week {3}1 with a crane/);
-  assert.equal((svg.match(/class="nt-crane"/g) || []).length, 1);
 });
 
 test('the profile cards keep their numbers in the poster face', () => {
@@ -347,4 +301,49 @@ test('rogue digs one room per language, biggest share biggest, and pays the real
   for (const w of ['You defeat the Go.', 'You defeat the C.', 'You escape with 1,234 contributions.', '9 days']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
   const widths = [...svg.matchAll(/<g class="rg-r\d"><rect [^>]*? width="(\d+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual(widths.sort((a, b) => b - a), [210, 189]);
+});
+
+test('retired layouts still draw their closest relative, so old links keep working', () => {
+  for (const [card, old, kept, state] of [['stats', 'impact', 'bars', 'stats'], ['languages', 'list', 'bars', 'languages'], ['repos', 'spotlight', 'featured', 'repos'], ['repos', 'leaderboard', 'compact', 'repos'], ['profile', 'split', 'bento', 'profile']]) {
+    const data = MOCK_DATA.standard[state];
+    assert.equal(render(card, old, data), render(card, kept, data), `${card} ${old}`);
+  }
+});
+
+test('dash lays one sofa per rest, as long as the rest, and clears it', () => {
+  const svg = render('pulse', 'dash', year((w, d) => ((w === 10) || (w === 20 && d < 4) ? 0 : 1)));
+  const sofas = [...svg.matchAll(/<rect y="-54" width="(\d+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(sofas, [7 * 8, 4 * 8]);
+  assert.ok(words(svg).includes('The longest rest: 7 days, from 22 FEB'));
+  assert.ok(words(render('pulse', 'dash', year(() => 1))).includes('NEVER SAT DOWN'));
+});
+
+test('rocket stages follow the share of code and drop biggest first', () => {
+  const svg = render('stack', 'rocket', { login: 'octo', languages });
+  const tall = [...svg.matchAll(/<rect x="384" y="[\d.]+" width="96" height="(\d+)"/g)].map((m) => Number(m[1])).reverse();
+  assert.equal(tall.length, 6, 'five languages and the rest');
+  assert.deepEqual(tall.slice(0, 5), [...tall.slice(0, 5)].sort((a, b) => b - a));
+  assert.ok(words(svg).includes('50%') && words(svg).includes('2 more'));
+});
+
+test('casefile pins only the clues it has', () => {
+  const grid = weeks((w) => (w === 30 ? 3 : 0));
+  const svg = render('dossier', 'casefile', { login: 'octo', name: 'Octo Cat', repositories: 9, totalStars: 1, createdAt: '2019-04-01T00:00:00Z', topLanguages: [{ name: 'Go' }], topRepo: null, calendar: { weeks: grid, totalContributions: 21 } });
+  const said = words(svg);
+  for (const w of ['WHO IS OCTO CAT?', 'Go', 'works alone', '2019', 'July', '21 contributions', '9 repos', '1 star']) assert.ok(said.includes(w), w);
+  assert.ok(!said.includes('Known hideout'));
+});
+
+test('striker sends the busiest weekday to the bell and the rest to their share of it', () => {
+  const svg = render('rhythm', 'striker', year((w, d) => (d === 3 ? 4 : d === 1 ? 2 : 0)));
+  assert.ok(words(svg).includes('WEDNESDAY') && words(svg).includes('212 of 318 contributions'));
+  assert.match(svg, /\.sk-p\{transform:translateY\(-330px\)/);
+  assert.match(svg, /translateY\(-165px\)/, 'Monday has half as many, so it gets half way');
+});
+
+test('oracle only tells fortunes that already came true', () => {
+  const said = words(render('receipt', 'oracle', busy)).join('|');
+  assert.match(said, /Contributions on 15 JUL/);
+  assert.match(said, /That was the longest streak/);
+  assert.match(words(render('receipt', 'oracle', year(() => 0))).join('|'), /FORTUNE 1 OF 1/);
 });

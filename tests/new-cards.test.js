@@ -6,7 +6,6 @@ import { dossierCard } from '../src/cards/plates/dossier.js';
 import { activityCard } from '../src/cards/activity/index.js';
 import { terminalCard } from '../src/cards/terminal/index.js';
 import { profileCard } from '../src/cards/profile/index.js';
-import { statsCard } from '../src/cards/stats/index.js';
 import { languagesCard } from '../src/cards/languages/index.js';
 import { reposCard } from '../src/cards/repos/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
@@ -154,17 +153,6 @@ test('profile bento layout renders valid 2x2 grid XML', () => {
   assert.ok(svg.includes('OVERVIEW'));
 });
 
-test('stats impact layout renders valid scoreboard XML', () => {
-  const svg = statsCard.renderSvg(
-    { login: 'cubewin07', name: 'Tan Thang Le', totalCommits: 1840, pullRequests: 86, reviews: 42, issues: 28, totalStars: 420, followers: 142, totalContributions: 2150, maxStreak: 42 },
-    themes.dark,
-    { username: 'cubewin07', layout: 'impact' }
-  );
-  assertValidXml(svg);
-  assert.ok(svg.includes('CONTRIBUTION MIX'));
-  assert.ok(svg.includes('1,840'));
-});
-
 test('languages bars layout renders valid horizontal progress bars XML', () => {
   const svg = languagesCard.renderSvg(
     {
@@ -194,5 +182,5 @@ test('repos compact layout renders dense single-line ledger XML', () => {
   );
   assertValidXml(svg);
   assert.ok(svg.includes('customReadmeSVG'));
-  assert.ok(svg.includes('2 compact'));
+  assert.ok(svg.includes('2 shown'));
 });

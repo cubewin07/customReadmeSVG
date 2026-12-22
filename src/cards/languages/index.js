@@ -11,7 +11,6 @@ import {
   cellsThatFit,
   fitUi,
   formatPercent,
-  hairline,
   monoWidth,
   padX,
   shareStrip,
@@ -20,15 +19,13 @@ import {
 } from '../../svg/kit.js';
 import { renderAquarium } from './aquarium.js';
 import { renderElements } from './elements.js';
-import { renderPour } from './pour.js';
-import { renderShelf } from './shelf.js';
 import { renderSushi } from './sushi.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi) };
+const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi) };
 
 export const languagesCard = {
   id: 'languages',
@@ -65,13 +62,10 @@ export const languagesCard = {
     if (layout === 'compact' || layout === 'mini') {
       return renderCompactLayout(data, theme, options);
     }
-    if (layout === 'list' || layout === 'rank') {
-      return renderListLayout(data, theme, options);
-    }
     if (layout === 'evolution' || layout === 'shift' || layout === 'timeline') {
       return renderEvolutionLayout(data, theme, options);
     }
-    if (layout === 'bars' || layout === 'horizontal' || layout === 'progress') {
+    if (layout === 'bars' || layout === 'horizontal' || layout === 'progress' || layout === 'list' || layout === 'rank') {
       return renderBarsLayout(data, theme, options);
     }
     return renderDonutLayout(data, theme, options);
@@ -216,56 +210,6 @@ export function renderDonutLayout(data, theme, options = {}) {
            ${text(cx, cy + 17, fitUi(top.name, 11, r * 1.5), 'lbl', 'text-anchor="middle"')}`
         : text(cx, cy + 4, 'No data', 'lbl', 'text-anchor="middle"')}
       ${filtered.length ? rows : ''}
-    `,
-  });
-}
-
-/**
- * 3. LIST: a ranked table with a cell meter per language.
- */
-export function renderListLayout(data, theme, options = {}) {
-  const count = parseInt(options.langs_count || options.count || '5', 10);
-  const filtered = filterLanguages(data.languages || [], options);
-  const list = filtered.slice(0, count);
-  const width = resolveCardWidth(options.width, 495);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const rowH = 32;
-  const height = list.length ? 54 + list.length * rowH : 104;
-
-  const rankW = 24;
-  const pctW = 42;
-  const showMeta = width > 440;
-  const metaW = showMeta ? (width >= 700 ? 150 : 104) : 0;
-  const nameW = (inner - rankW - pctW - metaW) * (width >= 700 ? 0.42 : 0.5);
-  const meterX = pad + rankW + nameW + 8;
-  const meterW = inner - rankW - nameW - 8 - pctW - metaW - 10;
-  const meterTotal = cellsThatFit(meterW, 6, 2);
-
-  const rows = list.map((lang, i) => {
-    const y = 58 + i * rowH;
-    const repos = lang.repoCount ? `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}` : '';
-    const months = lang.lastUsedMonthsAgo;
-    const recency = months === undefined || months === null ? '' : months <= 1 ? 'active now' : `${months}mo ago`;
-    const meta = [repos, recency].filter(Boolean).join(' · ');
-    return `
-      ${i > 0 ? hairline(pad, y - 20, width - pad, y - 20, theme) : ''}
-      ${text(pad, y, `#${i + 1}`, 'mono mut', 'font-size="11"')}
-      <rect x="${pad + rankW}" y="${y - 8.5}" width="9" height="9" rx="2" fill="${lang.color}" />
-      ${text(pad + rankW + 13, y, fitUi(lang.name, 12, nameW - 13, 600), 'ink', 'font-size="12" font-weight="600"')}
-      ${cellMeter({ x: meterX, y: y - 7.5, total: meterTotal, ratio: lang.percentage / 100, size: 6, gap: 2, color: lang.color, theme, delay: i * 50 })}
-      ${showMeta && meta ? text(width - pad - pctW, y, fitUi(meta, 10.5, metaW - 8), 'mut', 'font-size="10.5" text-anchor="end"') : ''}
-      ${text(width - pad, y, formatPercent(lang.percentage), 'num', 'font-size="12" text-anchor="end"')}`;
-  }).join('');
-
-  return card({
-    width,
-    height,
-    title: `Language ranking${options.username ? ` for ${options.username}` : ''}`,
-    theme,
-    body: `
-      ${languageTitle(options, theme, width, filtered.length ? languageCount(filtered.length) : null, 'language ranking')}
-      ${list.length ? rows : emptyMessage(pad, 72)}
     `,
   });
 }

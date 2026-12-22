@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { themes } from '../svg/theme.js';
-import { CARDS, CATEGORIES, THEMES, WIDTHS, cardPath, embedCode, getCardMeta, isScene } from './catalog.js';
+import { CARDS, CATEGORIES, LOCAL_TZ, THEMES, WIDTHS, cardPath, embedCode, getCardMeta, isScene } from './catalog.js';
 import { useCopy } from './hooks.js';
 
 const SNIPPETS = [
@@ -17,7 +17,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
   const [accent, setAccent] = useState('');
   const [transparent, setTransparent] = useState(false);
   const [width, setWidth] = useState('');
-  const [tz, setTz] = useState('');
+  const [tz, setTz] = useState(LOCAL_TZ);
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('');

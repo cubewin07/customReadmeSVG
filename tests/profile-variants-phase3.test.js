@@ -96,16 +96,6 @@ test('Profile compact variant renders ultra-compact ~72px single-row banner with
   assert.ok(svg.includes('active') || svg.includes('years') || svg.includes('2020') || svg.includes('6y'), 'Must render tenure chip');
 });
 
-test('Profile split variant renders 2-column résumé with wrapped bio tspans, status, language bar, and 12m sparkline', () => {
-  const svg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'split' });
-  assertValidXml(svg);
-  assert.ok(svg.includes('class="bio-text"'), 'Must have bio-text class for test backwards-compatibility');
-  assert.ok(svg.includes('<tspan'), 'Must wrap bio into tspans');
-  assert.ok(svg.includes('Full-Stack Developer &amp; Creative'), 'Must cleanly escape & without double-escaping');
-  assert.ok(svg.includes('Shipping SVG engines') && svg.includes('About'), 'Must render current focus and about section');
-  assert.ok(svg.includes('polyline') || svg.includes('sparkline') || svg.includes('12-Month') || svg.includes('Activity'), 'Must render 12m activity sparkline');
-});
-
 test('Profile activity (dashboard) variant renders 53-week heatmap, streak capsules, busiest weekday, and 30-day volume', () => {
   const svg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'activity' });
   assertValidXml(svg);
@@ -129,18 +119,13 @@ test('Profile card supports canonical widths (830 full, 405 half, 495 legacy)', 
   assertValidXml(defaultSvg);
 });
 
-test('Profile redesign audit assertions: split legend, activity scale, classic header & 405px bounds', () => {
-  // 1. split layout includes language legend percentages inside Bento tile
-  const splitSvg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'split' });
-  assertValidXml(splitSvg);
-  assert.ok(splitSvg.includes('JavaScript') && splitSvg.includes('55.0%'), 'Split must include language percentages in legend');
-
-  // 2. activity layout includes Less / More heatmap intensity scale legend
+test('Profile redesign audit assertions: activity scale, classic header & 405px bounds', () => {
+  // 1. activity layout includes Less / More heatmap intensity scale legend
   const actSvg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'activity' });
   assertValidXml(actSvg);
   assert.ok(actSvg.includes('Less') && actSvg.includes('More'), 'Activity must render Less/More intensity scale legend');
 
-  // 3. classic layout header does not duplicate name directly above name text and renders cleanly at 405px
+  // 2. classic layout header does not duplicate name directly above name text and renders cleanly at 405px
   const classicHalfSvg = profileCard.renderSvg(mockProfileData, themes.dark, { layout: 'classic', width: 'half' });
   assertValidXml(classicHalfSvg);
   assert.ok(classicHalfSvg.includes('GitHub profile'), 'Classic must describe itself for assistive tech');

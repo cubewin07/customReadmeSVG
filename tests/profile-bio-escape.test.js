@@ -18,7 +18,7 @@ test('profileCard split layout does not double-escape ampersands in bio', () => 
     createdAt: '2020-03-15T08:00:00Z',
   };
 
-  const allLayouts = ['split', 'classic', 'hero', 'compact', 'dashboard'];
+  const allLayouts = ['classic', 'hero', 'compact', 'dashboard'];
   for (const layout of allLayouts) {
     const svg = profileCard.renderSvg(data, themes.dark, { layout, username: 'cubewin07' });
     assert.ok(
@@ -27,7 +27,7 @@ test('profileCard split layout does not double-escape ampersands in bio', () => 
     );
   }
 
-  const bioLayouts = ['split', 'classic', 'hero', 'dashboard'];
+  const bioLayouts = ['classic', 'hero', 'dashboard'];
   for (const layout of bioLayouts) {
     const svg = profileCard.renderSvg(data, themes.dark, { layout, username: 'cubewin07' });
     assert.ok(
@@ -36,10 +36,4 @@ test('profileCard split layout does not double-escape ampersands in bio', () => 
     );
   }
 
-  // Specifically check split layout bio tspan content
-  const splitSvg = profileCard.renderSvg(data, themes.dark, { layout: 'split', username: 'cubewin07' });
-  assert.ok(
-    splitSvg.includes('Full-Stack Developer &amp; Creative'),
-    'Split layout should render "Full-Stack Developer &amp; Creative" without double-escaping'
-  );
 });

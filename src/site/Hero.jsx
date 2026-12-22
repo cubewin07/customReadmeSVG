@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SCENES, cardPath, embedCode } from './catalog.js';
+import { SCENES, cardPath, defaultsFor, embedCode } from './catalog.js';
 import { useCopy, useMedia } from './hooks.js';
 
 const DWELL_MS = 11000;
@@ -20,7 +20,7 @@ export default function Hero({ username, onUsername, user, baseUrl, onCustomize 
   const [copied, copy] = useCopy();
   const still = useMedia('(prefers-reduced-motion: reduce)');
 
-  const srcOf = (i) => `${baseUrl}${cardPath(user, SCENES[i].card, { layout: SCENES[i].layout })}`;
+  const srcOf = (i) => `${baseUrl}${cardPath(user, SCENES[i].card, { layout: SCENES[i].layout, ...defaultsFor(SCENES[i].card) })}`;
   const next = srcOf(wanted);
   const settled = shown.src === next;
   const running = playing && !still;

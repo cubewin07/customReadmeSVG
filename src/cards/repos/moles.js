@@ -81,9 +81,11 @@ export function renderMoles(data, theme, options = {}) {
       const last = k === targets.length - 1;
       css += `.mo-b${k}{opacity:${last ? 1 : 0};animation:mo-b${k} ${LOOP}s linear infinite}${keyframes(`mo-b${k}`, [[0, 'opacity:0;transform:scale(.3)'], [at(t), 'opacity:0;transform:scale(.3)'], [at(t + 0.1), 'opacity:1;transform:scale(1.12)'], [at(t + 0.22), 'opacity:1;transform:none'], [at(t + 1.4), 'opacity:1;transform:none'], [at(t + 1.55), 'opacity:0;transform:scale(.8)'], [100, 'opacity:0;transform:scale(.3)']])}`;
       const [hx, hy] = head(m);
-      const side = hx > 600 ? -1 : 1;
+      // Clear of every name: beside the hammer in the back row, above it in the others.
+      const back = HOLES[m.hole][1] < 300;
+      const spotOf = back ? `translate(${px(hx + (hx > 600 ? -118 : 118))} ${px(Math.max(182, hy - 14))})` : `translate(${px(hx)} ${px(hy - 97)}) scale(.8)`;
       const burst = Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * Math.PI * 2; const r = i % 2 ? 0.78 : 1; return `${i ? 'L' : 'M'}${px(Math.cos(a) * 88 * r)} ${px(Math.sin(a) * 56 * r)}`; }).join('');
-      return `<g transform="translate(${px(hx + side * 118)} ${px(Math.max(182, hy - 14))})"><g class="mo-b${k}"><path d="${burst}z" fill="#FFE14D" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>${plateText(0, 4, 'BONK!', 'd', `font-size="34" text-anchor="middle" fill="${INK}"`)}${plateText(0, 25, ago(m.days), 'd', 'font-size="19" text-anchor="middle" fill="#C21F2E"')}</g></g>`;
+      return `<g transform="${spotOf}"><g class="mo-b${k}"><path d="${burst}z" fill="#FFE14D" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>${plateText(0, 4, 'BONK!', 'd', `font-size="34" text-anchor="middle" fill="${INK}"`)}${plateText(0, 25, ago(m.days), 'd', 'font-size="19" text-anchor="middle" fill="#C21F2E"')}</g></g>`;
     }).join('');
     move.push([at(LOOP - 0.5), place(REST)], [100, place(REST)]);
     swing.push([100, 'transform:rotate(24deg)']);

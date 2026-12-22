@@ -99,7 +99,7 @@ export function renderPassport(data, theme, options = {}) {
       <rect x="22" y="26" width="796" height="448" rx="16" fill="${mixColor(c.bg, '#000000', 0.35)}"/>
       <path d="M34 34H416V466H34a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z" fill="${PAPER}"/><path d="M424 34H806a8 8 0 0 1 8 8V458a8 8 0 0 1-8 8H424z" fill="${PAPER}"/><path d="M400 34h40v432h-40z" fill="#000000" fill-opacity=".07"/>
       <g clip-path="url(#pp-right)"><path d="${waves}" stroke="#DCCBA4" stroke-width="3"/></g>
-      ${plateText(46, 78, 'PASSPORT', 'd', `font-size="36" fill="${INKS[0]}"`)}${plateText(404, 74, 'Type P', 'm', `font-size="15" text-anchor="end" fill="${INK}"`)}
+      ${plateText(46, 78, 'PASSPORT', 'd', `font-size="36" fill="${INKS[0]}"`)}${plateText(388, 74, 'Type P', 'm', `font-size="15" text-anchor="end" fill="${INK}"`)}
       <g transform="translate(46 98)"><rect width="160" height="190" fill="#E3D4AE"/>${photo}<rect class="pp-scan" y="0" width="160" height="6" fill="${INKS[2]}"/><rect width="160" height="190" stroke="${INK}" stroke-width="4"/></g>
       ${id}
       ${plateText(46, 334, fitMonoText(data?.status?.message || data?.bio || 'Bearer may push to any branch.', 16, 352), 'm', `font-size="16" fill="${INK}"`)}

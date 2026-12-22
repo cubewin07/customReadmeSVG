@@ -19,11 +19,14 @@ export const CARDS = [
       { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' },
     ],
   },
-  { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true },
-  { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true },
+  { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true,
+    variants: [{ id: 'ecg', name: 'ECG' }, { id: 'scarf', name: 'Knitted scarf' }] },
+  { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true,
+    variants: [{ id: 'flame', name: 'Flame graph' }, { id: 'burger', name: 'Burger' }] },
   { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true,
     variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map' }, { id: 'ducks', name: 'Duck race' }] },
-  { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true },
+  { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true,
+    variants: [{ id: 'equaliser', name: 'Equaliser' }, { id: 'xylophone', name: 'Xylophone' }] },
   { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true },
 
   {
@@ -58,7 +61,7 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' }, { id: 'spotlight', name: 'Spotlight' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'leaderboard', name: 'Top by stars' }, { id: 'compact', name: 'Ledger' },
-      { id: 'marquee', name: 'Cinema marquee' }, { id: 'vending', name: 'Vending machine' },
+      { id: 'marquee', name: 'Cinema marquee' }, { id: 'vending', name: 'Vending machine' }, { id: 'claw', name: 'Claw machine' },
     ],
   },
 
@@ -79,7 +82,7 @@ export const CARDS = [
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }],
   },
   { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'] },
 ];
@@ -139,9 +142,14 @@ export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name
  * "your GitHub, as ...", and `bg` is the colour the scene itself is painted on, which the page takes on.
  */
 export const SCENES = [
+  { card: 'stack', layout: 'burger', as: 'a burger', bg: '#D9362B', line: 'One filling per language, as thick as its share of your code.' },
+  { card: 'repos', layout: 'claw', as: 'a claw machine', bg: '#FF8FB8', line: 'Your repositories are the toys. The claw goes for the one you pushed to last.' },
   { card: 'trace', layout: 'ducks', as: 'a duck race', bg: '#1FA3D8', line: 'Each repository paddles as far as its commits took it, month by month.' },
   { card: 'activity', layout: 'coaster', as: 'a roller coaster', bg: '#FF8A5B', line: 'The track is your year. Busy weeks are the climbs.' },
   { card: 'languages', layout: 'aquarium', as: 'an aquarium', bg: '#0B6E7F', line: 'Every language is a fish, as big as its share of your code.' },
+  { card: 'pulse', layout: 'scarf', as: 'a knitted scarf', bg: '#BCD7EE', line: 'One stitch for every day, in deeper red the busier it was.' },
+  { card: 'terminal', layout: 'invaders', as: 'an alien invasion', bg: '#04140B', line: 'Forty ships, shared out between your languages. Your contributions are the score.' },
+  { card: 'rhythm', layout: 'xylophone', as: 'a xylophone', bg: '#4A1E8C', line: 'A bar for each weekday. The longest one is the day you do the most.' },
   { card: 'languages', layout: 'pour', as: 'a cocktail', bg: '#F6C445', line: 'Your languages poured in layers, in proportion.' },
   { card: 'profile', layout: 'wanted', as: 'a wanted poster', bg: '#6B3F22', line: 'Your contributions are the charge and your stars are the reward.' },
   { card: 'city', layout: 'planets', as: 'a solar system', bg: '#120C2E', line: 'Your oldest repository orbits closest to the sun. Bigger means more commits.' },

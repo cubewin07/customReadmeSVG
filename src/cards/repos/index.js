@@ -19,11 +19,12 @@ import {
   text,
   uiWidth,
 } from '../../svg/kit.js';
+import { renderClaw } from './claw.js';
 import { renderMarquee } from './marquee.js';
 import { renderVending } from './vending.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { marquee: renderMarquee, vending: renderVending };
+const VARIANTS = { marquee: renderMarquee, vending: renderVending, claw: renderClaw };
 
 export const reposCard = {
   id: 'repos',

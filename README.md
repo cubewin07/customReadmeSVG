@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: twenty-three layouts for the other cards
+### Scenes: twenty-eight layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -77,6 +77,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `trace` | `ducks` | A duck race: each repository paddles as far as its commits, month by month. |
 | `activity` | `coaster` | A roller coaster whose track is your year of weeks. |
 | `profile` | `wanted` | A wanted poster: your contributions are the charge, your stars the reward. |
+| `stack` | `burger` | A burger with one filling per language, as thick as its share. |
+| `rhythm` | `xylophone` | A bar per weekday: the busier the day, the longer the bar. |
+| `pulse` | `scarf` | A scarf with a stitch for every day, in deeper red the busier it was. |
+| `repos` | `claw` | A claw machine that always goes for the repository you pushed to last. |
+| `terminal` | `invaders` | Forty invaders shared out between your languages, with contributions as the score. |
 
 <p align="center">
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
@@ -126,6 +131,17 @@ Four more layouts play the same year as a short looping scene. Every number in t
 </p>
 <p align="center">
   <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="60%" />
+</p>
+<p align="center">
+  <img src="assets/live/stack-burger.svg" alt="Burger: a filling for every language" width="49%" />
+  <img src="assets/live/repos-claw.svg" alt="Claw: repositories as toys in a claw machine" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/pulse-scarf.svg" alt="Scarf: a stitch for every day" width="49%" />
+  <img src="assets/live/terminal-invaders.svg" alt="Invaders: languages as a fleet of space invaders" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/rhythm-xylophone.svg" alt="Xylophone: contributions by weekday" width="60%" />
 </p>
 
 ### Stack: `/:user/stack`
@@ -223,12 +239,15 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
   * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport` | `wanted`
   * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette`
   * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium`
-  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending`
+  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending` | `claw`
   * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster`
   * `clock`: `clock` | `punchcard` | `windows` | `sundial`
-  * `trace`: `lanes` | `metro`
+  * `trace`: `lanes` | `metro` | `ducks`
+  * `stack`: `flame` | `burger`
+  * `pulse`: `ecg` | `scarf`
+  * `rhythm`: `equaliser` | `xylophone`
   * `city`: `nights` | `planets` (the isometric city is the default)
-  * `terminal`: `neofetch` | `gitlog` | `htop` | `train`
+  * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards

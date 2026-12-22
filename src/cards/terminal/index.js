@@ -12,10 +12,11 @@ import {
   padX,
   text,
 } from '../../svg/kit.js';
+import { renderInvaders } from './invaders.js';
 import { renderTrain } from './train.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { train: renderTrain };
+const VARIANTS = { train: renderTrain, invaders: renderInvaders };
 
 export const terminalCard = {
   id: 'terminal',

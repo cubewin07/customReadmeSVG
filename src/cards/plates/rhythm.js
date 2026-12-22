@@ -11,6 +11,10 @@ import {
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { renderVariant } from '../variants.js';
+import { renderXylophone } from './xylophone.js';
+
+const VARIANTS = { xylophone: renderXylophone };
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -39,6 +43,8 @@ export const rhythmCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = plateTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const inner = width - pad * 2;

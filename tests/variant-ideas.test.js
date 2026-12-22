@@ -234,3 +234,44 @@ test('the front page lists real layouts and takes the colour each one is painted
     assert.equal(first.toUpperCase(), bg, `${card}:${layout}`);
   }
 });
+
+test('burger stacks fillings by size and honours hide', () => {
+  const svg = render('stack', 'burger', { login: 'octo', languages });
+  const said = words(svg);
+  assert.ok(said.includes('JavaScript') && said.includes('50%') && said.some((w) => w.includes('7 languages')), said.join('|'));
+  const tops = [...svg.matchAll(/<g transform="translate\(0 ([\d.]+)\)"><g class="bg-l\d">/g)].map((m) => Number(m[1]));
+  const thick = tops.map((y, i) => (i ? tops[i - 1] : 520) - y);
+  assert.equal(thick.length, 7);
+  assert.deepEqual(thick, [...thick].sort((a, b) => b - a), 'the biggest is at the bottom');
+  assert.ok(!words(render('stack', 'burger', { login: 'octo', languages }, { hide: 'swift' })).includes('Swift'));
+});
+
+test('xylophone names the real peak weekday and gives it the longest bar', () => {
+  const svg = render('rhythm', 'xylophone', year((w, d) => (d === 2 ? 6 : d === 0 ? 0 : 1)));
+  assert.ok(words(svg).includes('TUESDAY HITS HARDEST') && words(svg).includes(String(6 * 53)));
+  const bars = [...svg.matchAll(/width="90" height="(\d+)" rx="14" fill="#[0-9A-F]{6}"\/>/g)].map((m) => Number(m[1]));
+  assert.equal(bars.length, 7);
+  assert.equal(bars.indexOf(Math.max(...bars)), 2);
+});
+
+test('scarf knits one stitch per day and tags the peak', () => {
+  const svg = render('pulse', 'scarf', busy);
+  const stitches = [...svg.matchAll(/<g class="sf-c"[\s\S]*?<\/g>/g)].flatMap((m) => [...m[0].matchAll(/M[\d.]+ [\d.]+l/g)]).length;
+  assert.equal(stitches, 53 * 7);
+  assert.ok(words(svg).includes('371 STITCHES') && words(svg).includes('50 ON 15 JUL'));
+});
+
+test('claw picks the last repository pushed to and never a private one', () => {
+  const data = { repos: [repo('older', 9, { pushedAt: '2026-01-01T00:00:00Z' }), repo('newest', 0, { pushedAt: '2026-12-01T00:00:00Z' }), repo('secret', 0, { pushedAt: '2026-12-10T00:00:00Z', isPrivate: true })] };
+  const svg = render('repos', 'claw', data);
+  assert.ok(words(svg).includes('NEWEST') && words(svg).includes('older'));
+  assert.doesNotMatch(svg, /secret/i);
+});
+
+test('invaders shares forty ships by language and scores the real total', () => {
+  const topLanguages = [{ name: 'Go', percentage: 70, color: '#00ADD8' }, { name: 'C', percentage: 29.8, color: '#DDDDDD' }, { name: 'Awk', percentage: 0.2, color: '#c30e9b' }];
+  const svg = render('terminal', 'invaders', { login: 'octo', topLanguages, calendar: { totalContributions: 1234, longestStreak: 9 } });
+  const ships = [/#00ADD8/g, /#DDDDDD/g].map((re) => ((/<g class="iv-f">([\s\S]*?)<g transform="translate\(580/.exec(svg)[1]).match(re) || []).length);
+  assert.deepEqual(ships, [28, 11]);
+  for (const w of ['1,234', '9 DAYS', '&lt;1%']) assert.ok(words(svg).includes(w), w);
+});

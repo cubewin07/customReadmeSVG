@@ -27,13 +27,14 @@ import {
   uiWidth,
 } from '../../svg/kit.js';
 import { renderTrading } from './trading.js';
+import { renderWaiter } from './waiter.js';
 import { renderGazette } from './gazette.js';
 import { renderFightbill } from './fightbill.js';
 import { renderPinball } from './pinball.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball };
+const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball, waiter: renderWaiter };
 
 export const statsCard = {
   id: 'stats',
@@ -91,6 +92,8 @@ function statsFields(data, options = {}) {
     pullRequests,
     reviews,
     issues,
+    yearPullRequests: data?.yearPullRequests ?? pullRequests,
+    yearIssues: data?.yearIssues ?? issues,
     totalStars,
     followers,
     totalContributions,
@@ -200,12 +203,12 @@ export function renderV1MixSvg(data, theme, options = {}) {
   const inner = width - pad * 2;
   const height = 168;
 
-  const total = Math.max(1, s.totalCommits + s.pullRequests + s.reviews + s.issues);
+  const total = Math.max(1, s.totalCommits + s.yearPullRequests + s.reviews + s.yearIssues);
   const series = [
     { label: 'Commits', value: s.totalCommits },
-    { label: 'Pull requests', value: s.pullRequests },
+    { label: 'Pull requests', value: s.yearPullRequests },
     { label: 'Reviews', value: s.reviews },
-    { label: 'Issues', value: s.issues },
+    { label: 'Issues', value: s.yearIssues },
   ].map((item, i) => ({
     ...item,
     color: theme.accent,
@@ -220,7 +223,7 @@ export function renderV1MixSvg(data, theme, options = {}) {
       <rect x="${x}" y="84" width="9" height="9" rx="2" fill="${theme.accent}" fill-opacity="${item.opacity}" />
       ${text(x + 13, 93, fitUi(item.label, 11, colW - 18), 'lbl')}
       ${text(x, 115, formatCount(item.value), 'num', `font-size="${colW < 95 ? 15 : 17}"`)}
-      ${text(x, 132, formatPercent(Math.round(item.percentage * 10) / 10), 'mono mut', 'font-size="11"')}`;
+      ${text(x, 132, item.value && item.percentage < 0.1 ? '<0.1%' : formatPercent(Math.round(item.percentage * 10) / 10), 'mono mut', 'font-size="11"')}`;
   }).join('');
 
   return card({
@@ -483,7 +486,7 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
         const h = count ? 4 + Math.sqrt(count / weeklyMax) * 34 : 3;
         return `<rect class="hud-bar" style="animation-delay:${i * 18}ms" x="${(pad + i * pitch).toFixed(2)}" y="${(254 - h).toFixed(1)}" width="${(pitch - 2).toFixed(2)}" height="${h.toFixed(1)}" rx="1.5" fill="${!count ? theme.barBg : i === best ? theme.text : theme.accent}" />`;
       }).join('')}</g>
-      ${text(pad, 269, `${stripWeeks.length} WEEKS`, 'mono mut', 'font-size="9.5" letter-spacing="0.5"')}
+      ${text(pad, 269, `LAST ${stripWeeks.length} WEEKS`, 'mono mut', 'font-size="9.5" letter-spacing="0.5"')}
       ${best >= 0 ? text(width - pad, 269, `BEST WEEK ${formatCount(stripWeeks[best])}`, 'mono ink', 'font-size="9.5" letter-spacing="0.5" text-anchor="end"') : ''}`
     : '';
   const css = `${displayCss()}
@@ -502,7 +505,8 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
     [width - inset, height - inset, -1, -1],
   ].map(([x, y, dx, dy]) => `<path d="M ${x + dx * corner} ${y} H ${x} V ${y + dy * corner}" stroke="${theme.accent}" stroke-width="1.5" />`).join('');
 
-  const impact = `⚡ ${formatCount(s.totalContributions)} IMPACT`;
+  const bestDay = Math.max(0, ...s.weeks.flatMap((w) => (w.contributionDays || []).map((d) => d.contributionCount || 0)));
+  const impact = bestDay ? `⚡ BEST DAY ${formatCount(bestDay)}` : 'LAST 12 MONTHS';
   const handle = s.login ? `(@${s.login})` : '';
   const headRoom = width - pad * 2 - monoWidth(impact, 11) - 18;
   const shownName = fitUi(s.name, 15, Math.max(headRoom - monoWidth(handle, 11) - 8, headRoom * 0.55), 600);

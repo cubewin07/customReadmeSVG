@@ -32,6 +32,12 @@ export function inks(theme) {
   return { bg, text, hot, mut: hexOr(theme.secondaryText, mixColor(text, bg, 0.4)), step: (amount) => mixColor(bg, text, amount) };
 }
 
+/** What to call someone in a headline: the first word, unless that is only an article or a title. */
+export function firstName(name) {
+  const parts = String(name).trim().split(/\s+/);
+  return parts[1] && /^(?:the|a|an|mr|mrs|ms|dr|prof)\.?$/i.test(parts[0]) ? parts.join(' ') : parts[0];
+}
+
 /** Rounds a coordinate to 0.1 to keep files small. */
 export const px = (n) => Math.round(n * 10) / 10;
 export const count = (n) => (Number(n) || 0).toLocaleString('en-US');

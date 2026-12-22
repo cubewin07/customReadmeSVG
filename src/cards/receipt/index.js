@@ -122,8 +122,8 @@ export const receiptCard = {
 
     const items = [
       ['COMMITS', num(data?.totalCommits)],
-      ['PULL REQUESTS', num(data?.pullRequests)],
-      ['ISSUES', num(data?.issues)],
+      ['PULL REQUESTS', num(data?.yearPullRequests ?? data?.pullRequests)],
+      ['ISSUES', num(data?.yearIssues ?? data?.issues)],
       ['CODE REVIEWS', num(data?.reviews)],
       ['STARS EARNED', num(data?.totalStars)],
     ];

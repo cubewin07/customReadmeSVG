@@ -1,6 +1,6 @@
 import { displayWidth, fitDisplay, fitMonoText, inkOn, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { hexOr, inks, ownTheme, px } from '../variants.js';
+import { firstName, hexOr, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#141414', text: '#F7F3E9', secondaryText: '#9C968A', accent: '#FF5A36', cardBg: '#141414', barBg: '#2B2A27' };
 const W = 840;
@@ -24,7 +24,7 @@ export function renderElements(data, theme, options = {}) {
   const at = (s) => (s / LOOP) * 100;
   const all = (Array.isArray(data?.languages) ? data.languages : []).filter((l) => l && l.percentage > 0)
     .map((l) => ({ name: String(l.name || 'Code'), share: Number(l.percentage) || 0, color: hexOr(l.color, '#8A8A8A') }));
-  const owner = String(options.name || options.username || data?.login || 'my code').split(/\s+/)[0];
+  const owner = firstName(options.name || options.username || data?.login || 'my code');
 
   let css = '';
   const tile = (lang, i, x, y, w, h) => {
@@ -73,7 +73,7 @@ export function renderElements(data, theme, options = {}) {
 
   const title = `THE ELEMENTS OF ${owner.toUpperCase()}`;
   const size = Math.floor(Math.min(62, ((W - 56) / displayWidth(title, 100)) * 100));
-  const formula = all.slice(0, 6).map((l) => `${symbolFor(l.name)}${Math.round(l.share)}`).join(' ');
+  const formula = all.filter((l) => Math.round(l.share) > 0).slice(0, 6).map((l) => `${symbolFor(l.name)}${Math.round(l.share)}`).join(' ');
   const body = `
     ${plateText(28, 70, fitDisplay(title, size, W - 56), 'd ink', `font-size="${size}"`)}
     ${plateText(28, 94, all.length ? `${all.length} language${all.length === 1 ? '' : 's'}, numbered by share of code` : 'Nothing has been isolated yet', 'm mut', 'font-size="14"')}

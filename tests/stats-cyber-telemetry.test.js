@@ -26,7 +26,7 @@ test('statsCard renders flagship Cyberpunk Telemetry HUD by default', () => {
   assert.ok(svg.includes('SYS.DEV // TELEMETRY HUD'), 'Must include HUD breadcrumb');
   assert.ok(svg.includes('Tan Thang Le'), 'Must include user name');
   assert.ok(svg.includes('(@cubewin07)'), 'Must include handle');
-  assert.ok(svg.includes('⚡ 1,809 IMPACT'), 'Must include impact beacon');
+  assert.ok(svg.includes('LAST 12 MONTHS'), 'Must say what the numbers cover when there is no best day');
 
   // Zone A: 2x2 Tactical Inset Modules
   assert.ok(svg.includes('CONTRIBUTIONS'), 'Must include contributions module');

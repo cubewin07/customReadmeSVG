@@ -2,7 +2,7 @@ import { calculateRank } from '../../core/stats/rank.js';
 import { displaySize, fitDisplay, fitMonoText, monoTextWidth, plate, plateText } from '../../svg/plate.js';
 import { signatureFacts } from '../plates/signature/facts.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#EFE8D8', text: '#16130F', secondaryText: '#5C5446', accent: '#D7301F', cardBg: '#EFE8D8', barBg: '#D9D0BB' };
 const W = 840;
@@ -17,7 +17,7 @@ export function renderGazette(data, theme, options = {}) {
   const facts = signatureFacts(data, options);
   const rank = calculateRank(data || {});
   const at = (s) => (s / LOOP) * 100;
-  const first = facts.fullName.split(/\s+/)[0].toUpperCase();
+  const first = firstName(facts.fullName).toUpperCase();
 
   const headline = facts.total ? `${first} SHIPS ${count(facts.total)}` : `${first} PLANS A BIG YEAR`;
   const headSize = displaySize(headline, W - 56, 104);
@@ -44,7 +44,7 @@ export function renderGazette(data, theme, options = {}) {
   }).join('');
 
   const score = [
-    ['COMMITS', facts.commits], ['PULL REQUESTS', facts.pullRequests], ['ISSUES', data?.issues ?? 0], ['ACTIVE DAYS', facts.activeDays],
+    ['COMMITS', facts.commits], ['PULL REQUESTS', facts.pullRequests], ['ISSUES', facts.issues], ['ACTIVE DAYS', facts.activeDays],
   ];
   const side = score.map(([label, value], i) => {
     const y = 302 + i * 40;

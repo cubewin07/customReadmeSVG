@@ -1,5 +1,5 @@
 import { displaySize, fitDisplay, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
-import { count, hexOr, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, hexOr, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#120C2E', text: '#FFF3DE', secondaryText: '#A79CD8', accent: '#FFB02E', cardBg: '#120C2E', barBg: '#241A52' };
 const W = 840;
@@ -50,7 +50,7 @@ export function renderPlanets({ name, repos }, theme, options = {}) {
     .map(([x, y], i) => `<circle class="pl-tw" cx="${x}" cy="${y}" r="${1 + (i % 3) * 0.5}" fill="${c.text}" style="animation-delay:${px(-(i % 13) * 0.4)}s"/>`).join('');
   const rays = Array.from({ length: 16 }, (_, i) => `<path d="M-5 ${-SUN.r - 6}L0 ${-SUN.r - (i % 2 ? 14 : 22)}L5 ${-SUN.r - 6}z" transform="rotate(${i * 22.5})"/>`).join('');
 
-  const who = String(name).split(/\s+/)[0].toUpperCase();
+  const who = firstName(name).toUpperCase();
   const size = Math.min(displaySize(who, 250, 84), displaySize('SYSTEM', 250, 84));
   const rowY = 40 + size * 1.72 + 42;
   const step = Math.min(36, (H - 44 - rowY) / Math.max(1, planets.length));

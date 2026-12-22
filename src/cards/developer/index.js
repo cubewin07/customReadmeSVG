@@ -2,6 +2,7 @@ import { graphql } from '../../core/github/client.js';
 import { DEVELOPER_QUERY } from '../../core/github/queries.js';
 import { normalizeDeveloperData } from '../../core/github/normalize.js';
 import { escapeXml } from '../../svg/escape.js';
+import { firstName } from '../variants.js';
 import { DEFAULT_DEVELOPER_PROFILE } from './data/defaultProfile.js';
 import { W, H, SX, SY, ACT, withShift } from './utils/timeline.js';
 import { renderSharedDefs } from './components/sharedDefs.js';
@@ -35,6 +36,21 @@ export function getPrimaryLanguageColor(profile, theme) {
   return theme?.accent || '#58a6ff';
 }
 
+/** Words for an account that has not written its own. The defaults were written by the owner about the owner. */
+function voiceFor(profile) {
+  if (profile.login === DEFAULT_DEVELOPER_PROFILE.login) return { role: DEFAULT_DEVELOPER_PROFILE.role, focus: DEFAULT_DEVELOPER_PROFILE.focus };
+  const [first, second] = (profile.langShares || []).map((l) => l.name);
+  return {
+    role: first ? `${first} developer` : 'On GitHub',
+    focus: [
+      first ? `Writes mostly ${first}${second ? `, with some ${second}` : ''}.` : 'No public code to read yet.',
+      `On GitHub since ${profile.joinedYear}.`,
+    ],
+    callName: firstName(profile.name),
+    tagline: first ? `I write mostly ${first}.` : 'Thanks for stopping by.',
+  };
+}
+
 export const developerCard = {
   id: 'developer',
   title: 'Developer Showcase',
@@ -51,14 +67,15 @@ export const developerCard = {
 
       const normalized = normalizeDeveloperData(data);
       if (normalized) {
+        const voice = voiceFor({ ...normalized, name: options.name || normalized.name });
         return {
           source: 'live',
-          ...DEFAULT_DEVELOPER_PROFILE,
+          ...voice,
           ...normalized,
-          name: options.name || normalized.name || DEFAULT_DEVELOPER_PROFILE.name,
-          role: options.role || normalized.role || DEFAULT_DEVELOPER_PROFILE.role,
-          status: options.status || normalized.status || DEFAULT_DEVELOPER_PROFILE.status,
-          focus: options.bio ? [options.bio] : normalized.focus,
+          name: options.name || normalized.name,
+          role: options.role || normalized.role || voice.role,
+          status: options.status || normalized.status,
+          focus: options.bio ? [options.bio] : normalized.focus || voice.focus,
           streak: normalized.streak,
           counts: normalized.counts,
         };

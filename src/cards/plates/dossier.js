@@ -122,8 +122,9 @@ export const dossierCard = {
       (w?.contributionDays || []).reduce((acc, d) => acc + (d?.contributionCount || 0), 0)
     );
     const maxWeek = Math.max(1, ...weeklyTotals);
-    const barcodeY = height - 66;
-    const barcodeH = 26;
+    // The bars take whatever height the rows above leave them.
+    const barcodeH = Math.max(26, Math.min(48, height - 40 - (gridTop + rowH * 2 + 30)));
+    const barcodeY = height - 40 - barcodeH;
     const barsCount = 52;
     const gap = 3;
     const barW = (inner - gap * (barsCount - 1)) / barsCount;
@@ -132,7 +133,7 @@ export const dossierCard = {
       const val = i >= offset ? weeklyTotals[i - offset] : 0;
       const x = pad + i * (barW + gap);
       const ratio = val > 0 ? val / maxWeek : 0;
-      const h = val > 0 ? Math.max(6, Math.round(ratio * barcodeH)) : 4;
+      const h = val > 0 ? Math.max(6, Math.round(Math.sqrt(ratio) * barcodeH)) : 4;
       const fill = val === 0 ? theme.barBg : ratio > 0.7 ? theme.accent : theme.text;
       const opacity = val === 0 ? '1' : ratio > 0.7 ? '1' : (0.3 + ratio * 0.55).toFixed(2);
       return `<rect x="${x.toFixed(1)}" y="${barcodeY + barcodeH - h}" width="${barW.toFixed(1)}" height="${h}" rx="1.5" fill="${fill}" fill-opacity="${opacity}"/>`;

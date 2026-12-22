@@ -434,7 +434,7 @@ const CARDS_CONFIG = [
   {
     id: 'languages',
     card: languagesCard,
-    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution', 'bars', 'treemap', 'pour', 'shelf'],
+    layouts: ['polyglot', 'donut', 'compact', 'evolution', 'bars', 'treemap'],
   },
   {
     id: 'repos',
@@ -457,7 +457,7 @@ const CARDS_CONFIG = [
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },
   { id: 'dossier', card: dossierCard, layouts: ['default'] },
   { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric', 'radial', 'vinyl', 'hanabi'] },
-  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'gitlog', 'htop', 'train'] },
+  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'htop', 'train'] },
   { id: 'receipt', card: receiptCard, layouts: ['default'] },
   { id: 'pulse', card: pulseCard, layouts: ['default'] },
   { id: 'clock', card: clockCard, layouts: ['clock', 'punchcard', 'windows'] },

@@ -1,6 +1,6 @@
 import { displaySize, fitDisplay, mixColor, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, hexOr, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, hexOr, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#18A7A0', text: '#FFF6DC', secondaryText: '#BFF0E4', accent: '#E8372C', cardBg: '#18A7A0', barBg: '#12918B' };
 const W = 840;
@@ -63,7 +63,7 @@ export function renderIslands({ name, repos }, theme, options = {}) {
   }
 
   const waves = Array.from({ length: 26 }, (_, i) => `M${(i * 233) % 800} ${142 + ((i * 97) % 420)}q9 -9 18 0t18 0`).join('');
-  const title = n ? `THE ISLES OF ${String(name).split(/\s+/)[0].toUpperCase()}` : 'UNCHARTED WATERS';
+  const title = n ? `THE ISLES OF ${firstName(name).toUpperCase()}` : 'UNCHARTED WATERS';
   const size = displaySize(title, 640, 88);
   const best = isles[gold];
   const note = best ? 'Sail from oldest to newest. X marks the most commits.' : 'Create a public repository to put an island here.';

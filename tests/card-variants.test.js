@@ -13,7 +13,7 @@ const VARIANTS = [
   ['languages', 'aquarium'], ['city', 'planets'], ['trace', 'ducks'], ['activity', 'coaster'], ['profile', 'wanted'],
   ['stack', 'burger'], ['rhythm', 'xylophone'], ['pulse', 'scarf'], ['repos', 'claw'], ['terminal', 'invaders'],
   ['dossier', 'figure'], ['receipt', 'cereal'], ['clock', 'cuckoo'], ['trace', 'pianola'], ['city', 'islands'],
-  ['activity', 'kaiju'], ['stats', 'pinball'], ['languages', 'sushi'], ['repos', 'moles'], ['terminal', 'rogue'],
+  ['activity', 'kaiju'], ['stats', 'pinball'], ['languages', 'sushi'], ['repos', 'moles'], ['stats', 'waiter'],
   ['pulse', 'dash'], ['stack', 'rocket'], ['dossier', 'casefile'], ['rhythm', 'striker'], ['receipt', 'oracle'],
 ];
 

@@ -45,3 +45,22 @@ test('normalizeStats returns real 0 streak without fabricating 3 and 14 days', (
   assert.ok(!svg.includes('3 Days'), 'Must not render fabricated 3 Days');
   assert.ok(!svg.includes('14 Days'), 'Must not render fabricated 14 Days');
 });
+
+test('normalizeStats keeps all-time and yearly pull requests apart, and trusts a calendar of zero', () => {
+  const user = (calendarTotal) => ({
+    login: 'octo', name: 'Octo',
+    followers: { totalCount: 0 },
+    pullRequests: { totalCount: 90 },
+    issues: { totalCount: 40 },
+    repositories: { totalCount: 0, nodes: [] },
+    contributionsCollection: {
+      totalCommitContributions: 0, restrictedContributionsCount: 0, totalPullRequestContributions: 7, totalIssueContributions: 0, totalPullRequestReviewContributions: 0,
+      contributionCalendar: { totalContributions: calendarTotal, weeks: [] },
+    },
+  });
+  const stats = normalizeStats({ user: user(0) });
+  assert.equal(stats.pullRequests, 90);
+  assert.equal(stats.yearPullRequests, 7);
+  assert.equal(stats.yearIssues, 0);
+  assert.equal(stats.totalContributions, 0);
+});

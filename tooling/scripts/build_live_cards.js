@@ -57,7 +57,7 @@ export const LIVE_CARDS = [
   { file: 'stats-pinball.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'pinball' } },
   { file: 'languages-sushi.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'sushi' } },
   { file: 'repos-moles.svg', path: '/cubewin07/repos', query: { layout: 'moles' } },
-  { file: 'terminal-rogue.svg', path: '/cubewin07/terminal', query: { layout: 'rogue' } },
+  { file: 'stats-waiter.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'waiter' } },
   { file: 'pulse-dash.svg', path: '/cubewin07/pulse', query: { name: 'Brian Le', layout: 'dash' } },
   { file: 'stack-rocket.svg', path: '/cubewin07/stack', query: { name: 'Brian Le', layout: 'rocket' } },
   { file: 'dossier-casefile.svg', path: '/cubewin07/dossier', query: { name: 'Brian Le', layout: 'casefile' } },

@@ -85,7 +85,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `stats` | `pinball` | A pinball table whose bumpers pay your real commits, pull requests, issues and reviews. |
 | `languages` | `sushi` | A sushi belt with twenty plates shared out by language, and a cat that steals the favourite. |
 | `repos` | `moles` | Whack-a-mole: the hammer goes for the repositories without a push in 30 days. |
-| `terminal` | `rogue` | A dungeon crawl: a room per language, as big as its share. |
+| `stats` | `waiter` | A waiter balancing one plate for every day of the current streak, with the best one marked on the wall. |
 | `pulse` | `dash` | A dog runs through your year and jumps a sofa for every long rest. |
 | `stack` | `rocket` | A rocket with a stage per language: the biggest burns first and falls away. |
 | `dossier` | `casefile` | A detective's board that ties the facts about your account together with red string. |
@@ -161,7 +161,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/repos-moles.svg" alt="Moles: quiet repositories get the hammer" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/terminal-rogue.svg" alt="Rogue: languages as a dungeon" width="60%" />
+  <img src="assets/live/stats-waiter.svg" alt="Waiter: the current streak as a stack of plates" width="60%" />
 </p>
 <p align="center">
   <img src="assets/live/trace-ducks.svg" alt="Ducks: repositories racing by commits" width="99%" />
@@ -207,7 +207,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 > Powered by the enhanced rank scoring engine with impact gating (peer-reviewed PRs, star density, code reviews, and community traction).
 
 <p align="center">
-  <img src="assets/cards/stats-telemetry-hud.svg" alt="GitHub Stats Cyberpunk HUD" width="100%" />
+  <img src="assets/live/stats-dark.svg" alt="GitHub Stats Cyberpunk HUD" width="100%" />
 </p>
 
 <p align="center">
@@ -254,7 +254,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 | `/:user/activity` | Contribution Activity | 1 Hour | A year of contributions as a heatmap, radial year ring, pulse curve or isometric city |
 | `/:user/clock` | Commit Clock | 2 Hours | Which hours you commit in, as a 24-hour clock or a weekday-by-hour punchcard, with a persona (early bird, night owl) |
 | `/:user/city` | Repo City | 2 Hours | Your public repos as an isometric city: height from commits, colour from language, lit windows for a push this week, cranes for open PRs, beacons for stars and vines for repos quiet 90+ days. Repos keep their plot as the city grows |
-| `/:user/terminal` | Developer Terminal | 1 Hour | Your profile as `neofetch`, `git log` or `htop` |
+| `/:user/terminal` | Developer Terminal | 1 Hour | Your profile as `neofetch` or `htop` |
 | `/:user/receipt` | Year Receipt | 1 Hour | A thermal receipt for your year, itemised, with a barcode made of your weekly commits |
 
 ### Query Parameters
@@ -275,7 +275,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
   * `dossier`: `sheet` | `figure` | `casefile`
   * `receipt`: `thermal` | `cereal` | `oracle`
   * `city`: `planets` | `islands` (the isometric city is the default)
-  * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders` | `rogue`
+  * `terminal`: `neofetch` | `htop` | `train` | `invaders`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards

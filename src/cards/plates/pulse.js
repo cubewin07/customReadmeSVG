@@ -6,12 +6,14 @@ import {
   PLATE_WIDTH,
   displayWidth,
   fitMonoText,
+  monoTextWidth,
   plate,
   plateMetric,
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
 import { renderVariant } from '../variants.js';
+import { shortDate } from './signature/facts.js';
 import { renderScarf } from './scarf.js';
 import { renderDash } from './dash.js';
 
@@ -122,8 +124,8 @@ export const pulseCard = {
       const step = monW / days.length;
       const px = monX + step * (idx + 0.5);
       const py = baseline - Math.max(6, amplitude);
-      const label = `PEAK ${peak.contributionCount} / ${String(peak.date || '').slice(5).replace('-', '.')}`;
-      const labelW = 14 * 0.6 * label.length;
+      const label = `PEAK ${peak.contributionCount} ON ${shortDate(peak.date)}`;
+      const labelW = monoTextWidth(label, 14);
       const lx = Math.min(Math.max(px - labelW / 2, monX + 6), monX + monW - labelW - 6);
       peakMark = `<g class="fade" style="animation-delay:2.6s">
         <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${theme.accent}" />

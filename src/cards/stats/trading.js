@@ -36,7 +36,7 @@ export function renderTrading(data, theme, options = {}) {
   const ink = '#1D1735';
 
   const moves = [
-    ['COMMITS', facts.commits, 1600], ['PULL REQUESTS', facts.pullRequests, 65], ['ISSUES', data?.issues ?? 0, 35],
+    ['COMMITS', facts.commits, 1600], ['PULL REQUESTS', facts.pullRequests, 65], ['ISSUES', facts.issues, 35],
     ['BEST STREAK', facts.maxStreak, 30], ['ACTIVE DAYS', facts.activeDays, 180],
   ];
   let css = '';
@@ -52,7 +52,9 @@ export function renderTrading(data, theme, options = {}) {
   }).join('');
 
   const title = facts.name;
-  const nameSize = Math.round(Math.min(40, Math.max(24, (196 / displayWidth(title, 100)) * 100)));
+  const hp = `HP ${count(facts.activeDays)}`;
+  const nameRoom = 244 - displayWidth(hp, 25);
+  const nameSize = Math.round(Math.min(40, Math.max(20, (nameRoom / displayWidth(title, 100)) * 100 - 0.5)));
   const level = String(rank.level || 'C');
   const rankSize = Math.round(Math.min(74, (86 / displayWidth(level, 100)) * 100));
 
@@ -78,7 +80,7 @@ export function renderTrading(data, theme, options = {}) {
       <rect x="${-CARD.w / 2 + 12}" y="${-CARD.h / 2 + 14}" width="${CARD.w}" height="${CARD.h}" rx="18" fill="#000000" fill-opacity=".3"/>
       <g clip-path="url(#tc-card)"><rect x="${-CARD.w / 2}" y="${-CARD.h / 2}" width="${CARD.w}" height="${CARD.h}" fill="#FFD34D"/><g transform="translate(${-CARD.w / 2} ${-CARD.h / 2})"><g class="tc-foil">${stripes(0, 0.75)}</g></g></g>
       <rect x="-141" y="-204" width="282" height="408" rx="10" fill="#FFF6E2"/>
-      ${plateText(-128, -160, fitDisplay(title, nameSize, 200), 'd', `font-size="${nameSize}" fill="${ink}"`)}${plateText(128, -162, `HP ${count(facts.activeDays)}`, 'd', 'font-size="25" text-anchor="end" fill="#D8321F"')}
+      ${plateText(-128, -160, fitDisplay(title, nameSize, nameRoom), 'd', `font-size="${nameSize}" fill="${ink}"`)}${plateText(128, -162, hp, 'd', 'font-size="25" text-anchor="end" fill="#D8321F"')}
       <g clip-path="url(#tc-art)"><rect x="-131" y="-138" width="262" height="192" fill="#3A2D7A"/><g transform="translate(0 -42)"><path d="${rays}" fill="#4B3B99"/></g><g transform="translate(-200 -200)"><g class="tc-foil tc-foil2">${stripes(30, 0.34)}</g></g><g transform="translate(0 -34) scale(1.02)">${portrait(facts, { hot: '#FF7A1A' })}</g></g>
       <rect x="-131" y="-138" width="262" height="192" stroke="${ink}" stroke-width="5"/>
       ${plateText(-128, 84, 'CONTRIBUTIONS', 'm', `font-size="16" fill="${ink}"`)}${plateText(-129, 150, count(facts.total), 'd', `font-size="${Math.round(Math.min(82, (150 / displayWidth(count(facts.total), 100)) * 100))}" fill="${ink}"`)}

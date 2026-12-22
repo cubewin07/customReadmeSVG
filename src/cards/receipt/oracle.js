@@ -1,7 +1,7 @@
 import { displaySize, displayWidth, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
 import { shortDate, signatureFacts } from '../plates/signature/facts.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#C2185B', text: '#FFF3DC', secondaryText: '#FFC2D6', accent: '#FFD23F', cardBg: '#C2185B', barBg: '#A0124A' };
 const W = 840;
@@ -95,7 +95,7 @@ export function renderOracle(data, theme, options = {}) {
       ${plateText(TX + 40, 486, fitMonoText(proof, 17, TW - 70), 'm', `font-size="17" fill="${INK}"`)}</g>`;
   }).join('');
 
-  const who = facts.fullName.split(' ')[0].toUpperCase();
+  const who = firstName(facts.fullName).toUpperCase();
   const head = facts.total ? 'IT SEES ALL' : 'IT SEES NOTHING';
   const s1 = displaySize(head, 400, 104);
   const sub = facts.total ? `IT SAW ${who} PUSH ${count(facts.total)}` : 'YET';

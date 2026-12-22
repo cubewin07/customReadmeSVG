@@ -1,6 +1,6 @@
 import { displaySize, fitDisplay, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { hexOr, inks, ownTheme, px } from '../variants.js';
+import { firstName, hexOr, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#14284B', text: '#FFF4E0', secondaryText: '#9DB4DC', accent: '#FF5A4D', cardBg: '#14284B', barBg: '#1F3A69' };
 const W = 840;
@@ -94,7 +94,7 @@ export function renderSushi(data, theme, options = {}) {
       <path d="M-5 490h10l-5 6z" fill="${INK}"/><path d="M-10 503q5 5 10 -3q5 8 10 3M-46 492l-26 -5M-46 500l-26 4M46 492l26 -5M46 500l26 4" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/></g>
       <g transform="translate(${PAW} 0)"><g class="su-paw"><g class="su-loot" transform="translate(0 432)">${PIECES[0]}</g><path d="M-14 560V440Q-14 424 0 424T14 440V560z" fill="${FUR}" stroke="${INK}" stroke-width="4.5"/><path d="M-5 428v9M5 428v9" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g></g></g>`;
 
-  const who = String(options.name || data?.name || data?.login || options.username || 'the chef').split(/\s+/)[0].toUpperCase();
+  const who = firstName(options.name || data?.name || data?.login || options.username || 'the chef').toUpperCase();
   const title = belt.length ? `${who}'S SUSHI BAR` : 'KITCHEN CLOSED';
   const size = displaySize(title, 640, 86);
   const line = belt.length ? `Twenty plates, shared out by language. The cat only wants ${menu[0].name}.` : 'Push some code and the belt starts moving.';

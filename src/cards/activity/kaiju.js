@@ -1,7 +1,7 @@
 import { displaySize, fitDisplay, mixColor, plate, plateText } from '../../svg/plate.js';
 import { signatureFacts } from '../plates/signature/facts.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#F2542D', text: '#FFF3D6', secondaryText: '#FFD0A8', accent: '#FFE14D', cardBg: '#F2542D', barBg: '#D9441F' };
 const W = 840;
@@ -95,7 +95,7 @@ export function renderKaiju(data, theme, options = {}) {
       <g class="kj-roar">${plateText(roarX, GROUND - 212, 'RAAAWR', 'd', `font-size="44" text-anchor="middle" fill="#FFFFFF" stroke="${INK}" stroke-width="9" stroke-linejoin="round" paint-order="stroke"`)}</g>`;
   }
 
-  const first = facts.fullName.split(/\s+/)[0].toUpperCase();
+  const first = firstName(facts.fullName).toUpperCase();
   const title = best < 0 ? 'THE MONSTER IS EARLY' : `IT CAME FOR ${first}'S YEAR`;
   const size = displaySize(title, W - 56, 96);
   const line = best < 0 ? 'There is no city to flatten yet. Start building.' : 'Every building is a week. Only the busiest one can stop it.';

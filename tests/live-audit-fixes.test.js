@@ -94,7 +94,7 @@ test('dossier names the first organization when the company field is empty', () 
   assert.ok(company.includes('ACME') && !company.includes('SMART ENERGY LAB'));
 });
 
-test('developer language key follows the order of the cells, then lists other tech', () => {
+test('developer language key names what the cells show, in their order', () => {
   const svg = renderInfoPanel({
     username: 'dev',
     tech: ['JavaScript', 'Swift', 'TypeScript', 'HTML'],
@@ -105,7 +105,8 @@ test('developer language key follows the order of the cells, then lists other te
     ],
     stats: { repos: 1, stars: 0, followers: 0 },
   }, themes.light);
-  const order = ['TypeScript', 'JavaScript', 'Swift', 'HTML'].map((name) => svg.indexOf(`>${name}<tspan`) >= 0 ? svg.indexOf(`>${name}<tspan`) : svg.indexOf(`>${name}</text>`));
-  assert.ok(order.every((i) => i >= 0), `all four keyed: ${order}`);
+  const order = ['TypeScript', 'JavaScript', 'Swift'].map((name) => svg.indexOf(`>${name}<tspan`));
+  assert.ok(order.every((i) => i >= 0), `all three keyed: ${order}`);
+  assert.ok(!svg.includes('>HTML<'), 'a language without a share is not in the key');
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });

@@ -1,6 +1,6 @@
 import { displaySize, fitDisplay, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#FFE7A0', text: '#1B1B3A', secondaryText: '#6B5A2A', accent: '#2456E6', cardBg: '#FFE7A0', barBg: '#F3D57C' };
 const W = 840;
@@ -13,8 +13,8 @@ export function renderCereal(data, theme, options = {}) {
   const own = ownTheme(OWN, theme, options);
   const c = inks(own);
   const name = String(options.name || data?.name || data?.login || options.username || 'Developer');
-  const first = name.split(/\s+/)[0].toUpperCase();
-  const parts = [['Commits', data?.totalCommits], ['Pull requests', data?.pullRequests], ['Reviews', data?.reviews], ['Issues', data?.issues]].map(([label, n]) => [label, Number(n) || 0]);
+  const first = firstName(name).toUpperCase();
+  const parts = [['Commits', data?.totalCommits], ['Pull requests', data?.yearPullRequests ?? data?.pullRequests], ['Reviews', data?.reviews], ['Issues', data?.yearIssues ?? data?.issues]].map(([label, n]) => [label, Number(n) || 0]);
   const sum = parts.reduce((s, [, n]) => s + n, 0);
   const share = (n) => (!sum || !n ? '0%' : n / sum < 0.01 ? '<1%' : `${Math.round((n / sum) * 100)}%`);
   const total = Number(data?.totalContributions) || 0;

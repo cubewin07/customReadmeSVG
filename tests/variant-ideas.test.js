@@ -295,12 +295,21 @@ test('moles hit only repositories quiet for 30 days, and never show a private on
   assert.ok(said.includes('fresh') && !said.includes('secret'));
 });
 
-test('rogue digs one room per language, biggest share biggest, and pays the real total', () => {
-  const svg = render('terminal', 'rogue', { login: 'octo', topLanguages: [{ name: 'Go', percentage: 60 }, { name: 'C', percentage: 40 }], calendar: { totalContributions: 1234, longestStreak: 9 } });
-  const said = words(svg);
-  for (const w of ['You defeat the Go.', 'You defeat the C.', 'You escape with 1,234 contributions.', '9 days']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
-  const widths = [...svg.matchAll(/<g class="rg-r\d"><rect [^>]*? width="(\d+)"/g)].map((m) => Number(m[1]));
-  assert.deepEqual(widths.sort((a, b) => b - a), [210, 189]);
+test('waiter carries one plate per day of the current streak and marks the best', () => {
+  const plates = (svg) => (svg.match(/stroke-linejoin="round"\/>/g) || []).length;
+  const at = (currentStreak, maxStreak) => render('stats', 'waiter', { ...busy, currentStreak, maxStreak });
+  assert.equal(plates(at(9, 21)) - plates(at(4, 21)), 5);
+  assert.ok(words(at(9, 21)).includes('BEST 21') && words(at(9, 21)).includes('9'));
+  assert.ok(words(at(21, 21)).includes('BEST YET'));
+  assert.ok(words(at(300, 400)).includes('One plate for every 7 days.'));
+  assert.ok(words(at(0, 21)).includes('IS EMPTY') && words(at(0, 21)).includes('21'));
+  assert.ok(words(at(0, 0)).includes('NO PLATES'));
+});
+
+test('a headline never calls anyone The', () => {
+  const said = (card, layout, state) => words(render(card, layout, { ...MOCK_DATA.standard[state], login: 'octocat', name: 'The Octocat' }, { username: 'octocat' })).join('|');
+  assert.match(said('stats', 'gazette', 'stats'), /THE OCTOCAT SHIPS/);
+  assert.match(said('activity', 'kaiju', 'activity'), /THE OCTOCAT&apos;S YEAR/);
 });
 
 test('retired layouts still draw their closest relative, so old links keep working', () => {

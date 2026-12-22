@@ -44,7 +44,7 @@ export const CARDS = [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' },
-      { id: 'trading', name: 'Trading card' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' }, { id: 'pinball', name: 'Pinball' },
+      { id: 'trading', name: 'Trading card' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' }, { id: 'pinball', name: 'Pinball' }, { id: 'waiter', name: 'Waiter' },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -82,8 +82,8 @@ export const CARDS = [
     variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'planets', name: 'Solar system' }, { id: 'islands', name: 'Treasure map' }] },
 
   {
-    id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }, { id: 'rogue', name: 'Dungeon crawl' }],
+    id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch or htop.', options: ['width'],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }],
   },
   { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'],
     variants: [{ id: 'thermal', name: 'Thermal receipt' }, { id: 'cereal', name: 'Cereal box' }, { id: 'oracle', name: 'Fortune teller' }] },
@@ -158,7 +158,7 @@ export const SCENES = [
   { card: 'activity', layout: 'kaiju', as: 'a monster movie', bg: '#F2542D', line: 'Every building is a week. Only your busiest one can stop the monster.' },
   { card: 'languages', layout: 'sushi', as: 'a sushi bar', bg: '#14284B', line: 'Twenty plates, shared out by language. The cat steals your favourite.' },
   { card: 'stats', layout: 'pinball', as: 'a pinball machine', bg: '#FFB400', line: 'Each bumper pays what you really did, and the score adds it up.' },
-  { card: 'terminal', layout: 'rogue', as: 'a dungeon crawl', bg: '#120C24', line: 'Every room is a language. The bigger the share, the bigger the room.' },
+  { card: 'stats', layout: 'waiter', as: 'a balancing act', bg: '#C22F22', line: 'One plate for every day of your streak. The mark on the wall is your best.' },
   { card: 'repos', layout: 'moles', as: 'whack-a-mole', bg: '#8ED7F7', line: 'The hammer goes for the repositories you have not pushed to in a month.' },
   { card: 'dossier', layout: 'figure', as: 'an action figure', bg: '#A4DE2C', line: 'Still in the packet. Your top languages are the accessories.' },
   { card: 'trace', layout: 'pianola', as: 'a player piano', bg: '#B3164F', line: 'Each key is a repository, and each note is a week it got commits.' },

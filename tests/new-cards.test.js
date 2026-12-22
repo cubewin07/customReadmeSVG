@@ -97,7 +97,7 @@ test('activity card resolves and renders heatmap, sparkline, and isometric layou
   assert.ok(emptySpark.includes('No contribution activity recorded yet.'));
 });
 
-test('terminal card resolves and renders neofetch and gitlog layouts', () => {
+test('terminal card resolves and renders neofetch, also for the retired gitlog', () => {
   assert.equal(resolveCard('terminal').id, 'terminal');
   assert.equal(resolveCard('neofetch').id, 'terminal');
   assert.equal(resolveCard('cli').id, 'terminal');
@@ -126,10 +126,7 @@ test('terminal card resolves and renders neofetch and gitlog layouts', () => {
   assert.ok(neo.includes('cubewin07@github'));
   assert.ok(neo.includes('customReadmeSVG'));
 
-  const log = terminalCard.renderSvg(data, themes.light, { username: 'cubewin07', layout: 'gitlog' });
-  assertValidXml(log);
-  assert.ok(log.includes('git profile --stat'));
-  assert.ok(log.includes('TypeScript'));
+  assert.equal(terminalCard.renderSvg(data, themes.dark, { username: 'cubewin07', layout: 'gitlog' }), neo);
 });
 
 test('profile bento layout renders valid 2x2 grid XML', () => {

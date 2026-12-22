@@ -1,4 +1,4 @@
-import { displaySize, displayWidth, fitDisplay, fitMonoText, inkOn, mixColor, plate, plateText } from '../../svg/plate.js';
+import { displaySize, displayWidth, fitDisplay, fitMonoText, inkOn, mixColor, monoTextWidth, plate, plateText } from '../../svg/plate.js';
 import { count, hexOr, inks, ownTheme, px } from '../variants.js';
 import { keyframes } from './signature/motion.js';
 
@@ -57,9 +57,10 @@ export function renderFigure(data, theme, options = {}) {
   const shown = fitDisplay(name, Math.max(44, size), 590);
   const sidekick = data?.topRepo?.name;
   const facts = [`${count(data?.repositories || 0)} repos`, `${count(data?.totalStars || 0)} star${data?.totalStars === 1 ? '' : 's'}`, year ? `made in ${year}` : 'mint condition'].join(', ');
+  const factSize = Math.max(13, Math.min(17, Math.floor(420 / monoTextWidth(facts, 1))));
   const line = total ? `${count(total)} PUSHES OF THE BUTTON` : 'BATTERIES NOT INCLUDED';
   const body = `
-    <g transform="translate(420 34)"><path d="M-46 0a14 14 0 0 1 14 -14h64a14 14 0 0 1 0 28h-64a14 14 0 0 1 -14 -14z" fill="${mixColor(c.bg, '#000000', 0.55)}"/></g>
+    <g transform="translate(420 24)"><path d="M-46 0a10 10 0 0 1 10 -10h72a10 10 0 0 1 0 20h-72a10 10 0 0 1 -10 -10z" fill="${mixColor(c.bg, '#000000', 0.55)}"/></g>
     <path d="M0 176L${W} 112V${H}H0z" fill="${c.hot}"/><path d="M0 176L${W} 112V126L0 190z" fill="#FFFFFF"/>
     ${plateText(28, px(58 + Math.max(44, size) * 0.72), shown, 'd', `font-size="${Math.max(44, size)}" fill="${c.text}"`)}
     <g transform="translate(748 100)"><g class="fg-star"><path d="${burst}z" fill="#FF3B30" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/></g><g class="fg-pop">${plateText(0, -4, 'REAL PUSH', 'd', 'font-size="25" text-anchor="middle" fill="#FFFFFF"')}${plateText(0, 23, 'ACTION!', 'd', 'font-size="29" text-anchor="middle" fill="#FFE14D"')}</g></g>
@@ -71,7 +72,7 @@ export function renderFigure(data, theme, options = {}) {
     ${gear}${vacant}
     ${plateText(392, 422, fitDisplay(line, displaySize(line, 420, 46), 420), 'd', `font-size="${displaySize(line, 420, 46)}" fill="#FFE14D"`)}
     ${sidekick ? `${plateText(392, 456, 'Sidekick', 'm', `font-size="16" fill="${inkOn(c.hot)}"`)}${plateText(488, 457, fitDisplay(sidekick, 26, 324), 'd', `font-size="26" fill="${inkOn(c.hot)}"`)}` : ''}
-    ${plateText(392, 488, fitMonoText(facts, 17, 420), 'm', `font-size="17" fill="${inkOn(c.hot)}"`)}
+    ${plateText(392, 488, fitMonoText(facts, factSize, 420), 'm', `font-size="${factSize}" fill="${inkOn(c.hot)}"`)}
     <g transform="translate(392 506)"><rect width="${px(displayWidth('AGES 0.1.0 AND UP', 22) + 24)}" height="32" fill="#FFFFFF"/>${plateText(12, 24, 'AGES 0.1.0 AND UP', 'd', `font-size="22" fill="${INK}"`)}</g>`;
   return plate({ width: W, height: H, theme: own, css, defs: '<clipPath id="fg-bubble"><rect x="46" y="172" width="328" height="358" rx="40"/></clipPath>', body, title: `${name} as an action figure${languages.length ? `, with ${languages.map((l) => l.name).join(', ')}` : ''}` });
 }

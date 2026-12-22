@@ -88,7 +88,7 @@ export function renderInfoPanel(data, theme) {
   ).join('');
 
   // ---------- Languages: real byte-shares as cells, other tech keyed beside them ----------
-  const techList = Array.isArray(data.tech) && data.tech.length > 0
+  const techList = Array.isArray(data.tech) && (data.tech.length > 0 || !isFallback)
     ? data.tech
     : (isFallback ? ['Offline'] : ['React', 'JavaScript', 'TypeScript', 'Node.js', 'Python', 'Next.js']);
   const shares = Array.isArray(data.langShares) ? data.langShares : [];
@@ -110,8 +110,8 @@ export function renderInfoPanel(data, theme) {
   let techKey = '';
   let cx = left;
   let rowIndex = 0;
-  // Measured languages first, in strip order, so the key reads left to right like the cells.
-  const keyList = [...shares.map((s) => s.name), ...techList.filter((tname) => !shareByName.has(tname))];
+  // The key names what the strip shows, in the same order. Without a strip it lists the tech instead.
+  const keyList = shares.length ? shares.map((s) => s.name) : techList;
   for (const tname of keyList) {
     const share = shareByName.get(tname);
     const label = share ? `${tname} ${share.pct}%` : tname;

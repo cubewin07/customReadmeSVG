@@ -79,11 +79,11 @@ function repoFacts(repo, theme, { language = true, watchers = false, time = true
   const lang = repo.primaryLanguage;
   const watching = repo.watchers ?? repo.watchersCount;
   return [
-    language && lang ? { text: fitUi(lang.name, 11, 88), swatch: lang.color || theme.secondaryText } : null,
-    { text: formatCount(repo.stargazerCount), icon: icons.star(theme.secondaryText), mono: true },
-    { text: formatCount(repo.forkCount), icon: icons.fork(theme.secondaryText), mono: true },
+    language && lang ? { col: 'language', text: fitUi(lang.name, 11, 88), swatch: lang.color || theme.secondaryText } : null,
+    { col: 'stars', text: formatCount(repo.stargazerCount), icon: icons.star(theme.secondaryText), mono: true },
+    { col: 'forks', text: formatCount(repo.forkCount), icon: icons.fork(theme.secondaryText), mono: true },
     watchers && watching ? { text: formatCount(watching), icon: icons.eye(theme.secondaryText), mono: true } : null,
-    time && (repo.pushedAt || repo.updatedAt) ? { text: formatRelativeTime(repo.pushedAt || repo.updatedAt) } : null,
+    time && (repo.pushedAt || repo.updatedAt) ? { col: 'time', text: formatRelativeTime(repo.pushedAt || repo.updatedAt) } : null,
   ].filter(Boolean);
 }
 
@@ -318,15 +318,28 @@ function renderV1CompactSvg(data, theme, options = {}) {
   const height = repos.length ? startY + repos.length * rowH + 6 : 96;
   const metaW = width <= 440 ? 150 : Math.min(inner * 0.52, 240);
 
+  // One column per fact, as wide as its widest value, laid out from the right edge until the room runs out.
+  const facts = repos.map((repo) => repoFacts(repo, theme, { language: width >= 540, time: true }));
+  const columns = [];
+  let used = 0;
+  for (const col of ['time', 'forks', 'stars', 'language']) {
+    const cells = facts.map((row) => row.find((f) => f.col === col)).filter(Boolean);
+    if (!cells.length) continue;
+    const w = Math.ceil(Math.max(...cells.map((f) => (f.swatch || f.icon ? 14 : 0) + (f.mono ? monoWidth(f.text, 11) : uiWidth(f.text, 11))))) + 1;
+    const next = used + (used ? 10 : 0) + w;
+    if (next > metaW) break;
+    used = next;
+    columns.push({ col, w, x: width - pad - used });
+  }
+
   const rows = repos.map((repo, i) => {
     const y = startY + i * rowH;
     const swatch = repo.primaryLanguage?.color || theme.secondaryText;
-    const facts = repoFacts(repo, theme, { language: width >= 540, time: true });
     return `
       ${i > 0 ? hairline(pad, y - 6, width - pad, y - 6, theme) : ''}
       <rect x="${pad}" y="${y + 4}" width="8" height="8" rx="2" fill="${swatch}" />
       ${repoName(pad + 14, y + 12, repo.name, inner - metaW - 22, 12)}
-      ${metaRow({ x: width - pad, y: y + 12, end: true, maxWidth: metaW, gap: 10, items: facts })}`;
+      ${columns.map(({ col, x, w }) => metaRow({ x, y: y + 12, maxWidth: w, items: facts[i].filter((f) => f.col === col) })).join('')}`;
   }).join('');
 
   return reposCardShell({

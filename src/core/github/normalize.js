@@ -321,7 +321,8 @@ export function normalizeRepos(rawData, options = {}) {
       }
 
       const historyNodes = r.defaultBranchRef?.target?.history?.nodes || [];
-      const firstCommit = historyNodes[0] || null;
+      // A merge says nothing about the work, so the last real commit speaks for the repository.
+      const firstCommit = historyNodes.find((n) => n?.message && !/^Merge (?:pull request|(?:remote-tracking )?branch|tag|commit)\b/.test(n.message)) || historyNodes[0] || null;
       const lastCommit = firstCommit ? {
         message: firstCommit.message ? firstCommit.message.split('\n')[0].trim() : '',
         sha: firstCommit.abbreviatedOid || '',
@@ -370,7 +371,10 @@ export function normalizeStats(rawData) {
   const pullRequests = user.pullRequests?.totalCount || contribs.totalPullRequestContributions || 0;
   const issues = user.issues?.totalCount || contribs.totalIssueContributions || 0;
   const reviews = contribs.totalPullRequestReviewContributions || 0;
-  const totalContributions = contribs.contributionCalendar?.totalContributions || (totalCommits + pullRequests + issues + reviews);
+  // The two counts above are all-time, which is what the rank uses. Cards that talk about a year need these.
+  const yearPullRequests = contribs.totalPullRequestContributions ?? pullRequests;
+  const yearIssues = contribs.totalIssueContributions ?? issues;
+  const totalContributions = contribs.contributionCalendar?.totalContributions ?? (totalCommits + yearPullRequests + yearIssues + reviews);
 
   const calendarWeeks = contribs.contributionCalendar?.weeks || [];
   const allDays = [];
@@ -455,6 +459,8 @@ export function normalizeStats(rawData) {
     totalCommits,
     pullRequests,
     issues,
+    yearPullRequests,
+    yearIssues,
     reviews,
     totalContributions: totalContributions > 0 ? totalContributions : totalCommits,
     currentStreak,
@@ -592,9 +598,7 @@ export function normalizeDeveloperData(rawData, options = {}) {
     .map(([tname]) => tname)
     .slice(0, 6);
 
-  const tech = extractedTech.length > 0
-    ? extractedTech
-    : ['React', 'JavaScript', 'TypeScript', 'Node.js', 'Python', 'Next.js'];
+  const tech = extractedTech;
 
   // 4. Contribution Calendar -> 60 days of counts and Streak
   const contribs = user.contributionsCollection || {};
@@ -665,17 +669,14 @@ export function normalizeDeveloperData(rawData, options = {}) {
     handle: `@${user.login}`,
     createdAt: user.createdAt || null,
     joinedYear: createdAtYear,
-    role: user.bio ? user.bio.split('.')[0] : 'Full-Stack Engineer & Creative Coder',
+    role: user.bio ? user.bio.split('.')[0] : null,
     status: user.status?.message ? user.status.message.replace(/^:[a-z0-9_+-]+:\s*/, '') : `MEMBER SINCE ${createdAtYear}`,
     focus: user.bio
       ? (() => {
           const lines = wrapText(user.bio, 14.5, 468, 2);
           return [lines[0] || '', lines[1] || ''];
         })()
-      : [
-          'Crafting interactive web apps & reactive UI systems',
-          'with dynamic, game-inspired SVG animation engines.',
-        ],
+      : null,
     tech,
     stats: [
       { label: 'REPOSITORIES', value: totalRepos },
@@ -695,7 +696,7 @@ export function normalizeDeveloperData(rawData, options = {}) {
     location: user.location || '',
     company: user.company || '',
     langShares,
-    repos: normalizedRepos.length > 0 ? normalizedRepos : undefined,
+    repos: normalizedRepos,
     counts,
   };
 }

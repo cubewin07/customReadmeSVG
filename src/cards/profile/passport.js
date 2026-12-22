@@ -1,4 +1,4 @@
-import { displayWidth, fitDisplay, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
+import { displaySize, displayWidth, fitDisplay, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
 import { signatureFacts, MONTHS } from '../plates/signature/facts.js';
 import { keyframes } from '../plates/signature/motion.js';
 import { count, inks, ownTheme, px } from '../variants.js';
@@ -79,7 +79,7 @@ export function renderPassport(data, theme, options = {}) {
 
   const line = (text) => text.toUpperCase().replace(/[^A-Z0-9]+/g, '<').padEnd(28, '<').slice(0, 28);
   const fields = [
-    ['Name of bearer', facts.fullName, 'd', 34],
+    ['Name of bearer', facts.fullName, 'd', Math.max(20, displaySize(facts.fullName.toUpperCase(), 176, 34))],
     ['Passport no.', facts.login ? `@${facts.login}` : 'unissued', 'm', 19],
     ['Place of issue', data?.location || 'The internet', 'm', 19],
     ['Date of issue', joined ? `${Number(joined[3])} ${MONTHS[Number(joined[2]) - 1]} ${joined[1]}` : 'Unknown', 'm', 19],

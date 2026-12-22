@@ -1,4 +1,4 @@
-import { displaySize, fitMonoText, mixColor, plate, plateText } from '../../svg/plate.js';
+import { displaySize, fitMonoText, mixColor, monoTextWidth, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
 import { count, inks, ownTheme, px } from '../variants.js';
 
@@ -55,6 +55,8 @@ export function renderCuckoo({ zone, stats, who, name }, theme, options = {}) {
   const room = W - 30 - x;
   const big = peak === null ? 'SILENCE' : label(peak);
   const size = displaySize(big, room, 142);
+  const tally = `${count(stats.total)} commits, ${zone.label} time`;
+  const caption = monoTextWidth(`${name}: ${tally}`, 15) <= room ? `${name}: ${tally}` : tally;
   const bars = stats.hours.map((n, h) => { const bh = n ? Math.max(5, (n / most) * 104) : 3; return `<rect${h === peak ? ' class="ck-hit"' : ''} x="${px(x + h * (room / 24))}" y="${px(470 - bh)}" width="${px(room / 24 - 4)}" height="${px(bh)}" rx="2" fill="${h === peak ? c.hot : c.text}"${n ? '' : ' fill-opacity=".45"'}/>`; }).join('');
   const body = `
     <path d="${paper}" stroke="${mixColor(c.bg, '#000000', 0.13)}" stroke-width="4" stroke-linecap="round"/>
@@ -64,6 +66,6 @@ export function renderCuckoo({ zone, stats, who, name }, theme, options = {}) {
     ${plateText(x, px(136 + size * 0.75), who.name.toUpperCase(), 'd ink', `font-size="${displaySize(who.name.toUpperCase(), room, 38)}"`)}
     ${plateText(x, px(164 + size * 0.75), fitMonoText(who.blurb, 17, room), 'm ink', 'font-size="17"')}
     ${bars}${[0, 6, 12, 18].map((h) => plateText(px(x + h * (room / 24)), 494, label(h), 'm mut', 'font-size="15"')).join('')}
-    ${plateText(x, 520, fitMonoText(`${name}: ${count(stats.total)} commits, ${zone.label} time`, 15, room), 'm mut', 'font-size="15"')}`;
+    ${plateText(x, 520, fitMonoText(caption, 15, room), 'm mut', 'font-size="15"')}`;
   return plate({ width: W, height: H, theme: own, css, defs: `<clipPath id="ck-roof"><path d="M96 182L${FACE.x} 76L332 182z"/></clipPath>`, body, title: `${name}'s cuckoo clock: ${peak === null ? 'no commits yet' : `busiest at ${label(peak)}`}` });
 }

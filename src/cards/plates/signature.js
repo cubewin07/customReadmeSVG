@@ -183,7 +183,7 @@ export const signatureCard = {
       { value: (data?.totalCommits ?? 0).toLocaleString('en-US'), label: 'commits' },
       { value: activeDays.toLocaleString('en-US'), label: 'active days' },
       { value: String(data?.maxStreak ?? 0), label: 'day best streak' },
-      { value: (data?.pullRequests ?? 0).toLocaleString('en-US'), label: 'pull requests' },
+      { value: (data?.yearPullRequests ?? data?.pullRequests ?? 0).toLocaleString('en-US'), label: 'pull requests' },
     ];
     const columnW = inner / metrics.length;
 

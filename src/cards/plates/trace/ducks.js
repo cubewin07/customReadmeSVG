@@ -80,7 +80,7 @@ export function renderDucks(data, theme, options = {}) {
     ${plateText(30, 124, 'Every commit in the last 12 months is a paddle.', 'm', 'font-size="19" fill="#FFFFFF"')}
     ${clock}
     <path d="M${FINISH} ${TOP - 6}h24V${H - 46}h-24z" fill="#FFFFFF"/><path d="${flags}" fill="#10212B" clip-path="url(#dk-line)"/>
-    ${lanes || plateText(W / 2, TOP + 100, 'The ducks are still in the box: no public commits yet.', 'm', 'font-size="22" text-anchor="middle" fill="#FFFFFF"')}
+    ${lanes || `<rect x="${W / 2 - 390}" y="${TOP + 74}" width="780" height="38" rx="19" fill="${c.bg}"/>` + plateText(W / 2, TOP + 100, 'The ducks are still in the box: no public commits yet.', 'm', 'font-size="22" text-anchor="middle" fill="#FFFFFF"')}
     ${winner ? `<g transform="translate(28 ${H - 47})"><g class="dk-win">${plateText(0, 30, winText, 'd', `font-size="${winSize}" fill="#FFFFFF"`)}</g></g>` : ''}`;
   return plate({ width: W, height: H, theme: own, css, defs: `<clipPath id="dk-line"><rect x="${FINISH}" y="${TOP - 6}" width="24" height="${H - 40 - TOP}"/></clipPath>`, body, title: `A duck race between repositories: ${ducks.map((d) => `${d.name} ${count(d.commits)}`).join(', ') || 'no entrants yet'}` });
 }

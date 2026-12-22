@@ -21,7 +21,7 @@ export function renderPinball(data, theme, options = {}) {
   const raw = [
     { label: 'COMMITS', n: value(facts.commits), x: 150, y: 196, color: '#FF2E63' },
     { label: 'PULLS', n: value(facts.pullRequests), x: 298, y: 152, color: '#21D4C2' },
-    { label: 'ISSUES', n: value(data?.issues), x: 306, y: 300, color: '#FFD23F' },
+    { label: 'ISSUES', n: value(facts.issues), x: 306, y: 300, color: '#FFD23F' },
     { label: 'REVIEWS', n: value(data?.reviews), x: 120, y: 344, color: '#9B5CFF' },
   ];
   const most = Math.max(1, ...raw.map((b) => b.n));

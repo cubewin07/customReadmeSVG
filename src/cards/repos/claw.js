@@ -1,6 +1,6 @@
 import { displaySize, fitDisplay, fitMonoText, inkOn, mixColor, plate, plateText } from '../../svg/plate.js';
 import { keyframes } from '../plates/signature/motion.js';
-import { count, hexOr, inks, ownTheme, px } from '../variants.js';
+import { count, firstName, hexOr, inks, ownTheme, px } from '../variants.js';
 
 const OWN = { bg: '#FF8FB8', text: '#2B0F2E', secondaryText: '#7A2B57', accent: '#5B2BD9', cardBg: '#FF8FB8', barBg: '#F277A6' };
 const W = 840;
@@ -68,7 +68,7 @@ export function renderClaw(data, theme, options = {}) {
   } else {
     panel = `${plateText(x0, 110, 'EMPTY PIT', 'd ink', 'font-size="80"')}${plateText(x0, 144, 'Add a public repo to play.', 'm mut', 'font-size="17"')}`;
   }
-  const owner = `${options.name || data?.name || options.username || 'Developer'}`.split(/\s+/)[0].toUpperCase();
+  const owner = firstName(options.name || data?.name || options.username || 'Developer').toUpperCase();
   const sign = `${owner}'S REPO CLAW`;
   const body = `
     <rect y="470" width="${W}" height="30" fill="${mixColor(c.bg, c.text, 0.2)}"/>

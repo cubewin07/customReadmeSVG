@@ -14,10 +14,9 @@ import {
 } from '../../svg/kit.js';
 import { renderInvaders } from './invaders.js';
 import { renderTrain } from './train.js';
-import { renderRogue } from './rogue.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { train: renderTrain, invaders: renderInvaders, rogue: renderRogue };
+const VARIANTS = { train: renderTrain, invaders: renderInvaders };
 
 export const terminalCard = {
   id: 'terminal',
@@ -43,9 +42,6 @@ export const terminalCard = {
     if (variant) return variant;
     const layout = (options.layout || 'neofetch').toLowerCase();
 
-    if (layout === 'gitlog' || layout === 'log' || layout === 'status') {
-      return renderGitLogLayout(data, theme, options);
-    }
     if (layout === 'htop' || layout === 'top' || layout === 'monitor') {
       return renderHtopLayout(data, theme, options);
     }
@@ -179,51 +175,6 @@ export function renderNeofetchLayout(data, theme, options = {}) {
   });
 }
 
-/**
- * 2. GITLOG: Monospace `$ git status && git shortlog` readout with language diff bars.
- */
-export function renderGitLogLayout(data, theme, options = {}) {
-  const t = extractTerminalFields(data, options);
-  const width = resolveCardWidth(options.width, 495);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const height = 216;
-
-  const langs = t.topLangs.slice(0, 4);
-  const maxBarChars = width <= 440 ? 12 : 18;
-  const langLines = langs.length
-    ? langs.map((lang, i) => {
-        const y = 122 + i * 18;
-        const pct = Math.round(lang.percentage || 0);
-        const plusCount = Math.max(1, Math.round((pct / 100) * maxBarChars));
-        const pluses = '+'.repeat(plusCount);
-        const label = fitMono(lang.name, 11, 96).padEnd(14, ' ');
-        return `
-          ${text(pad, y, ` ${label} | ${String(pct).padStart(3, ' ')}% `, 'mono ink', 'font-size="11"')}
-          ${text(pad + monoWidth(` ${label} | 100% `, 11), y, pluses, 'mono', `font-size="11" font-weight="700" fill="${lang.color || theme.accent}"`)}`;
-      }).join('')
-    : text(pad, 132, ' (no language stats recorded yet)', 'mono mut', 'font-size="11"');
-
-  const metaLine = [t.location, t.company, t.uptime].filter(Boolean).join(' · ');
-
-  return card({
-    width,
-    height,
-    title: `${t.login} — git status`,
-    theme,
-    body: `
-      ${terminalChrome({ width, title: `${t.login} — zsh`, theme })}
-      ${text(pad, 52, `$ git profile --stat ${fitMono(t.login, 11, inner - 140)}`, 'mono', `font-size="11" fill="${theme.accent}"`)}
-      ${text(pad, 72, fitMono(`Author: ${t.name} <@${t.login}>`, 11.5, inner), 'mono ink', 'font-size="11.5" font-weight="600"')}
-      ${text(pad, 90, fitMono(`Info:   ${metaLine}`, 11, inner), 'mono mut', 'font-size="11"')}
-      ${hairline(pad, 102, width - pad, 102, theme)}
-      ${langLines}
-      ${hairline(pad, 190, width - pad, 190, theme)}
-      ${text(pad, 206, fitMono(`${formatCount(t.repos)} repos, ${formatCount(t.stars)} stars(+), ${formatCount(t.totalContribs)} contribs/yr, ${t.currentStreak}d streak`, 10.5, inner), 'mono mut', 'font-size="10.5"')}
-    `,
-  });
-}
-
 const RUNTIMES = {
   javascript: 'node', typescript: 'tsc --watch', python: 'python3', swift: 'swift run', go: 'go run .',
   rust: 'cargo run', java: 'java -jar', kotlin: 'gradle run', 'c++': 'g++ -O2', c: 'cc -O2', 'c#': 'dotnet run',
@@ -245,7 +196,7 @@ function loadAverage(weeks, n) {
 }
 
 /**
- * 3. HTOP: languages as CPU meters and processes, contribution rate as the load average.
+ * 2. HTOP: languages as CPU meters and processes, contribution rate as the load average.
  */
 export function renderHtopLayout(data, theme, options = {}) {
   const t = extractTerminalFields(data, options);

@@ -110,7 +110,7 @@ export function renderMetro(data, theme, options = {}) {
       return `<circle cx="${px(x)}" cy="${px(yAt(pts, x))}" r="${r}" fill="${c.bg}" stroke="${c.text}" stroke-width="4"/>`;
     }).join('');
     const nameSize = Math.floor(Math.min(29, Math.max(21, (246 / displayWidth(line.name, 100)) * 100)));
-    const badge = `<circle cx="62" cy="${px(y)}" r="19" fill="${line.color}"/>${plateText(62, px(y + 9), String(i + 1), 'd', `font-size="26" text-anchor="middle" fill="${inkOn(line.color)}"`)}${plateText(92, px(y + 10), fitDisplay(line.name, nameSize, 250), 'd ink', `font-size="${nameSize}"`)}${plateText(W - 44, px(y + 9), count(line.commits), 'd ink', 'font-size="27" text-anchor="end"')}`;
+    const badge = `<circle cx="62" cy="${px(y)}" r="19" fill="${line.color}"/>${plateText(62, px(y + 9), String(i + 1), 'd', `font-size="26" text-anchor="middle" fill="${inkOn(line.color)}"`)}${plateText(92, px(y + 10), fitDisplay(line.name, nameSize, 250), 'd ink', `font-size="${nameSize}"`)}${plateText(W - 44, px(y + 9), line.commits < 100000 ? count(line.commits) : `${Math.round(line.commits / 1000)}K`, 'd ink', 'font-size="27" text-anchor="end"')}`;
     return { planned, rail, stations, train, badge };
   });
 

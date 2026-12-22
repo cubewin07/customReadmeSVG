@@ -15,14 +15,14 @@ export const CARDS = [
   {
     id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over your year, as ridgelines, a surf ride, a game and more.', options: ['name', 'role'], wide: true,
     variants: [
-      { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true }, { id: 'breakout', name: 'Breakout', isNew: true },
-      { id: 'swarm', name: 'Swarm', isNew: true }, { id: 'board', name: 'Departures', isNew: true },
+      { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf' }, { id: 'breakout', name: 'Breakout' },
+      { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' },
     ],
   },
-  { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true, isNew: true },
+  { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true },
   { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true },
   { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true,
-    variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map', isNew: true }] },
+    variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map' }, { id: 'ducks', name: 'Duck race' }] },
   { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true },
   { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true },
 
@@ -31,16 +31,16 @@ export const CARDS = [
     variants: [
       { id: 'classic', name: 'Classic' }, { id: 'hero', name: 'Hero banner' }, { id: 'compact', name: 'Compact' },
       { id: 'split', name: 'Split' }, { id: 'dashboard', name: 'Dashboard' }, { id: 'bento', name: 'Bento' },
-      { id: 'passport', name: 'Passport', isNew: true },
+      { id: 'passport', name: 'Passport' }, { id: 'wanted', name: 'Wanted poster' },
     ],
   },
   {
-    id: 'stats', name: 'Stats', category: 'profile', blurb: 'Commits, PRs, reviews and a rank, eight ways.', options: ['width'],
+    id: 'stats', name: 'Stats', category: 'profile', blurb: 'Commits, PRs, reviews and a rank, twelve ways.', options: ['width'],
     variants: [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' }, { id: 'impact', name: 'Impact' },
-      { id: 'trading', name: 'Trading card', isNew: true }, { id: 'slots', name: 'Slot machine', isNew: true }, { id: 'fightbill', name: 'Fight bill', isNew: true }, { id: 'gazette', name: 'Gazette', isNew: true },
+      { id: 'trading', name: 'Trading card' }, { id: 'slots', name: 'Slot machine' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -48,9 +48,9 @@ export const CARDS = [
   {
     id: 'languages', name: 'Languages', category: 'code', blurb: 'Share of code by language, from waffle to treemap.', options: ['langs', 'width'],
     variants: [
-      { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap', isNew: true }, { id: 'donut', name: 'Donut' },
+      { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap' }, { id: 'donut', name: 'Donut' },
       { id: 'list', name: 'Ranking' }, { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
-      { id: 'pour', name: 'Aperitivo', isNew: true }, { id: 'shelf', name: 'Bookshelf', isNew: true }, { id: 'elements', name: 'Periodic table', isNew: true },
+      { id: 'pour', name: 'Aperitivo' }, { id: 'shelf', name: 'Bookshelf' }, { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' },
     ],
   },
   {
@@ -58,30 +58,30 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' }, { id: 'spotlight', name: 'Spotlight' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'leaderboard', name: 'Top by stars' }, { id: 'compact', name: 'Ledger' },
-      { id: 'marquee', name: 'Cinema marquee', isNew: true }, { id: 'vending', name: 'Vending machine', isNew: true },
+      { id: 'marquee', name: 'Cinema marquee' }, { id: 'vending', name: 'Vending machine' },
     ],
   },
 
   {
-    id: 'activity', name: 'Activity', category: 'activity', blurb: 'A year of contributions as a grid, a curve, a city or a ring.', options: ['width'],
+    id: 'activity', name: 'Activity', category: 'activity', blurb: 'A year of contributions, from a plain heatmap to a roller coaster.', options: ['width'],
     variants: [
-      { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring', isNew: true },
+      { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring' },
       { id: 'sparkline', name: 'Pulse curve' }, { id: 'isometric', name: 'Isometric' },
-      { id: 'vinyl', name: 'Vinyl', isNew: true }, { id: 'hanabi', name: 'Hanabi', isNew: true }, { id: 'garden', name: 'Garden', isNew: true },
+      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' },
     ],
   },
   {
-    id: 'clock', name: 'Commit clock', category: 'activity', isNew: true, blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
-    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows', isNew: true }, { id: 'sundial', name: 'Sundial', isNew: true }],
+    id: 'clock', name: 'Commit clock', category: 'activity', blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
+    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows' }, { id: 'sundial', name: 'Sundial' }],
   },
-  { id: 'city', name: 'Repo city', category: 'activity', isNew: true, blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true,
-    variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'nights', name: 'Night skyline', isNew: true }] },
+  { id: 'city', name: 'Repo city', category: 'activity', blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true,
+    variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'nights', name: 'Night skyline' }, { id: 'planets', name: 'Solar system' }] },
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop', isNew: true }, { id: 'train', name: 'sl train', isNew: true }],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }],
   },
-  { id: 'receipt', name: 'Receipt', category: 'fun', isNew: true, blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'] },
+  { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'] },
 ];
 
 export const THEMES = [
@@ -90,11 +90,11 @@ export const THEMES = [
   { id: 'light', name: 'Light' },
   { id: 'cobalt', name: 'Cobalt' },
   { id: 'obsidian', name: 'Obsidian' },
-  { id: 'paper', name: 'Paper', isNew: true },
-  { id: 'mono', name: 'Mono', isNew: true },
-  { id: 'aurora', name: 'Aurora', isNew: true },
-  { id: 'sunset', name: 'Sunset', isNew: true },
-  { id: 'forest', name: 'Forest', isNew: true },
+  { id: 'paper', name: 'Paper' },
+  { id: 'mono', name: 'Mono' },
+  { id: 'aurora', name: 'Aurora' },
+  { id: 'sunset', name: 'Sunset' },
+  { id: 'forest', name: 'Forest' },
   { id: 'tokyonight', name: 'Tokyo Night' },
   { id: 'catppuccin', name: 'Catppuccin' },
   { id: 'dracula', name: 'Dracula' },
@@ -128,3 +128,49 @@ export function cardPath(user, cardId, params = {}) {
 
 export const CARD_COUNT = CARDS.length;
 export const VARIANT_COUNT = CARDS.reduce((acc, c) => acc + (c.variants ? c.variants.length : 1), 0);
+
+/** Every design on the site, one entry per card and layout. */
+export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name: card.name }]).map((v) => ({
+  card: card.id, layout: v.id, category: card.category, title: card.variants ? `${card.name}: ${v.name}` : card.name, name: v.name, cardName: card.name,
+})));
+
+/**
+ * The illustrated layouts, in the order the front page shows them. `as` finishes the sentence
+ * "your GitHub, as ...", and `bg` is the colour the scene itself is painted on, which the page takes on.
+ */
+export const SCENES = [
+  { card: 'trace', layout: 'ducks', as: 'a duck race', bg: '#1FA3D8', line: 'Each repository paddles as far as its commits took it, month by month.' },
+  { card: 'activity', layout: 'coaster', as: 'a roller coaster', bg: '#FF8A5B', line: 'The track is your year. Busy weeks are the climbs.' },
+  { card: 'languages', layout: 'aquarium', as: 'an aquarium', bg: '#0B6E7F', line: 'Every language is a fish, as big as its share of your code.' },
+  { card: 'languages', layout: 'pour', as: 'a cocktail', bg: '#F6C445', line: 'Your languages poured in layers, in proportion.' },
+  { card: 'profile', layout: 'wanted', as: 'a wanted poster', bg: '#6B3F22', line: 'Your contributions are the charge and your stars are the reward.' },
+  { card: 'city', layout: 'planets', as: 'a solar system', bg: '#120C2E', line: 'Your oldest repository orbits closest to the sun. Bigger means more commits.' },
+  { card: 'stats', layout: 'slots', as: 'a jackpot', bg: '#0F5C55', line: 'The reels stop on your contributions for the year.' },
+  { card: 'stats', layout: 'gazette', as: 'front page news', bg: '#EFE8D8', line: 'Your total is the headline and your months are the photograph.' },
+  { card: 'signature', layout: 'surf', as: 'a surf break', bg: '#0A2A8C', line: 'Your year is the wave, and somebody is riding it.' },
+  { card: 'activity', layout: 'garden', as: 'a garden', bg: '#BFE3E0', line: 'One plant for each week, and a sunflower for your best one.' },
+  { card: 'profile', layout: 'passport', as: 'a passport', bg: '#7A1F2B', line: 'Each milestone earns a stamp.' },
+  { card: 'trace', layout: 'metro', as: 'a metro map', bg: '#F5EFE0', line: 'Repositories are lines and the months you worked on them are stations.' },
+  { card: 'activity', layout: 'hanabi', as: 'fireworks', bg: '#10143A', line: 'One rocket per month, with the biggest saved for last.' },
+  { card: 'repos', layout: 'vending', as: 'a vending machine', bg: '#BFE3DD', line: 'Your repositories on the shelves. The favourite drops.' },
+  { card: 'stats', layout: 'trading', as: 'a trading card', bg: '#2B2350', line: 'Your rank sets how rare you are.' },
+  { card: 'clock', layout: 'windows', as: 'city windows', bg: '#16203F', line: 'A window for every hour of the week, lit when you commit.' },
+  { card: 'stats', layout: 'fightbill', as: 'a title fight', bg: '#F3E3C0', line: 'You against the days you took off.' },
+  { card: 'signature', layout: 'breakout', as: 'an arcade game', bg: '#0A2A8C', line: 'Your contribution calendar is the wall of bricks.' },
+  { card: 'languages', layout: 'shelf', as: 'a bookshelf', bg: '#F2E6CF', line: 'The more you write in a language, the thicker its book.' },
+  { card: 'repos', layout: 'marquee', as: 'a movie premiere', bg: '#1B1030', line: 'Your repositories in lights.' },
+  { card: 'activity', layout: 'vinyl', as: 'a record', bg: '#E9E1D0', line: 'A year of days pressed into the groove.' },
+  { card: 'clock', layout: 'sundial', as: 'a sundial', bg: '#101B3D', line: 'One ray for each hour, as long as you are busy in it.' },
+  { card: 'languages', layout: 'elements', as: 'a periodic table', bg: '#141414', line: 'Languages as elements, numbered by share.' },
+  { card: 'terminal', layout: 'train', as: 'a steam train', bg: '#FFFFFF', line: 'Type sl, and your languages leave the station.' },
+  { card: 'city', layout: 'nights', as: 'a skyline', bg: '#1B1033', line: 'Repositories you pushed this week have their lights on.' },
+  { card: 'signature', layout: 'swarm', as: 'a swarm', bg: '#0A2A8C', line: 'Every contribution is a dot that flies in to spell your name.' },
+  { card: 'signature', layout: 'board', as: 'a departure board', bg: '#0A2A8C', line: 'Your year, one flap at a time.' },
+];
+
+export const isScene = (card, layout) => SCENES.some((s) => s.card === card && s.layout === layout);
+
+/** The three ways to put a card in a README. */
+export function embedCode(url, alt) {
+  return { markdown: `![${alt}](${url})`, html: `<img src="${url}" alt="${alt}" />`, url };
+}

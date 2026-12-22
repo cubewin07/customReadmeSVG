@@ -10,6 +10,7 @@ const VARIANTS = [
   ['activity', 'vinyl'], ['activity', 'hanabi'], ['clock', 'windows'], ['languages', 'pour'], ['languages', 'shelf'],
   ['repos', 'marquee'], ['repos', 'vending'], ['stats', 'trading'], ['stats', 'slots'], ['stats', 'fightbill'], ['profile', 'passport'], ['terminal', 'train'], ['trace', 'metro'],
   ['stats', 'gazette'], ['languages', 'elements'], ['clock', 'sundial'], ['activity', 'garden'], ['city', 'nights'],
+  ['languages', 'aquarium'], ['city', 'planets'], ['trace', 'ducks'], ['activity', 'coaster'], ['profile', 'wanted'],
 ];
 
 const NOW = '2026-12-19T00:00:00Z';

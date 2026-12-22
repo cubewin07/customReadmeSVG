@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { themes } from '../svg/theme.js';
-import { CARDS, CATEGORIES, THEMES, WIDTHS, cardPath, getCardMeta } from './catalog.js';
-import { reveal } from './hooks.js';
+import { CARDS, CATEGORIES, THEMES, WIDTHS, cardPath, embedCode, getCardMeta, isScene } from './catalog.js';
+import { useCopy } from './hooks.js';
 
 const SNIPPETS = [
   { id: 'markdown', name: 'Markdown' },
@@ -25,7 +25,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
   const [repos, setRepos] = useState('16');
   const [frame, setFrame] = useState('light');
   const [snippet, setSnippet] = useState('markdown');
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useCopy();
   const [shown, setShown] = useState(null);
   const [failed, setFailed] = useState(null);
 
@@ -48,27 +48,13 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
   };
   const url = `${baseUrl}${cardPath(user, meta.id, params)}`;
   const alt = `${user}'s ${meta.name} card`;
-  const code = {
-    markdown: `![${alt}](${url})`,
-    html: `<img src="${url}" alt="${alt}" />`,
-    url,
-  }[snippet];
+  const code = embedCode(url, alt)[snippet];
 
   const loading = shown !== url && failed !== url;
 
   const pickCard = (id) => {
     const next = getCardMeta(id);
     onSelect(id, next.variants?.[0]?.id);
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
   };
 
   const download = async () => {
@@ -90,9 +76,9 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
 
   return (
     <section className="studio" id="studio" aria-labelledby="studio-title">
-      <div className="section-head" ref={reveal}>
-        <h2 id="studio-title" className="section-title">Studio</h2>
-        <p className="section-note">Choose a card, a design and a theme. The preview is the real card, so what you see is what your README gets.</p>
+      <div className="studio-head">
+        <h2 id="studio-title">Make it yours</h2>
+        <p>Pick a card, change how it looks, then copy the code into your README.</p>
       </div>
 
       <div className="studio-grid">
@@ -105,7 +91,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
                 <div className="chips">
                   {CARDS.filter((c) => c.category === cat.id).map((c) => (
                     <button key={c.id} type="button" className="chip" aria-pressed={c.id === meta.id} onClick={() => pickCard(c.id)}>
-                      {c.name}{c.isNew && <span className="dot" aria-label="new" />}
+                      {c.name}
                     </button>
                   ))}
                 </div>
@@ -115,14 +101,20 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
 
           {meta.variants && (
             <fieldset className="field">
-              <legend>Design <span className="legend-note">{meta.variants.length}</span></legend>
-              <div className="chips">
-                {meta.variants.map((v) => (
-                  <button key={v.id} type="button" className="chip chip-solid" aria-pressed={v.id === variant} onClick={() => onSelect(meta.id, v.id)}>
-                    {v.name}{v.isNew && <span className="dot" aria-label="new" />}
-                  </button>
-                ))}
-              </div>
+              <legend>Design</legend>
+              {[['Illustrated', true], ['Everyday', false]].map(([label, scene]) => {
+                const list = meta.variants.filter((v) => isScene(meta.id, v.id) === scene);
+                return list.length > 0 && (
+                  <div className="card-group" key={label}>
+                    <span className="card-group-name">{label}</span>
+                    <div className="chips">
+                      {list.map((v) => (
+                        <button key={v.id} type="button" className="chip" aria-pressed={v.id === variant} onClick={() => onSelect(meta.id, v.id)}>{v.name}</button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </fieldset>
           )}
 
@@ -254,13 +246,14 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
                 ))}
               </div>
               <div className="snippet-actions">
-                <button type="button" className="btn btn-signal btn-sm" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+                <button type="button" className="btn btn-signal btn-sm" onClick={() => copy(code)}>{copied ? 'Copied' : 'Copy'}</button>
                 <button type="button" className="btn btn-quiet btn-sm" onClick={download}>Download SVG</button>
                 <a className="btn btn-quiet btn-sm" href={url} target="_blank" rel="noreferrer">Open</a>
               </div>
             </div>
             <pre className="snippet-code"><code>{code}</code></pre>
           </div>
+          <p className="snippet-help">For your profile page, paste it into <code>README.md</code> in the repository named <code>{user}/{user}</code>.</p>
         </div>
       </div>
     </section>

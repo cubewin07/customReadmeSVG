@@ -18,6 +18,7 @@ import {
   text,
   waffle,
 } from '../../svg/kit.js';
+import { renderAquarium } from './aquarium.js';
 import { renderElements } from './elements.js';
 import { renderPour } from './pour.js';
 import { renderShelf } from './shelf.js';
@@ -26,7 +27,7 @@ import { displayCss, displaySize } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: renderElements };
+const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: visible(renderElements), aquarium: visible(renderAquarium) };
 
 export const languagesCard = {
   id: 'languages',

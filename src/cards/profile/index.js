@@ -22,6 +22,7 @@ import {
   text,
 } from '../../svg/kit.js';
 import { renderPassport } from './passport.js';
+import { renderWanted } from './wanted.js';
 import { renderVariant } from '../variants.js';
 
 async function fetchAvatarBase64(url) {
@@ -52,7 +53,7 @@ async function fetchAvatarBase64(url) {
   }
 }
 
-const VARIANTS = { passport: renderPassport };
+const VARIANTS = { passport: renderPassport, wanted: renderWanted };
 
 export const profileCard = {
   id: 'profile',

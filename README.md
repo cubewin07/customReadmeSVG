@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: eighteen layouts for the other cards
+### Scenes: twenty-three layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -72,6 +72,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `clock` | `sundial` | A 24-hour sundial: a ray per hour, lit as the sun comes past. |
 | `activity` | `garden` | A plant for each week, as tall as that week was busy, with a sunflower for the best one. |
 | `city` | `nights` | Your repositories as a night skyline, with cranes for open pull requests. |
+| `languages` | `aquarium` | A tank of fish: the bigger the share, the bigger the fish. |
+| `city` | `planets` | A solar system of repositories, oldest closest to the sun, sized by commits. |
+| `trace` | `ducks` | A duck race: each repository paddles as far as its commits, month by month. |
+| `activity` | `coaster` | A roller coaster whose track is your year of weeks. |
+| `profile` | `wanted` | A wanted poster: your contributions are the charge, your stars the reward. |
 
 <p align="center">
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
@@ -106,7 +111,18 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/activity-garden.svg" alt="Garden: a plant for every week" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/city-nights.svg" alt="Nights: repositories as a skyline" width="60%" />
+  <img src="assets/live/city-nights.svg" alt="Nights: repositories as a skyline" width="49%" />
+  <img src="assets/live/city-planets.svg" alt="Planets: repositories in orbit" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/trace-ducks.svg" alt="Ducks: repositories racing by commits" width="99%" />
+</p>
+<p align="center">
+  <img src="assets/live/languages-aquarium.svg" alt="Aquarium: languages as fish" width="49%" />
+  <img src="assets/live/activity-coaster.svg" alt="Coaster: the year as a roller coaster" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/profile-wanted.svg" alt="Wanted: the year as a wanted poster" width="60%" />
 </p>
 <p align="center">
   <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="60%" />
@@ -204,14 +220,14 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
   * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
-  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport`
+  * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport` | `wanted`
   * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette`
-  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements`
+  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium`
   * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster`
   * `clock`: `clock` | `punchcard` | `windows` | `sundial`
   * `trace`: `lanes` | `metro`
-  * `city`: `nights` (the isometric city is the default)
+  * `city`: `nights` | `planets` (the isometric city is the default)
   * `terminal`: `neofetch` | `gitlog` | `htop` | `train`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background

@@ -68,6 +68,12 @@ export async function handleRequest(pathname, options = {}) {
       return { status: 200, headers, body };
     }
 
+    // A mistyped username is the visitor's to fix, so say that instead of quoting the API.
+    if (/Could not resolve to a User/.test(err.message)) {
+      const body = renderErrorSvg(theme, 'No such GitHub user', `Check the spelling of "${username}".`);
+      return { status: 404, headers: errorHeaders, body };
+    }
+
     const errorBody = renderErrorSvg(theme, '500 Server Error', err.message);
     return { status: 500, headers: errorHeaders, body: errorBody };
   }

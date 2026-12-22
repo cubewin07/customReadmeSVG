@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as cards from '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
+import { DESIGNS, SCENES } from '../src/site/catalog.js';
 import { calculateRank } from '../src/core/stats/rank.js';
 
 /** Each variant turns real numbers into a scene. These tests check that the scene tells the truth. */
@@ -178,4 +179,58 @@ test('the profile cards keep their numbers in the poster face', () => {
   const quiet = render('activity', 'radial', year(() => 0));
   assert.ok(!quiet.includes('class="yr-ping"'));
   for (const svg of [hud, ring]) assert.ok(svg.includes('@font-face') && /prefers-reduced-motion/.test(svg));
+});
+
+test('aquarium sizes each fish by its share and counts the ones it leaves out', () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ name: `Lang${i}`, percentage: 40 / (i + 1), color: '#336699' }));
+  const svg = render('languages', 'aquarium', { languages: many });
+  assert.equal((svg.match(/<g class="aq-x\d+"/g) || []).length, 10);
+  const said = words(svg);
+  assert.ok(said.includes('12 SPECIES OF CODE') && said.some((w) => w.endsWith('2 too small to see')), said.join('|'));
+  assert.ok(said.includes('40%'));
+});
+
+test('planets put the oldest repository closest and mark only what is true of it', () => {
+  const planet = (name, createdAt, extra) => ({ name, createdAt, pushedAt: '2025-02-01T00:00:00Z', commits: 100, stars: 0, openPrs: 0, language: null, ...extra });
+  const svg = render('city', 'planets', { login: 'octo', name: 'Octo Cat', repos: [planet('young', '2026-01-01T00:00:00Z'), planet('elder', '2020-01-01T00:00:00Z', { stars: 3 }), planet('middle', '2023-01-01T00:00:00Z', { openPrs: 1 })] });
+  const said = words(svg);
+  assert.deepEqual(said.filter((w) => ['elder', 'middle', 'young'].includes(w)), ['elder', 'middle', 'young']);
+  assert.ok(said.some((w) => w.includes('ring: starred') && w.includes('moon: open PR') && !w.includes('pulse')), said.join('|'));
+  assert.equal((svg.match(/class="pl-moon"/g) || []).length, 1);
+});
+
+test('ducks finish in order of commits, name the margin and skip private repositories', () => {
+  const duck = (name, n, extra) => ({ name, commitCount: n, commitDates: Array.from({ length: n }, (_, i) => `2026-${String(2 + (i % 9)).padStart(2, '0')}-03T08:00:00Z`), ...extra });
+  const svg = render('trace', 'ducks', { login: 'octo', repos: [duck('slow', 4), duck('fast', 10), duck('secret', 90, { isPrivate: true })] });
+  const said = words(svg);
+  assert.ok(said.includes('fast wins by 6'), said.join('|'));
+  const rest = [...svg.matchAll(/\.dk-r\d\{transform:translateX\(([\d.]+)px\)/g)].map((m) => Number(m[1]));
+  assert.equal(rest.length, 2);
+  assert.ok(Math.abs((rest[1] - 392) / (rest[0] - 392) - 0.4) < 0.01, 'distance follows commits');
+  assert.doesNotMatch(svg, /secret/);
+});
+
+test('coaster flags the real peak and keeps the headline out of its way', () => {
+  const late = render('activity', 'coaster', busy);
+  assert.ok(words(late).includes('50 ON 15 JUL'));
+  assert.doesNotMatch(late, /<text x="812"/);
+  const early = render('activity', 'coaster', year((w, d) => (w === 4 && d === 3 ? 50 : 1)));
+  assert.match(early, /<text x="812"[^>]*text-anchor="end"/);
+});
+
+test('wanted charges the real total and rewards the real stars', () => {
+  const data = { login: 'octo', name: 'Octo Cat', totalStars: 7, topLanguages: [{ name: 'Go' }], calendar: { weeks: busy.weeks, totalContributions: busy.totalContributions, longestStreak: 5 } };
+  const said = words(render('profile', 'wanted', data));
+  assert.ok(said.includes(`${busy.totalContributions} CONTRIBUTIONS`), said.join('|'));
+  assert.ok(said.includes('REWARD: 7 STARS') && said.includes('Go') && said.includes('5 days without rest'));
+  assert.doesNotMatch(render('profile', 'wanted', { ...data, avatarUrl: 'https://example.com/a.png' }), /<image/);
+});
+
+test('the front page lists real layouts and takes the colour each one is painted on', () => {
+  for (const { card, layout, bg } of SCENES) {
+    assert.ok(DESIGNS.some((d) => d.card === card && d.layout === layout), `${card}:${layout} is in the catalog`);
+    const svg = cards[`${card}Card`].renderSvg({ ...busy, repos: [], languages, commitDates: [], topLanguages: [] }, card === 'signature' ? themes.cobalt : undefined, { username: 'octo', now: NOW, layout });
+    const first = /<rect[^>]*fill="(#[0-9a-f]{6})"/i.exec(svg)[1];
+    assert.equal(first.toUpperCase(), bg, `${card}:${layout}`);
+  }
 });

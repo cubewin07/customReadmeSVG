@@ -11,6 +11,7 @@ import {
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { renderDucks } from './trace/ducks.js';
 import { renderMetro } from './trace/metro.js';
 import { renderVariant } from '../variants.js';
 
@@ -55,7 +56,7 @@ function monthTicks(start, end) {
   return ticks;
 }
 
-const VARIANTS = { metro: renderMetro };
+const VARIANTS = { metro: renderMetro, ducks: renderDucks };
 
 export const traceCard = {
   id: 'trace',

@@ -11,10 +11,10 @@ const PAPER = '#F4EAD2';
 const INK = '#22303C';
 const INKS = ['#C4312B', '#1F5FA8', '#1E7B55', '#7A3E9D', '#C2571A', '#22303C'];
 
-const isPicture = (uri) => /^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(String(uri || ''));
+export const isPicture = (uri) => /^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(String(uri || ''));
 
 /** No picture, so the last weeks of the calendar become a face-shaped pattern. */
-function likeness(facts) {
+export function likeness(facts) {
   const cell = 17;
   const days = facts.weeks.slice(-5).reverse().flatMap((week, i) => week.days.filter((d) => d.count).map((d) => [i, d.weekday]));
   const spots = days.length ? days : [[0, 2], [0, 3], [1, 1], [1, 4], [2, 2]];

@@ -22,12 +22,13 @@ import { renderAquarium } from './aquarium.js';
 import { renderElements } from './elements.js';
 import { renderPour } from './pour.js';
 import { renderShelf } from './shelf.js';
+import { renderSushi } from './sushi.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: visible(renderElements), aquarium: visible(renderAquarium) };
+const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi) };
 
 export const languagesCard = {
   id: 'languages',

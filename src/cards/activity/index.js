@@ -18,13 +18,14 @@ import { renderCoaster } from './coaster.js';
 import { renderGarden } from './garden.js';
 import { renderVinyl } from './vinyl.js';
 import { renderHanabi } from './hanabi.js';
+import { renderKaiju } from './kaiju.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster };
+const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju };
 
 export const activityCard = {
   id: 'activity',

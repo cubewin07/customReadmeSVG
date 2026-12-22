@@ -309,3 +309,42 @@ test('islands run from oldest to newest, with one X on the most commits', () => 
   assert.equal((svg.match(/class="is-x"/g) || []).length, 1);
   assert.ok(svg.indexOf('class="is-x"') > svg.indexOf('>elder<') && svg.indexOf('class="is-x"') < svg.indexOf('>middle<'));
 });
+
+test('kaiju spares only the busiest week on its way there, and comes from the longer side', () => {
+  const svg = render('activity', 'kaiju', busy);
+  assert.ok(words(svg).includes('BEST WEEK: 58'), words(svg).join('|'));
+  assert.doesNotMatch(svg, /class="kj-b30"/);
+  assert.match(svg, /class="kj-b3"/);
+  assert.doesNotMatch(svg, /class="kj-b50"/, 'weeks beyond the tower are never reached');
+  assert.match(render('activity', 'kaiju', year((w, d) => (w === 4 && d === 3 ? 50 : 1))), /scale\(-1 1\)/);
+});
+
+test('pinball adds the four real counts up, one bumper at a time', () => {
+  const said = words(render('stats', 'pinball', { ...busy, totalCommits: 900, pullRequests: 40, issues: 12, reviews: 5 }));
+  const running = said.filter((w) => ['0', '900', '940', '952', '957'].includes(w));
+  assert.deepEqual([...new Set(running)].sort((a, b) => a - b), ['0', '900', '940', '952', '957']);
+  assert.ok(said.includes('+900') && said.includes('+5'));
+});
+
+test('sushi serves twenty plates by share, and the cat takes the top language', () => {
+  const languages = [{ name: 'Go', percentage: 70, color: '#00ADD8' }, { name: 'C', percentage: 25, color: '#555555' }, { name: 'Zig', percentage: 5, color: '#EC915C' }];
+  const svg = render('languages', 'sushi', { languages });
+  assert.match(svg, /Go 70%, 14 plates; C 25%, 5 plates; Zig 5%, 1 plate</);
+  assert.match(svg, /<g class="su-gone">.*?<text[^>]*>Go</s);
+  assert.ok(words(svg).some((w) => w.includes('The cat only wants Go.')));
+});
+
+test('moles hit only repositories quiet for 30 days, and never show a private one', () => {
+  const repo = (name, pushedAt, extra) => ({ name, pushedAt, ...extra });
+  const said = words(render('repos', 'moles', { repos: [repo('fresh', '2026-12-18T00:00:00Z'), repo('dusty', '2026-09-10T00:00:00Z'), repo('fossil', '2025-12-19T00:00:00Z'), repo('secret', '2020-01-01T00:00:00Z', { isPrivate: true })] }));
+  assert.deepEqual(said.filter((w) => w.endsWith('quiet')), ['100 days quiet', '365 days quiet']);
+  assert.ok(said.includes('fresh') && !said.includes('secret'));
+});
+
+test('rogue digs one room per language, biggest share biggest, and pays the real total', () => {
+  const svg = render('terminal', 'rogue', { login: 'octo', topLanguages: [{ name: 'Go', percentage: 60 }, { name: 'C', percentage: 40 }], calendar: { totalContributions: 1234, longestStreak: 9 } });
+  const said = words(svg);
+  for (const w of ['You defeat the Go.', 'You defeat the C.', 'You escape with 1,234 contributions.', '9 days']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+  const widths = [...svg.matchAll(/<g class="rg-r\d"><rect [^>]*? width="(\d+)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(widths.sort((a, b) => b - a), [210, 189]);
+});

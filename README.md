@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: thirty-three layouts for the other cards
+### Scenes: thirty-eight layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -87,6 +87,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `clock` | `cuckoo` | A cuckoo clock whose bird comes out at your busiest hour. |
 | `trace` | `pianola` | A player piano: a key per repository, a note per week it got commits. |
 | `city` | `islands` | A treasure map: repositories as islands, with an X on the one with the most commits. |
+| `activity` | `kaiju` | A monster tramples your year, week by week, until the busiest week shoots back. |
+| `stats` | `pinball` | A pinball table whose bumpers pay your real commits, pull requests, issues and reviews. |
+| `languages` | `sushi` | A sushi belt with twenty plates shared out by language, and a cat that steals the favourite. |
+| `repos` | `moles` | Whack-a-mole: the hammer goes for the repositories without a push in 30 days. |
+| `terminal` | `rogue` | A dungeon crawl: a room per language, as big as its share. |
 
 <p align="center">
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
@@ -158,6 +163,17 @@ Four more layouts play the same year as a short looping scene. Every number in t
 <p align="center">
   <img src="assets/live/clock-cuckoo.svg" alt="Cuckoo: the busiest hour of the day" width="49%" />
   <img src="assets/live/city-islands.svg" alt="Islands: repositories on a treasure map" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/activity-kaiju.svg" alt="Kaiju: a monster tramples the year" width="49%" />
+  <img src="assets/live/stats-pinball.svg" alt="Pinball: contributions as bumpers" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/languages-sushi.svg" alt="Sushi: languages on a conveyor belt" width="49%" />
+  <img src="assets/live/repos-moles.svg" alt="Moles: quiet repositories get the hammer" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/terminal-rogue.svg" alt="Rogue: languages as a dungeon" width="60%" />
 </p>
 
 ### Stack: `/:user/stack`
@@ -253,10 +269,10 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `layout`: Pick a design for cards that have several:
   * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
   * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport` | `wanted`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette`
-  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium`
-  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending` | `claw`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette` | `pinball`
+  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium` | `sushi`
+  * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending` | `claw` | `moles`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju`
   * `clock`: `clock` | `punchcard` | `windows` | `sundial` | `cuckoo`
   * `trace`: `lanes` | `metro` | `ducks` | `pianola`
   * `stack`: `flame` | `burger`
@@ -265,7 +281,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
   * `dossier`: `sheet` | `figure`
   * `receipt`: `thermal` | `cereal`
   * `city`: `nights` | `planets` | `islands` (the isometric city is the default)
-  * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders`
+  * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders` | `rogue`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards

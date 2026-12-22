@@ -22,9 +22,10 @@ import {
 import { renderClaw } from './claw.js';
 import { renderMarquee } from './marquee.js';
 import { renderVending } from './vending.js';
+import { renderMoles } from './moles.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { marquee: renderMarquee, vending: renderVending, claw: renderClaw };
+const VARIANTS = { marquee: renderMarquee, vending: renderVending, claw: renderClaw, moles: renderMoles };
 
 export const reposCard = {
   id: 'repos',

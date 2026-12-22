@@ -14,9 +14,10 @@ import {
 } from '../../svg/kit.js';
 import { renderInvaders } from './invaders.js';
 import { renderTrain } from './train.js';
+import { renderRogue } from './rogue.js';
 import { renderVariant } from '../variants.js';
 
-const VARIANTS = { train: renderTrain, invaders: renderInvaders };
+const VARIANTS = { train: renderTrain, invaders: renderInvaders, rogue: renderRogue };
 
 export const terminalCard = {
   id: 'terminal',

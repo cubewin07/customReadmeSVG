@@ -44,7 +44,7 @@ export const CARDS = [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' }, { id: 'impact', name: 'Impact' },
-      { id: 'trading', name: 'Trading card' }, { id: 'slots', name: 'Slot machine' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' },
+      { id: 'trading', name: 'Trading card' }, { id: 'slots', name: 'Slot machine' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' }, { id: 'pinball', name: 'Pinball' },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -54,7 +54,7 @@ export const CARDS = [
     variants: [
       { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap' }, { id: 'donut', name: 'Donut' },
       { id: 'list', name: 'Ranking' }, { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
-      { id: 'pour', name: 'Aperitivo' }, { id: 'shelf', name: 'Bookshelf' }, { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' },
+      { id: 'pour', name: 'Aperitivo' }, { id: 'shelf', name: 'Bookshelf' }, { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' }, { id: 'sushi', name: 'Sushi bar' },
     ],
   },
   {
@@ -62,7 +62,7 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' }, { id: 'spotlight', name: 'Spotlight' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'leaderboard', name: 'Top by stars' }, { id: 'compact', name: 'Ledger' },
-      { id: 'marquee', name: 'Cinema marquee' }, { id: 'vending', name: 'Vending machine' }, { id: 'claw', name: 'Claw machine' },
+      { id: 'marquee', name: 'Cinema marquee' }, { id: 'vending', name: 'Vending machine' }, { id: 'claw', name: 'Claw machine' }, { id: 'moles', name: 'Whack-a-mole' },
     ],
   },
 
@@ -71,7 +71,7 @@ export const CARDS = [
     variants: [
       { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring' },
       { id: 'sparkline', name: 'Pulse curve' }, { id: 'isometric', name: 'Isometric' },
-      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' },
+      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' }, { id: 'kaiju', name: 'Monster attack' },
     ],
   },
   {
@@ -83,7 +83,7 @@ export const CARDS = [
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }, { id: 'rogue', name: 'Dungeon crawl' }],
   },
   { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'],
     variants: [{ id: 'thermal', name: 'Thermal receipt' }, { id: 'cereal', name: 'Cereal box' }] },
@@ -144,6 +144,11 @@ export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name
  * "your GitHub, as ...", and `bg` is the colour the scene itself is painted on, which the page takes on.
  */
 export const SCENES = [
+  { card: 'activity', layout: 'kaiju', as: 'a monster movie', bg: '#F2542D', line: 'Every building is a week. Only your busiest one can stop the monster.' },
+  { card: 'languages', layout: 'sushi', as: 'a sushi bar', bg: '#14284B', line: 'Twenty plates, shared out by language. The cat steals your favourite.' },
+  { card: 'stats', layout: 'pinball', as: 'a pinball machine', bg: '#FFB400', line: 'Each bumper pays what you really did, and the score adds it up.' },
+  { card: 'terminal', layout: 'rogue', as: 'a dungeon crawl', bg: '#120C24', line: 'Every room is a language. The bigger the share, the bigger the room.' },
+  { card: 'repos', layout: 'moles', as: 'whack-a-mole', bg: '#8ED7F7', line: 'The hammer goes for the repositories you have not pushed to in a month.' },
   { card: 'dossier', layout: 'figure', as: 'an action figure', bg: '#A4DE2C', line: 'Still in the packet. Your top languages are the accessories.' },
   { card: 'trace', layout: 'pianola', as: 'a player piano', bg: '#B3164F', line: 'Each key is a repository, and each note is a week it got commits.' },
   { card: 'stack', layout: 'burger', as: 'a burger', bg: '#D9362B', line: 'One filling per language, as thick as its share of your code.' },

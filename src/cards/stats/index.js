@@ -30,10 +30,11 @@ import { renderTrading } from './trading.js';
 import { renderGazette } from './gazette.js';
 import { renderSlots } from './slots.js';
 import { renderFightbill } from './fightbill.js';
+import { renderPinball } from './pinball.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { gazette: renderGazette, trading: renderTrading, slots: renderSlots, fightbill: renderFightbill };
+const VARIANTS = { gazette: renderGazette, trading: renderTrading, slots: renderSlots, fightbill: renderFightbill, pinball: renderPinball };
 
 export const statsCard = {
   id: 'stats',

@@ -12,7 +12,8 @@ on:
       - '.github/workflows/cards.yml'
       - 'package.json'
       - 'package-lock.json'
-      - 'tests/live-cards.test.js'
+      - 'tests/**'
+      - 'eslint.config.js'
 
 permissions:
   contents: write
@@ -27,10 +28,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: 'npm'
@@ -40,6 +41,10 @@ jobs:
 
       # Pull requests are a dry run: test and build, commit nothing. The weekly run skips the tests,
       # because the build checks its own output and a failing unit test should not freeze the cards.
+      - name: Lint
+        if: github.event_name == 'pull_request'
+        run: npm run lint
+
       - name: Run tests
         if: github.event_name == 'pull_request'
         run: |
@@ -62,4 +67,6 @@ jobs:
             exit 0
           fi
           git commit -m "chore(cards): weekly refresh"
+          # Something else may have landed while the cards were rendering.
+          git pull --rebase origin "${{ github.ref_name }}"
           git push

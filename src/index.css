@@ -1,14 +1,10 @@
 :root {
-  --cobalt: #0A2A8C;
-  --cobalt-deep: #061B5E;
-  --night: #040F38;
-  --paper: #F6F2E7;
-  --paper-2: #ECE6D6;
-  --ink: #0B1330;
-  --ink-2: #4A5170;
-  --signal: #FF7A2F;
-  --peach: #FFD2B0;
-  --peri: #B4C5F0;
+  --white: #FFFFFF;
+  --wash: #EDEBF2;
+  --ink: #1D1030;
+  --ink-2: #5D5270;
+  --dim: #B9AFCB;
+  --signal: #FFD21F;
 
   --display: 'Plate Display', 'Arial Black', Impact, sans-serif;
   --mono: 'Plate Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -19,7 +15,7 @@
 
   font: 400 16px/1.55 var(--sans);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--white);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -40,12 +36,11 @@ button { cursor: pointer; }
 a { color: inherit; }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
-::selection { background: var(--signal); color: var(--night); }
+::selection { background: var(--signal); color: var(--ink); }
 
 .sr-only {
   position: absolute;

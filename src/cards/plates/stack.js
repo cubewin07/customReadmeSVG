@@ -15,6 +15,11 @@ import {
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { renderVariant } from '../variants.js';
+import { renderBurger } from './burger.js';
+import { renderRocket } from './rocket.js';
+
+const VARIANTS = { burger: renderBurger, rocket: renderRocket };
 
 const FAMILIES = {
   Web: ['JavaScript', 'TypeScript', 'HTML', 'CSS', 'SCSS', 'Less', 'Sass', 'Vue', 'Svelte', 'Astro', 'MDX', 'EJS'],
@@ -100,6 +105,8 @@ export const stackCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = plateTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const inner = width - pad * 2;

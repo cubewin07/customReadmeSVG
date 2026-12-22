@@ -45,14 +45,6 @@ test('Languages donut variant renders center top-language hole callout, top-5 le
   assert.ok(svg.includes('stroke-dasharray'), 'Must render SVG donut circle arcs');
 });
 
-test('Languages list variant renders ranked bars (#1-#5), repo counts, and recency indicators', () => {
-  const svg = languagesCard.renderSvg(mockLanguagesData, themes.dark, { layout: 'list' });
-  assertValidXml(svg);
-  assert.ok(svg.includes('#1') && svg.includes('#2'), 'Must render rank standings');
-  assert.ok(svg.includes('repos') || svg.includes('repo'), 'Must render repo counts per language');
-  assert.ok(svg.includes('ago') || svg.includes('Recent'), 'Must render last used recency');
-});
-
 test('Languages polyglot variant renders proportional geometric mosaic treemap with embedded labels', () => {
   const svg = languagesCard.renderSvg(mockLanguagesData, themes.dark, { layout: 'polyglot' });
   assertValidXml(svg);

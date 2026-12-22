@@ -429,22 +429,22 @@ const CARDS_CONFIG = [
   {
     id: 'profile',
     card: profileCard,
-    layouts: ['classic', 'hero', 'compact', 'split', 'dashboard', 'bento'],
+    layouts: ['classic', 'hero', 'compact', 'split', 'dashboard', 'bento', 'passport'],
   },
   {
     id: 'languages',
     card: languagesCard,
-    layouts: ['polyglot', 'donut', 'list', 'compact', 'evolution', 'bars', 'treemap'],
+    layouts: ['polyglot', 'donut', 'compact', 'evolution', 'bars', 'treemap'],
   },
   {
     id: 'repos',
     card: reposCard,
-    layouts: ['grid', 'featured', 'spotlight', 'timeline', 'leaderboard', 'compact'],
+    layouts: ['grid', 'featured', 'spotlight', 'timeline', 'leaderboard', 'compact', 'marquee', 'vending'],
   },
   {
     id: 'stats',
     card: statsCard,
-    layouts: ['ring', 'bars', 'hero', 'dashboard', 'compact', 'streak', 'hud', 'impact'],
+    layouts: ['ring', 'bars', 'hero', 'dashboard', 'compact', 'streak', 'hud', 'impact', 'trading', 'slots', 'fightbill'],
   },
   {
     id: 'developer',
@@ -453,14 +453,14 @@ const CARDS_CONFIG = [
   },
   { id: 'signature', card: signatureCard, layouts: ['ridges', 'surf', 'breakout', 'swarm', 'board'] },
   { id: 'stack', card: stackCard, layouts: ['default'] },
-  { id: 'trace', card: traceCard, layouts: ['default'] },
+  { id: 'trace', card: traceCard, layouts: ['lanes', 'metro'] },
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },
   { id: 'dossier', card: dossierCard, layouts: ['default'] },
-  { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric', 'radial'] },
-  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'gitlog', 'htop'] },
+  { id: 'activity', card: activityCard, layouts: ['heatmap', 'sparkline', 'isometric', 'radial', 'vinyl', 'hanabi'] },
+  { id: 'terminal', card: terminalCard, layouts: ['neofetch', 'htop', 'train'] },
   { id: 'receipt', card: receiptCard, layouts: ['default'] },
   { id: 'pulse', card: pulseCard, layouts: ['default'] },
-  { id: 'clock', card: clockCard, layouts: ['clock', 'punchcard'] },
+  { id: 'clock', card: clockCard, layouts: ['clock', 'punchcard', 'windows'] },
   { id: 'city', card: cityCard, layouts: ['default'] },
 ];
 

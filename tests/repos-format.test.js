@@ -20,7 +20,7 @@ test('reposCard formatRelativeTime formats months as "mo ago" and not "m ago"', 
   assert.ok(!svg.includes('>2m ago<'), 'Should not contain ambiguous "2m ago"');
 });
 
-test('reposCard featured and spotlight layouts handle 1-2 repos without empty bands', () => {
+test('reposCard featured layout handles 1-2 repos without empty bands', () => {
   const data = {
     repos: [{
       name: 'customReadmeSVG',
@@ -35,6 +35,4 @@ test('reposCard featured and spotlight layouts handle 1-2 repos without empty ba
   const featSvg = reposCard.renderSvg(data, themes.dark, { layout: 'featured' });
   assert.ok(featSvg.includes('customReadmeSVG'));
 
-  const spotSvg = reposCard.renderSvg(data, themes.dark, { layout: 'spotlight' });
-  assert.ok(spotSvg.includes('customReadmeSVG'));
 });

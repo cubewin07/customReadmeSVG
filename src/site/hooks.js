@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Value that only settles after `delay` ms without changes, so previews don't refetch per keystroke. */
 export function useDebounced(value, delay) {
@@ -10,23 +10,28 @@ export function useDebounced(value, delay) {
   return settled;
 }
 
-/** Ref callback: adds `is-in` once the element scrolls into view. */
-export function reveal(node) {
-  if (!node) return undefined;
-  if (typeof IntersectionObserver === 'undefined') {
-    node.classList.add('is-in');
-    return undefined;
-  }
-  const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-in');
-        io.unobserve(entry.target);
-      }
+/** `copy(text)` puts text on the clipboard; `copied` stays true just long enough to say so. */
+export function useCopy() {
+  const [copied, setCopied] = useState(false);
+  const copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
     }
-  }, { rootMargin: '0px 0px -6% 0px' });
-  io.observe(node);
-  return () => io.disconnect();
+  };
+  return [copied, copy];
+}
+
+/** Live result of a media query. */
+export function useMedia(query) {
+  return useSyncExternalStore((notify) => {
+    const list = window.matchMedia(query);
+    list.addEventListener('change', notify);
+    return () => list.removeEventListener('change', notify);
+  }, () => window.matchMedia(query).matches);
 }
 
 /**

@@ -11,13 +11,21 @@ import {
   cellsThatFit,
   fitUi,
   formatPercent,
-  hairline,
   monoWidth,
   padX,
   shareStrip,
   text,
   waffle,
 } from '../../svg/kit.js';
+import { renderAquarium } from './aquarium.js';
+import { renderElements } from './elements.js';
+import { renderSushi } from './sushi.js';
+import { renderVariant } from '../variants.js';
+import { displayCss, displaySize } from '../../svg/plate.js';
+
+/** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
+const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
+const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi) };
 
 export const languagesCard = {
   id: 'languages',
@@ -41,6 +49,8 @@ export const languagesCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = (options.layout || 'donut').toLowerCase();
 
     if (layout === 'treemap' || layout === 'blocks') {
@@ -52,13 +62,10 @@ export const languagesCard = {
     if (layout === 'compact' || layout === 'mini') {
       return renderCompactLayout(data, theme, options);
     }
-    if (layout === 'list' || layout === 'rank') {
-      return renderListLayout(data, theme, options);
-    }
     if (layout === 'evolution' || layout === 'shift' || layout === 'timeline') {
       return renderEvolutionLayout(data, theme, options);
     }
-    if (layout === 'bars' || layout === 'horizontal' || layout === 'progress') {
+    if (layout === 'bars' || layout === 'horizontal' || layout === 'progress' || layout === 'list' || layout === 'rank') {
       return renderBarsLayout(data, theme, options);
     }
     return renderDonutLayout(data, theme, options);
@@ -203,56 +210,6 @@ export function renderDonutLayout(data, theme, options = {}) {
            ${text(cx, cy + 17, fitUi(top.name, 11, r * 1.5), 'lbl', 'text-anchor="middle"')}`
         : text(cx, cy + 4, 'No data', 'lbl', 'text-anchor="middle"')}
       ${filtered.length ? rows : ''}
-    `,
-  });
-}
-
-/**
- * 3. LIST: a ranked table with a cell meter per language.
- */
-export function renderListLayout(data, theme, options = {}) {
-  const count = parseInt(options.langs_count || options.count || '5', 10);
-  const filtered = filterLanguages(data.languages || [], options);
-  const list = filtered.slice(0, count);
-  const width = resolveCardWidth(options.width, 495);
-  const pad = padX(width);
-  const inner = width - pad * 2;
-  const rowH = 32;
-  const height = list.length ? 54 + list.length * rowH : 104;
-
-  const rankW = 24;
-  const pctW = 42;
-  const showMeta = width > 440;
-  const metaW = showMeta ? (width >= 700 ? 150 : 104) : 0;
-  const nameW = (inner - rankW - pctW - metaW) * (width >= 700 ? 0.42 : 0.5);
-  const meterX = pad + rankW + nameW + 8;
-  const meterW = inner - rankW - nameW - 8 - pctW - metaW - 10;
-  const meterTotal = cellsThatFit(meterW, 6, 2);
-
-  const rows = list.map((lang, i) => {
-    const y = 58 + i * rowH;
-    const repos = lang.repoCount ? `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}` : '';
-    const months = lang.lastUsedMonthsAgo;
-    const recency = months === undefined || months === null ? '' : months <= 1 ? 'active now' : `${months}mo ago`;
-    const meta = [repos, recency].filter(Boolean).join(' · ');
-    return `
-      ${i > 0 ? hairline(pad, y - 20, width - pad, y - 20, theme) : ''}
-      ${text(pad, y, `#${i + 1}`, 'mono mut', 'font-size="11"')}
-      <rect x="${pad + rankW}" y="${y - 8.5}" width="9" height="9" rx="2" fill="${lang.color}" />
-      ${text(pad + rankW + 13, y, fitUi(lang.name, 12, nameW - 13, 600), 'ink', 'font-size="12" font-weight="600"')}
-      ${cellMeter({ x: meterX, y: y - 7.5, total: meterTotal, ratio: lang.percentage / 100, size: 6, gap: 2, color: lang.color, theme, delay: i * 50 })}
-      ${showMeta && meta ? text(width - pad - pctW, y, fitUi(meta, 10.5, metaW - 8), 'mut', 'font-size="10.5" text-anchor="end"') : ''}
-      ${text(width - pad, y, formatPercent(lang.percentage), 'num', 'font-size="12" text-anchor="end"')}`;
-  }).join('');
-
-  return card({
-    width,
-    height,
-    title: `Language ranking${options.username ? ` for ${options.username}` : ''}`,
-    theme,
-    body: `
-      ${languageTitle(options, theme, width, filtered.length ? languageCount(filtered.length) : null, 'language ranking')}
-      ${list.length ? rows : emptyMessage(pad, 72)}
     `,
   });
 }
@@ -482,7 +439,7 @@ export function renderTreemapLayout(data, theme, options = {}) {
   const pad = padX(width);
   const inner = width - pad * 2;
   const mapY = 46;
-  const mapH = width >= 700 ? 210 : 168;
+  const mapH = width >= 700 ? 240 : 204;
   const shown = withOther(filtered, Math.max(3, Math.min(count, 12)), theme).filter((l) => l.percentage > 0);
   const height = shown.length ? mapY + mapH + 22 : 100;
   const gap = 3;
@@ -495,15 +452,24 @@ export function renderTreemapLayout(data, theme, options = {}) {
     const h = Math.max(0, c.h - gap);
     const fill = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : theme.secondaryText;
     const ink = /^#[0-9a-f]{6}$/i.test(fill) ? inkOn(fill) : theme.text;
-    const big = w >= 92 && h >= 46;
-    const fits = w >= 46 && h >= 28;
-    const nameSize = big ? 13 : 10.5;
-    const label = fits
-      ? `${text((c.x + 8).toFixed(1), (c.y + (big ? 20 : 15)).toFixed(1), fitUi(c.name, nameSize, w - 14, 600), '', `font-size="${nameSize}" font-weight="600" fill="${ink}"`)}
-         ${h >= (big ? 46 : 34) ? text((c.x + 8).toFixed(1), (c.y + h - 8).toFixed(1), formatPercent(c.percentage), 'mono', `font-size="${big ? 18 : 10.5}" font-weight="700" fill="${ink}"`) : ''}`
-      : '';
+    const share = formatPercent(c.percentage);
+    // Names run sideways in tall, narrow cells, so more of them can be labelled.
+    const sideways = w < 60 && h > w * 1.3;
+    const [along, across] = sideways ? [h, w] : [w, h];
+    const nameSize = displaySize(c.name, along - 16, Math.min(38, across * (sideways ? 0.62 : 0.4)));
+    const shareSize = displaySize(share, w - 16, Math.min(i === 0 ? 54 : 34, h * 0.36));
+    const inkText = (x, y, value, size, extra = '') => text(x.toFixed(1), y.toFixed(1), value, 'd', `font-size="${size}" fill="${ink}"${extra}`);
+    let label = '';
+    if (nameSize >= 10 && sideways) {
+      const [tx, ty] = [c.x + w / 2 + nameSize * 0.36, c.y + h - 8];
+      label = inkText(tx, ty, c.name, nameSize, ` transform="rotate(-90 ${tx.toFixed(1)} ${ty.toFixed(1)})"`);
+    } else if (nameSize >= 10) {
+      label = inkText(c.x + 8, c.y + 7 + nameSize * 0.76, c.name, nameSize);
+      if (shareSize >= 10 && h >= (nameSize + shareSize) * 0.8 + 18) label += inkText(c.x + 8, c.y + h - 9, share, shareSize);
+    }
     return `<g class="ci treemap-cell" style="animation-delay:${i * 70}ms">
-      <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" />
+      <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" />
+      <rect class="tm-glow" style="animation-delay:${(1.5 + i * 0.35).toFixed(2)}s" x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#ffffff" opacity="0" />
       ${label}
     </g>`;
   }).join('');
@@ -513,6 +479,10 @@ export function renderTreemapLayout(data, theme, options = {}) {
     height,
     title: 'Top languages as a treemap',
     theme,
+    css: `${displayCss()}
+    .tm-glow { animation: tmGlow 7s ease-out infinite; }
+    @keyframes tmGlow { 0%, 14%, 100% { opacity: 0; } 5% { opacity: .32; } }
+    @media (prefers-reduced-motion: reduce) { .tm-glow { animation: none; } }`,
     body: `
       ${languageTitle(options, theme, width, languageCount(filtered.length), 'treemap')}
       ${shown.length ? cells : emptyMessage(pad, 76)}

@@ -7,7 +7,6 @@ import { resolveCardWidth } from '../../svg/layout.js';
 import {
   card,
   contributionGrid,
-  fitMono,
   formatCount,
   hairline,
   heatLegend,
@@ -15,9 +14,18 @@ import {
   padX,
   text,
 } from '../../svg/kit.js';
+import { renderCoaster } from './coaster.js';
+import { renderGarden } from './garden.js';
+import { renderVinyl } from './vinyl.js';
+import { renderHanabi } from './hanabi.js';
+import { renderKaiju } from './kaiju.js';
+import { renderVariant } from '../variants.js';
+import { displayCss, displaySize } from '../../svg/plate.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju };
 
 export const activityCard = {
   id: 'activity',
@@ -38,6 +46,8 @@ export const activityCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = (options.layout || 'heatmap').toLowerCase();
 
     if (layout === 'sparkline' || layout === 'curve' || layout === 'wave') {
@@ -330,14 +340,27 @@ export function renderRadialLayout(data, theme, options = {}) {
     return text(lx.toFixed(1), ly.toFixed(1), label.charAt(0), 'mono mut', `font-size="9.5" text-anchor="${anchor}"`);
   }).join('');
 
+  // The busiest day gets a beacon at the tip of its tick.
+  const peakIndex = days.reduce((top, d, k) => ((d?.contributionCount || 0) > (days[top]?.contributionCount || 0) ? k : top), 0);
+  const peakAngle = (-90 + (peakIndex / n) * 360) * (Math.PI / 180);
+  const peakX = (cx + Math.cos(peakAngle) * (innerR + 3 + span)).toFixed(1);
+  const peakY = (cy + Math.sin(peakAngle) * (innerR + 3 + span)).toFixed(1);
+  const css = `${displayCss()}
+    .yr-ping { transform-box: fill-box; transform-origin: center; animation: yrPing 2.2s ease-out infinite; }
+    @keyframes yrPing { from { transform: scale(1); opacity: .8; } to { transform: scale(4); opacity: 0; } }
+    .yr-scan { transform-origin: ${cx}px ${cy}px; animation: yrScan 16s linear infinite; }
+    @keyframes yrScan { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .yr-ping, .yr-scan { animation: none; } .yr-ping { opacity: 0; } }`;
+
   const hasData = days.some((d) => (d?.contributionCount || 0) > 0);
+  const totalText = hasData ? formatCount(a.total) : '0';
   const sideX = cx + outerR + (compact ? 26 : 40);
   const sideW = width - pad - sideX;
   const facts = [
     { label: 'Active days', value: `${a.activeDays}` },
     { label: 'Current streak', value: `${a.currentStreak}d` },
     { label: 'Best streak', value: `${a.maxStreak}d` },
-    { label: 'Peak weekday', value: a.busiestDay },
+    { label: 'Busiest day', value: hasData ? formatCount(max) : '-' },
   ];
   const factH = (height - 64 - 16) / facts.length;
   const sideSvg = facts.map((f, i) => {
@@ -345,7 +368,7 @@ export function renderRadialLayout(data, theme, options = {}) {
     return `
       ${i > 0 ? hairline(sideX, y - 12, width - pad, y - 12, theme) : ''}
       ${text(sideX, y + 4, f.label, 'lbl')}
-      ${text(sideX, y + 26, fitMono(f.value, 18, sideW), 'num', 'font-size="18"')}`;
+      ${text(sideX, y + 30, f.value, 'd ink', `font-size="${displaySize(f.value, sideW, 26)}"`)}`;
   }).join('');
 
   return card({
@@ -353,14 +376,17 @@ export function renderRadialLayout(data, theme, options = {}) {
     height,
     title: `${a.name}, a year of contributions as a ring`,
     theme,
+    css,
     body: `
       ${renderCardHeader({ title: 'year ring', owner: a.login, badgeText: 'last 52 weeks', width, theme })}
       <circle cx="${cx}" cy="${cy}" r="${innerR}" stroke="${theme.subtleBorder || theme.border}" />
       <circle cx="${cx}" cy="${cy}" r="${outerR - 2}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="1 4" />
       <g class="year-ring">${ticks}</g>
       ${monthTicks}
-      ${text(cx, cy + 4, hasData ? formatCount(a.total) : '0', 'num', `font-size="${compact ? 20 : 24}" text-anchor="middle"`)}
-      ${text(cx, cy + 22, 'contributions', 'lbl', 'text-anchor="middle" font-size="10"')}
+      <path class="yr-scan" d="M${cx} ${cy - innerR}V${cy - outerR + 2}" stroke="${theme.text}" stroke-opacity=".55" stroke-width="1.5" />
+      ${hasData ? `<circle class="yr-ping" cx="${peakX}" cy="${peakY}" r="4" fill="${theme.accent}" /><circle cx="${peakX}" cy="${peakY}" r="4" fill="${theme.text}" />` : ''}
+      ${text(cx, cy + 8, totalText, 'd ink', `font-size="${displaySize(totalText, innerR * 1.6, 44)}" text-anchor="middle"`)}
+      ${text(cx, cy + 25, 'contributions', 'lbl', 'text-anchor="middle" font-size="10"')}
       ${sideSvg}
     `,
   });

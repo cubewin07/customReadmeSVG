@@ -50,14 +50,15 @@ test('writes nothing and names the failing file on invalid output', async () => 
 
   for (const [label, bad] of cases) {
     await withTempDir(async (outDir) => {
-      const target = LIVE_CARDS[LIVE_CARDS.length - 1].file;
+      const last = LIVE_CARDS[LIVE_CARDS.length - 1];
+      const target = last.file;
       await assert.rejects(
         buildLiveCards({
           outDir,
           now: 0,
           retryDelayMs: 0,
           render: async (cardPath, { query }) => (
-            cardPath === '/cubewin07/city' ? bad() : okSvg(query.layout || cardPath)
+            cardPath === last.path && query.layout === last.query.layout ? bad() : okSvg(query.layout || cardPath)
           ),
         }),
         (err) => err.message.includes(target),

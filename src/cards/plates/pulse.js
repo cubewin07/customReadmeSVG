@@ -6,11 +6,18 @@ import {
   PLATE_WIDTH,
   displayWidth,
   fitMonoText,
+  monoTextWidth,
   plate,
   plateMetric,
   plateText,
   plateTheme,
 } from '../../svg/plate.js';
+import { renderVariant } from '../variants.js';
+import { shortDate } from './signature/facts.js';
+import { renderScarf } from './scarf.js';
+import { renderDash } from './dash.js';
+
+const VARIANTS = { scarf: renderScarf, dash: renderDash };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -65,6 +72,8 @@ export const pulseCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = plateTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const width = PLATE_WIDTH;
     const pad = PLATE_PAD;
     const inner = width - pad * 2;
@@ -115,8 +124,8 @@ export const pulseCard = {
       const step = monW / days.length;
       const px = monX + step * (idx + 0.5);
       const py = baseline - Math.max(6, amplitude);
-      const label = `PEAK ${peak.contributionCount} / ${String(peak.date || '').slice(5).replace('-', '.')}`;
-      const labelW = 14 * 0.6 * label.length;
+      const label = `PEAK ${peak.contributionCount} ON ${shortDate(peak.date)}`;
+      const labelW = monoTextWidth(label, 14);
       const lx = Math.min(Math.max(px - labelW / 2, monX + 6), monX + monW - labelW - 6);
       peakMark = `<g class="fade" style="animation-delay:2.6s">
         <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${theme.accent}" />
@@ -187,7 +196,7 @@ export const pulseCard = {
         </g>
         <rect x="${monX + 0.5}" y="${monY + 0.5}" width="${monW - 1}" height="${monH - 1}" rx="6" stroke="${theme.subtleBorder || theme.border}"/>
         <circle cx="${monX + 18}" cy="${monY + 18}" r="5" fill="${theme.accent}" class="live"/>
-        ${plateText(monX + 30, monY + 23, hasData ? 'LIVE' : 'NO SIGNAL', 'm hot', 'font-size="13"')}
+        ${plateText(monX + 30, monY + 23, hasData ? '52 WEEKS' : 'NO SIGNAL', 'm hot', 'font-size="13"')}
         ${peakMark}
         ${monthLabels}
         <line x1="${pad}" y1="${metricsY - 52}" x2="${width - pad}" y2="${metricsY - 52}" stroke="${theme.subtleBorder || theme.border}"/>

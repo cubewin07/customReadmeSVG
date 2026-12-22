@@ -79,6 +79,12 @@ function fontFace(font) {
 }
 
 const FALLBACK_DISPLAY = "Impact, 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif";
+/** The poster face for cards built on the kit: `.d` text, measured with `displayWidth`. */
+export const displayCss = () => `${fontFace(DISPLAY_FONT)}.d{font-family:'${DISPLAY_FONT.family}',${FALLBACK_DISPLAY};font-weight:${DISPLAY_FONT.weight};}`;
+
+/** The largest whole size up to `max` at which `value` fits in `width`. */
+export const displaySize = (value, width, max) => Math.floor(Math.min(max, width / Math.max(0.01, displayWidth(value, 1))));
+
 const FALLBACK_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 /** Outer document: embedded fonts, surface, and the shared entrance animations. */

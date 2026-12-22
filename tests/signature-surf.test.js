@@ -41,6 +41,9 @@ const sampleData = {
   }),
 };
 
+/** The name is set letter by letter so each one can jump. */
+const nameLetters = (svg) => [...svg.matchAll(/class="d ink surf-l"[^>]*>([^<]*)</g)].map((m) => m[1]).join('');
+
 test('surf layout renders valid XML, stays under size limit, and uses CSS animation only', () => {
   const svg = signatureCard.renderSvg(sampleData, themes.cobalt, {
     username: 'cubewin07',
@@ -83,7 +86,7 @@ test('surf layout prints honest metrics, peak flag, and still poster state witho
   });
   const textContent = [...svg.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map((m) => m[1]).join(' ');
 
-  assert.ok(textContent.includes('BRIAN LE'));
+  assert.equal(nameLetters(svg), 'BRIANLE');
   assert.ok(textContent.includes('@cubewin07'));
   assert.ok(textContent.includes('2,398'));
   assert.ok(textContent.includes('1,876'));
@@ -107,7 +110,7 @@ test('surf layout prints honest metrics, peak flag, and still poster state witho
   assert.ok(svg.includes(`href="#surf-rider-board" fill="${themes.cobalt.text}"`), 'surfboard must use cream color');
   assert.ok(svg.includes('scale(1.35)'), 'surfer must be scaled up ~35%');
   assert.ok(svg.includes('@keyframes surf-ct1') && svg.includes('@keyframes surf-ct2'), 'sliding water contours must animate');
-  assert.ok(svg.includes('animation:surf-pos 15s'), 'shortened 15s loop keeps exit-to-return gap <= 1.5s');
+  assert.ok(svg.includes('animation:surf-pos 14s'), 'shortened 14s loop keeps exit-to-return gap <= 1.5s');
   assert.ok(/stroke-dashoffset:-1000/.test(svg), 'wake must drain away during exit-to-return window');
 });
 
@@ -142,7 +145,7 @@ test('surf layout handles hostile input: empty weeks, all-zero days, long names,
     { username: 'ghost', layout: 'surf' },
   );
   assertValidXml(empty);
-  assert.ok(empty.includes('GHOST'));
+  assert.equal(nameLetters(empty), 'GHOST');
   assert.ok(!/\d+ ON \d+/.test(empty), 'no peak flag when calendar is empty');
   assert.ok(!/\b(NaN|Infinity|undefined)\b/.test(stripFonts(empty)));
 
@@ -189,4 +192,12 @@ test('surf layout handles hostile input: empty weeks, all-zero days, long names,
   assertValidXml(latePeak);
   assert.ok(earlyPeak.includes('200 ON 15 DEC'));
   assert.ok(latePeak.includes('250 ON 19 DEC'));
+});
+
+test('the shark follows the longest real gap, and stays away when there is none', () => {
+  const day = (count) => (week, d) => ({ date: new Date(Date.UTC(2025, 11, 14) + (week * 7 + d) * 86400000).toISOString().slice(0, 10), weekday: d, contributionCount: count(week, d) });
+  const year = (count) => ({ login: 'x', name: 'Shark', weeks: Array.from({ length: 53 }, (_, w) => ({ contributionDays: Array.from({ length: 7 }, (_, d) => day(count)(w, d)) })) });
+  const render = (count) => signatureCard.renderSvg(year(count), themes.cobalt, { layout: 'surf' });
+  assert.match(render((w, d) => (w === 48 && d === 2 ? 40 : w >= 10 && w < 12 ? 0 : 3)), />14 QUIET DAYS</);
+  assert.doesNotMatch(render((w, d) => (w === 48 && d === 2 ? 40 : 3)), /QUIET DAYS/);
 });

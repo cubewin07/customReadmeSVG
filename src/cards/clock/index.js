@@ -4,6 +4,10 @@ import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import { card, fitUi, formatCount, hairline, padX, text } from '../../svg/kit.js';
+import { renderCuckoo } from './cuckoo.js';
+import { renderWindows } from './windows.js';
+import { renderVariant } from '../variants.js';
+import { displayCss, displaySize } from '../../svg/plate.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -101,6 +105,11 @@ function sector(cx, cy, r0, r1, a0, a1) {
   return `M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z`;
 }
 
+const VARIANTS = {
+  windows: (data, theme, options) => renderWindows({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
+  cuckoo: (data, theme, options) => renderCuckoo({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
+};
+
 export const clockCard = {
   id: 'clock',
   title: 'Commit Clock',
@@ -122,6 +131,8 @@ export const clockCard = {
 
   renderSvg(data, rawTheme, options = {}) {
     const theme = resolveTheme(rawTheme, options);
+    const variant = renderVariant(VARIANTS, data, theme, options);
+    if (variant) return variant;
     const layout = String(options.layout || 'clock').toLowerCase();
     if (layout === 'punchcard' || layout === 'grid' || layout === 'week') {
       return renderPunchcard(data, theme, options);
@@ -144,7 +155,7 @@ function renderClock(data, theme, options) {
   const width = resolveCardWidth(options.width, 495);
   const pad = padX(width);
   const compact = width <= 440;
-  const outerR = compact ? 84 : 96;
+  const outerR = compact ? 84 : 104;
   const innerR = 24;
   const cx = pad + outerR + 14;
   const cy = 54 + outerR + 12;
@@ -169,7 +180,7 @@ function renderClock(data, theme, options) {
     return text((cx + Math.cos(a) * r).toFixed(1), (cy + Math.sin(a) * r + 4).toFixed(1), String(h).padStart(2, '0'), 'mono mut', 'font-size="10" text-anchor="middle"');
   }).join('');
 
-  const sideX = cx + outerR + (compact ? 30 : 40);
+  const sideX = cx + outerR + (compact ? 32 : 44);
   const sideW = width - pad - sideX;
   const facts = [
     ['Peak hour', stats.total ? hourLabel(stats.peakHour) : '-'],
@@ -180,27 +191,44 @@ function renderClock(data, theme, options) {
   const colW = sideW / 2;
   const factSvg = facts.map(([label, value], i) => {
     const x = sideX + (i % 2) * colW;
-    const y = 138 + Math.floor(i / 2) * 50;
-    return `${text(x, y, label, 'lbl')}${text(x, y + 22, value, 'num', 'font-size="17"')}`;
+    const y = 152 + Math.floor(i / 2) * 58;
+    return `${text(x, y, label, 'lbl')}${text(x, y + 28, value, 'd ink', 'font-size="28"')}`;
   }).join('');
+
+  // The hand runs one full day, then settles on the peak hour.
+  const headline = who.name.toUpperCase();
+  const headSize = displaySize(headline, sideW, 46);
+  const rest = stats.total ? (stats.peakHour + 0.5) * 15 : 0;
+  const css = `${displayCss()}
+    .ck-hand { transform-origin: ${cx}px ${cy}px; transform: rotate(${rest}deg); animation: ckHand 12s cubic-bezier(.45,0,.2,1) infinite; }
+    @keyframes ckHand { 0% { transform: rotate(0deg); } 45%, 92% { transform: rotate(${360 + rest}deg); } 100% { transform: rotate(720deg); } }
+    .ck-peak { animation: ckPeak 2.4s ease-in-out infinite; }
+    @keyframes ckPeak { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .15; } }
+    @media (prefers-reduced-motion: reduce) { .ck-hand, .ck-peak { animation: none; } }`;
+  const peakR = innerR + 6 + Math.sqrt((stats.hours[stats.peakHour] || 0) / max) * (outerR - innerR - 6);
+  const peakRing = stats.total
+    ? `<path class="ck-peak" d="${sector(cx, cy, innerR, peakR, stats.peakHour * 15 + 1, (stats.peakHour + 1) * 15 - 1)}" stroke="${theme.text}" stroke-width="2" stroke-linejoin="round" />`
+    : '';
 
   return card({
     width,
     height,
     title: `${login || 'Developer'} commit clock: ${who.name}`,
     theme,
+    css,
     body: `
       ${renderCardHeader({ title: 'commit clock', owner: login, badgeText: `${formatCount(stats.total)} commits · ${zone.label}`, width, theme })}
       <circle cx="${cx}" cy="${cy}" r="${outerR}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="2 4" />
       ${track}
       ${wedges}
+      ${peakRing}
       <circle cx="${cx}" cy="${cy}" r="${innerR - 3}" fill="${theme.bg === 'transparent' ? 'none' : theme.bg}" stroke="${theme.subtleBorder || theme.border}" />
-      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - innerR + 8}" stroke="${theme.text}" stroke-width="2" stroke-linecap="round" transform="rotate(${stats.total ? (stats.peakHour + 0.5) * 15 : 0} ${cx} ${cy})" />
+      <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - innerR + 8}" class="ck-hand" stroke="${theme.text}" stroke-width="3" stroke-linecap="round" />
       <circle cx="${cx}" cy="${cy}" r="2.5" fill="${theme.text}" />
       ${labels}
-      ${text(sideX, 74, fitUi(who.name, compact ? 19 : 22, sideW, 700), 'ink', `font-size="${compact ? 19 : 22}" font-weight="700"`)}
-      ${text(sideX, 96, fitUi(who.blurb, 11.5, sideW), 'mut', 'font-size="11.5"')}
-      ${hairline(sideX, 112, width - pad, 112, theme)}
+      ${text(sideX, 92, headline, 'd ink', `font-size="${headSize}"`)}
+      ${text(sideX, 114, fitUi(who.blurb, 11.5, sideW), 'mut', 'font-size="11.5"')}
+      ${hairline(sideX, 128, width - pad, 128, theme)}
       ${factSvg}
     `,
   });

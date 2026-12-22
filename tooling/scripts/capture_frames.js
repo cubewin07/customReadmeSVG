@@ -1,37 +1,39 @@
 /**
- * Captures real playback of a signature layout as one contact sheet.
+ * Captures real playback of a card layout as one contact sheet.
  *
  *   node tooling/scripts/capture_frames.js surf 0.2 1 3 6 12 [--reduced] [--theme=paper] [--data=standard|long|empty]
+ *   node tooling/scripts/capture_frames.js languages:race 0.2 1 3 6
  *
- * The card plays inside an <img>, as it does on GitHub. `chrome --screenshot` does not advance
+ * A bare layout name means the signature card. The card plays inside an <img>, as it does on GitHub. `chrome --screenshot` does not advance
  * animations inside an <img>, so this drives Chrome over DevTools and shoots at wall-clock times.
- * Data comes from work/snapshots/live-signature.json when present, else the snapshot fixtures.
+ * Data comes from work/snapshots/live-<card>.json when present, else the snapshot fixtures.
  * Set CDP_PORT to reuse a running headless Chrome.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { signatureCard } from '../../src/cards/plates/signature.js';
+import * as cards from '../../src/cards/index.js';
 import { getTheme } from '../../src/svg/theme.js';
 import { MOCK_DATA } from './snapshot_cards.js';
 
 const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT_DIR = path.resolve('work/snapshots/frames');
-const LIVE = path.resolve('work/snapshots/live-signature.json');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const args = process.argv.slice(2);
 const flags = Object.fromEntries(args.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('=')));
-const [layout = 'ridges', ...timeArgs] = args.filter((a) => !a.startsWith('--'));
+const [target = 'ridges', ...timeArgs] = args.filter((a) => !a.startsWith('--'));
+const [layout, cardId = 'signature'] = target.split(':').reverse();
+const LIVE = path.resolve(`work/snapshots/live-${cardId}.json`);
 const times = timeArgs.length ? timeArgs.map(Number).sort((a, b) => a - b) : [0.2, 1, 3, 6, 10, 15];
 const reduced = 'reduced' in flags;
 
 function cardSvg() {
   const live = !flags.data && fs.existsSync(LIVE);
-  const data = live ? JSON.parse(fs.readFileSync(LIVE, 'utf8')) : MOCK_DATA[flags.data || 'standard'].signature;
-  const options = { username: data.login, layout, ...(live ? { name: 'Brian Le' } : {}), ...(flags.theme ? { theme: flags.theme } : {}) };
-  return signatureCard.renderSvg(data, getTheme(flags.theme), options);
+  const data = live ? JSON.parse(fs.readFileSync(LIVE, 'utf8')) : MOCK_DATA[flags.data || 'standard'][cardId];
+  const options = { username: data.login || 'cubewin07', layout, ...(live ? { name: 'Brian Le' } : {}), ...(flags.theme ? { theme: flags.theme } : {}) };
+  return cards[`${cardId}Card`].renderSvg(data, getTheme(flags.theme), options);
 }
 
 async function launchChrome() {
@@ -81,7 +83,7 @@ async function main() {
   const svg = cardSvg();
   const [, width, height] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg).map(Number);
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const base = path.join(OUT_DIR, `${layout}${reduced ? '-reduced' : ''}${flags.theme ? `-${flags.theme}` : ''}${flags.data ? `-${flags.data}` : ''}`);
+  const base = path.join(OUT_DIR, `${cardId === 'signature' ? '' : `${cardId}-`}${layout}${reduced ? '-reduced' : ''}${flags.theme ? `-${flags.theme}` : ''}${flags.data ? `-${flags.data}` : ''}`);
   fs.writeFileSync(`${base}.svg`, svg);
 
   const chrome = process.env.CDP_PORT ? { port: Number(process.env.CDP_PORT), close() {} } : await launchChrome();

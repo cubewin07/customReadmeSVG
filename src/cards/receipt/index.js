@@ -3,6 +3,11 @@ import { STATS_QUERY } from '../../core/github/queries.js';
 import { normalizeStats } from '../../core/github/normalize.js';
 import { displayWidth, fitDisplay, fitMonoText, monoTextWidth, plate, plateText } from '../../svg/plate.js';
 import { resolveTheme } from '../../svg/theme.js';
+import { renderVariant } from '../variants.js';
+import { renderCereal } from './cereal.js';
+import { renderOracle } from './oracle.js';
+
+const VARIANTS = { cereal: renderCereal, oracle: renderOracle };
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
@@ -95,6 +100,8 @@ export const receiptCard = {
   },
 
   renderSvg(data, rawTheme, options = {}) {
+    const variant = renderVariant(VARIANTS, data, rawTheme, options);
+    if (variant) return variant;
     const palette = resolveTheme(options.theme ? rawTheme : THERMAL, options);
     const paperFill = palette.bg === 'transparent' ? THERMAL.bg : palette.bg;
     const theme = { ...palette, bg: 'transparent' };
@@ -115,8 +122,8 @@ export const receiptCard = {
 
     const items = [
       ['COMMITS', num(data?.totalCommits)],
-      ['PULL REQUESTS', num(data?.pullRequests)],
-      ['ISSUES', num(data?.issues)],
+      ['PULL REQUESTS', num(data?.yearPullRequests ?? data?.pullRequests)],
+      ['ISSUES', num(data?.yearIssues ?? data?.issues)],
       ['CODE REVIEWS', num(data?.reviews)],
       ['STARS EARNED', num(data?.totalStars)],
     ];

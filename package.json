@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "node --test tests/**/*.test.js",
     "snapshot": "node tooling/scripts/snapshot_cards.js",
+    "cards:build": "node tooling/scripts/build_live_cards.js",
     "preview": "vite preview"
   },
   "dependencies": {

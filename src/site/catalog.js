@@ -12,7 +12,13 @@ export const CATEGORIES = [
 ];
 
 export const CARDS = [
-  { id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over a year of contribution ridgelines.', options: ['name', 'role'], wide: true },
+  {
+    id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over your year, as ridgelines, a surf ride, a game and more.', options: ['name', 'role'], wide: true,
+    variants: [
+      { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true }, { id: 'breakout', name: 'Breakout', isNew: true },
+      { id: 'swarm', name: 'Swarm', isNew: true }, { id: 'board', name: 'Departures', isNew: true },
+    ],
+  },
   { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true, isNew: true },
   { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true },
   { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true },

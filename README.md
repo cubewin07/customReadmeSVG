@@ -31,6 +31,24 @@ Three wide flagship cards, each built from a form engineers already read, drawn 
   <img src="assets/cards/plate-signature.svg" alt="Signature plate" width="100%" />
 </p>
 
+Four more layouts play the same year as a short looping scene. Every number in them comes from the calendar, and with reduced motion each one rests on a finished poster.
+
+| `layout=` | What happens |
+|---|---|
+| `surf` | The year is a sea drawn from your weekly totals. A surfer rides it and backflips off your busiest week. |
+| `breakout` | Your active days are the bricks. A self-playing game smashes them to uncover your name, one day's contributions at a time. |
+| `swarm` | One dot per day: they spell your name, become the calendar, stack into months, then the busiest day swells into the finale. |
+| `board` | A split-flap departures board. Recent months are flights, and their status comes from the data. |
+
+<p align="center">
+  <img src="assets/live/signature-surf.svg" alt="Surf: a surfer riding a year of contributions" width="49%" />
+  <img src="assets/live/signature-breakout.svg" alt="Breakout: a game smashing a wall of active days" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/signature-swarm.svg" alt="Swarm: one dot per day spelling a name" width="49%" />
+  <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
+</p>
+
 ### Stack: `/:user/stack`
 > A flame graph of your code: all code, then family, language, and repository, with width as bytes. Private repositories count toward the totals but are never named. Use `hide=Less,SCSS` to leave out languages.
 
@@ -122,6 +140,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
+  * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
   * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento`
   * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact`
   * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars`
@@ -230,6 +249,22 @@ registerCard(myCustomCard);
 * **Deployment Options**:
   1. **Vite Middleware**: Serves dynamic SVGs during local development (`npm run dev`).
   2. **Edge / Serverless Host**: Import `handleRequest` directly into Cloudflare Workers, Vercel Edge Functions, or Node.js serverless handlers for live production README embeds.
+
+---
+
+## 📦 Static cards, rebuilt weekly
+
+A README image should appear at once, and a serverless function that is asleep takes about two seconds. So a GitHub Action (`.github/workflows/cards.yml`) renders the owner's cards to plain files in `assets/live/` every Monday, New Zealand time, and commits them if they changed. GitHub serves those files directly.
+
+`hero.svg` shows a different signature layout each week behind one stable URL:
+
+```markdown
+![Signature](https://raw.githubusercontent.com/cubewin07/customReadmeSVG/main/assets/live/hero.svg)
+```
+
+* **Run locally:** `GITHUB_TOKEN=$(gh auth token) npm run cards:build` writes all files in `assets/live/` (all-or-nothing: if any card fails after one retry, nothing is overwritten).
+* **Pin the hero:** leave a single entry in `HERO_ROTATION` in `tooling/scripts/build_live_cards.js` (e.g. `['surf']`) to stop it rotating weekly.
+* **Use your own account:** fork the repo, replace `cubewin07` and `Brian Le` in `LIVE_CARDS` inside `tooling/scripts/build_live_cards.js`, and enable the workflow (optionally setting a `VITE_GITHUB_TOKEN` secret).
 
 ---
 

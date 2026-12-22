@@ -89,7 +89,7 @@ const STANDARD_WEEKS = Array.from({ length: 53 }, (_, w) => ({
   })),
 }));
 
-const MOCK_DATA = {
+export const MOCK_DATA = {
   standard: {
     profile: {
       login: 'cubewin07',
@@ -451,7 +451,7 @@ const CARDS_CONFIG = [
     card: developerCard,
     layouts: ['default'],
   },
-  { id: 'signature', card: signatureCard, layouts: ['default'] },
+  { id: 'signature', card: signatureCard, layouts: ['ridges', 'surf', 'breakout', 'swarm', 'board'] },
   { id: 'stack', card: stackCard, layouts: ['default'] },
   { id: 'trace', card: traceCard, layouts: ['default'] },
   { id: 'rhythm', card: rhythmCard, layouts: ['default'] },

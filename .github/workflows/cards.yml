@@ -1,0 +1,65 @@
+name: Build Live Cards
+
+on:
+  schedule:
+    # Monday just after midnight in New Zealand
+    - cron: '17 12 * * 0'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tooling/scripts/build_live_cards.js'
+      - '.github/workflows/cards.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/live-cards.test.js'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'live-cards-${{ github.ref }}'
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Pull requests are a dry run: test and build, commit nothing. The weekly run skips the tests,
+      # because the build checks its own output and a failing unit test should not freeze the cards.
+      - name: Run tests
+        if: github.event_name == 'pull_request'
+        run: |
+          command -v xmllint || (sudo apt-get update && sudo apt-get install -y libxml2-utils)
+          npm test
+
+      - name: Build live cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN || github.token }}
+        run: npm run cards:build
+
+      - name: Commit updated cards
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/live
+          if git diff --cached --quiet; then
+            echo "No card changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(cards): weekly refresh"
+          git push

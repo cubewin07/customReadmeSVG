@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: twenty-eight layouts for the other cards
+### Scenes: thirty-three layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -82,6 +82,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `pulse` | `scarf` | A scarf with a stitch for every day, in deeper red the busier it was. |
 | `repos` | `claw` | A claw machine that always goes for the repository you pushed to last. |
 | `terminal` | `invaders` | Forty invaders shared out between your languages, with contributions as the score. |
+| `dossier` | `figure` | You as an action figure, with your top languages as the accessories. |
+| `receipt` | `cereal` | A box of Commit Crunch, with your year as the nutrition label. |
+| `clock` | `cuckoo` | A cuckoo clock whose bird comes out at your busiest hour. |
+| `trace` | `pianola` | A player piano: a key per repository, a note per week it got commits. |
+| `city` | `islands` | A treasure map: repositories as islands, with an X on the one with the most commits. |
 
 <p align="center">
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
@@ -142,6 +147,17 @@ Four more layouts play the same year as a short looping scene. Every number in t
 </p>
 <p align="center">
   <img src="assets/live/rhythm-xylophone.svg" alt="Xylophone: contributions by weekday" width="60%" />
+</p>
+<p align="center">
+  <img src="assets/live/trace-pianola.svg" alt="Pianola: repositories as piano keys" width="99%" />
+</p>
+<p align="center">
+  <img src="assets/live/dossier-figure.svg" alt="Figure: a developer action figure" width="49%" />
+  <img src="assets/live/receipt-cereal.svg" alt="Cereal: the year as a nutrition label" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/clock-cuckoo.svg" alt="Cuckoo: the busiest hour of the day" width="49%" />
+  <img src="assets/live/city-islands.svg" alt="Islands: repositories on a treasure map" width="49%" />
 </p>
 
 ### Stack: `/:user/stack`
@@ -241,12 +257,14 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
   * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements` | `aquarium`
   * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending` | `claw`
   * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster`
-  * `clock`: `clock` | `punchcard` | `windows` | `sundial`
-  * `trace`: `lanes` | `metro` | `ducks`
+  * `clock`: `clock` | `punchcard` | `windows` | `sundial` | `cuckoo`
+  * `trace`: `lanes` | `metro` | `ducks` | `pianola`
   * `stack`: `flame` | `burger`
   * `pulse`: `ecg` | `scarf`
   * `rhythm`: `equaliser` | `xylophone`
-  * `city`: `nights` | `planets` (the isometric city is the default)
+  * `dossier`: `sheet` | `figure`
+  * `receipt`: `thermal` | `cereal`
+  * `city`: `nights` | `planets` | `islands` (the isometric city is the default)
   * `terminal`: `neofetch` | `gitlog` | `htop` | `train` | `invaders`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background

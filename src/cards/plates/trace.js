@@ -13,6 +13,7 @@ import {
 } from '../../svg/plate.js';
 import { renderDucks } from './trace/ducks.js';
 import { renderMetro } from './trace/metro.js';
+import { renderPianola } from './trace/pianola.js';
 import { renderVariant } from '../variants.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -56,7 +57,7 @@ function monthTicks(start, end) {
   return ticks;
 }
 
-const VARIANTS = { metro: renderMetro, ducks: renderDucks };
+const VARIANTS = { metro: renderMetro, ducks: renderDucks, pianola: renderPianola };
 
 export const traceCard = {
   id: 'trace',

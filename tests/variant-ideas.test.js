@@ -275,3 +275,37 @@ test('invaders shares forty ships by language and scores the real total', () => 
   assert.deepEqual(ships, [28, 11]);
   for (const w of ['1,234', '9 DAYS', '&lt;1%']) assert.ok(words(svg).includes(w), w);
 });
+
+test('figure packs the real top languages and flagship repository', () => {
+  const said = words(render('dossier', 'figure', { login: 'octo', name: 'Octo Cat', createdAt: '2019-05-01T00:00:00Z', repositories: 7, totalStars: 1, topRepo: { name: 'hello' }, topLanguages: [{ name: 'Go' }, { name: 'C' }], calendar: { totalContributions: 1234, weeks: [] } }));
+  for (const w of ['OCTO CAT', 'GO', 'C', 'hello', '1,234 PUSHES OF THE BUTTON', '7 repos, 1 star, made in 2019']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+});
+
+test('cereal lists the real counts and their share of the mix', () => {
+  const said = words(render('receipt', 'cereal', { login: 'octo', name: 'Octo Cat', totalContributions: 1100, totalCommits: 900, pullRequests: 60, reviews: 37, issues: 3, maxStreak: 21 }));
+  for (const w of ['1,100', '900', '90%', '6%', '4%', '&lt;1%', '21 days']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+});
+
+test('cuckoo sets the hands to the peak hour and stays in when there is none', () => {
+  const at = (dates) => render('clock', 'cuckoo', { login: 'octo', commitDates: dates }, { tz: 'UTC' });
+  const night = at(Array(4).fill('2026-12-01T22:10:00Z'));
+  assert.ok(words(night).includes('10 PM') && words(night).includes('CUCKOO!'));
+  assert.ok(night.includes('.ck-h{transform:rotate(300deg)'));
+  assert.doesNotMatch(at([]), /class="ck-bird"/);
+});
+
+test('pianola plays one note per repository and active week, and no private ones', () => {
+  const line = (name, dates, extra) => ({ name, commitCount: dates.length, commitDates: dates.map((d) => `${d}T08:00:00Z`), ...extra });
+  const svg = render('trace', 'pianola', { login: 'octo', repos: [line('north', ['2026-02-03', '2026-02-04', '2026-06-01']), line('south', ['2026-10-01']), line('secret', ['2026-06-02'], { isPrivate: true })] });
+  assert.equal((svg.match(/height="22" rx="7"/g) || []).length, 3, 'two weeks in the north, one in the south');
+  assert.doesNotMatch(svg, /secret/);
+});
+
+test('islands run from oldest to newest, with one X on the most commits', () => {
+  const isle = (name, createdAt, commits) => ({ name, createdAt, pushedAt: '2025-02-01T00:00:00Z', commits, stars: 0, openPrs: 0, language: null });
+  const svg = render('city', 'islands', { login: 'octo', name: 'Octo Cat', repos: [isle('young', '2026-01-01T00:00:00Z', 5), isle('elder', '2020-01-01T00:00:00Z', 10), isle('middle', '2023-01-01T00:00:00Z', 90)] });
+  const said = words(svg);
+  assert.deepEqual(said.filter((w) => ['elder', 'middle', 'young'].includes(w)), ['elder', 'middle', 'young']);
+  assert.equal((svg.match(/class="is-x"/g) || []).length, 1);
+  assert.ok(svg.indexOf('class="is-x"') > svg.indexOf('>elder<') && svg.indexOf('class="is-x"') < svg.indexOf('>middle<'));
+});

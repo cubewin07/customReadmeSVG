@@ -5,6 +5,7 @@ import { resolveTheme, themes } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import { card, fitUi, formatCount, hairline, metaRow, padX, text } from '../../svg/kit.js';
 import { renderVariant } from '../variants.js';
+import { renderIslands } from './islands.js';
 import { renderPlanets } from './planets.js';
 import { renderNights } from './nights.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
@@ -161,7 +162,7 @@ const scene = (render) => (data, theme, options) => {
   return render({ login, name: options.name || data?.name || login || 'Developer', repos }, theme, options);
 };
 
-const VARIANTS = { nights: scene(renderNights), planets: scene(renderPlanets) };
+const VARIANTS = { nights: scene(renderNights), planets: scene(renderPlanets), islands: scene(renderIslands) };
 
 function windowPath(segments) {
   return segments.map(([x, y, dx, dy]) => `M${f1(x)} ${f1(y)}l${f1(dx)} ${f1(dy)}`).join('');

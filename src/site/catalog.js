@@ -24,10 +24,11 @@ export const CARDS = [
   { id: 'stack', name: 'Stack', category: 'plates', blurb: 'A flame graph of your code by family, language and repo.', wide: true,
     variants: [{ id: 'flame', name: 'Flame graph' }, { id: 'burger', name: 'Burger' }] },
   { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true,
-    variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map' }, { id: 'ducks', name: 'Duck race' }] },
+    variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map' }, { id: 'ducks', name: 'Duck race' }, { id: 'pianola', name: 'Player piano' }] },
   { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true,
     variants: [{ id: 'equaliser', name: 'Equaliser' }, { id: 'xylophone', name: 'Xylophone' }] },
-  { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true },
+  { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true,
+    variants: [{ id: 'sheet', name: 'Spec sheet' }, { id: 'figure', name: 'Action figure' }] },
 
   {
     id: 'profile', name: 'Profile', category: 'profile', route: '', blurb: 'Identity, languages and the numbers that matter.', options: ['width'],
@@ -75,16 +76,17 @@ export const CARDS = [
   },
   {
     id: 'clock', name: 'Commit clock', category: 'activity', blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
-    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows' }, { id: 'sundial', name: 'Sundial' }],
+    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows' }, { id: 'sundial', name: 'Sundial' }, { id: 'cuckoo', name: 'Cuckoo clock' }],
   },
   { id: 'city', name: 'Repo city', category: 'activity', blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true,
-    variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'nights', name: 'Night skyline' }, { id: 'planets', name: 'Solar system' }] },
+    variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'nights', name: 'Night skyline' }, { id: 'planets', name: 'Solar system' }, { id: 'islands', name: 'Treasure map' }] },
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],
     variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'gitlog', name: 'git log' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }],
   },
-  { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'] },
+  { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'],
+    variants: [{ id: 'thermal', name: 'Thermal receipt' }, { id: 'cereal', name: 'Cereal box' }] },
 ];
 
 export const THEMES = [
@@ -142,10 +144,15 @@ export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name
  * "your GitHub, as ...", and `bg` is the colour the scene itself is painted on, which the page takes on.
  */
 export const SCENES = [
+  { card: 'dossier', layout: 'figure', as: 'an action figure', bg: '#A4DE2C', line: 'Still in the packet. Your top languages are the accessories.' },
+  { card: 'trace', layout: 'pianola', as: 'a player piano', bg: '#B3164F', line: 'Each key is a repository, and each note is a week it got commits.' },
   { card: 'stack', layout: 'burger', as: 'a burger', bg: '#D9362B', line: 'One filling per language, as thick as its share of your code.' },
   { card: 'repos', layout: 'claw', as: 'a claw machine', bg: '#FF8FB8', line: 'Your repositories are the toys. The claw goes for the one you pushed to last.' },
   { card: 'trace', layout: 'ducks', as: 'a duck race', bg: '#1FA3D8', line: 'Each repository paddles as far as its commits took it, month by month.' },
   { card: 'activity', layout: 'coaster', as: 'a roller coaster', bg: '#FF8A5B', line: 'The track is your year. Busy weeks are the climbs.' },
+  { card: 'receipt', layout: 'cereal', as: 'a box of cereal', bg: '#FFE7A0', line: 'Commits, pull requests, reviews and issues, listed as nutrition.' },
+  { card: 'city', layout: 'islands', as: 'a treasure map', bg: '#18A7A0', line: 'Your repositories are islands. X marks the one with the most commits.' },
+  { card: 'clock', layout: 'cuckoo', as: 'a cuckoo clock', bg: '#2F8F83', line: 'The bird comes out at the hour you commit most.' },
   { card: 'languages', layout: 'aquarium', as: 'an aquarium', bg: '#0B6E7F', line: 'Every language is a fish, as big as its share of your code.' },
   { card: 'pulse', layout: 'scarf', as: 'a knitted scarf', bg: '#BCD7EE', line: 'One stitch for every day, in deeper red the busier it was.' },
   { card: 'terminal', layout: 'invaders', as: 'an alien invasion', bg: '#04140B', line: 'Forty ships, shared out between your languages. Your contributions are the score.' },

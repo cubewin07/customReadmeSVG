@@ -4,6 +4,9 @@ import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme, themes } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
 import { card, fitUi, formatCount, hairline, metaRow, padX, text } from '../../svg/kit.js';
+import { renderVariant } from '../variants.js';
+import { renderNights } from './nights.js';
+import { displayCss, displaySize } from '../../svg/plate.js';
 
 /**
  * Repo city: every public repository is a building on a square spiral, placed in creation order
@@ -142,7 +145,19 @@ export const cityCard = {
   renderSvg(data, rawTheme, options = {}) {
     // A city reads best at night, so the card defaults to dark unless a theme was asked for.
     const theme = resolveTheme(options.theme ? rawTheme : themes.dark, options);
+    const variant = renderVariant(VARIANTS, data, resolveTheme(rawTheme, options), options);
+    if (variant) return variant;
     return renderCity(data, theme, options);
+  },
+};
+
+const VARIANTS = {
+  nights: (data, theme, options) => {
+    const now = options.now ? new Date(options.now).getTime() : Date.now();
+    const repos = pickRepos(data?.repos || [], clampRepos(options.repos))
+      .map((repo) => ({ ...repo, floors: floorsFor(repo.commits), state: repoState(repo, now) }));
+    const login = data?.login || options.username || '';
+    return renderNights({ login, name: options.name || data?.name || login || 'Developer', repos }, theme, options);
   },
 };
 
@@ -362,7 +377,7 @@ function renderCity(data, theme, options) {
   const moonR = wide ? 34 : 26;
   const moonX = f1(wide ? area.x + moonR + 10 : area.x + area.w - moonR - 4);
   const moonY = f1(area.y + moonR + 4);
-  const moon = `<circle cx="${moonX}" cy="${moonY}" r="${moonR}" fill="${theme.accent}" fill-opacity="0.12" /><circle cx="${moonX}" cy="${moonY}" r="${moonR - 8}" fill="${theme.accent}" fill-opacity="0.16" />`;
+  const moon = `<circle cx="${moonX}" cy="${moonY}" r="${moonR}" fill="${WINDOW_LIT}" fill-opacity="0.14" /><circle cx="${moonX}" cy="${moonY}" r="${moonR - 9}" fill="${WINDOW_LIT}" />`;
 
   const legend = [
     ['lit', 'pushed this week', stats.lit],
@@ -378,29 +393,28 @@ function renderCity(data, theme, options) {
   if (wide) {
     const px = width - pad - panelW;
     const right = width - pad;
-    let y = 82;
-    let panel = `${text(px, y, formatCount(stats.commits), 'num', 'font-size="30"')}`;
-    panel += text(px, y + 18, `commits across ${repos.length} building${repos.length === 1 ? '' : 's'}`, 'lbl');
-    y += 40;
+    let y = 96;
+    let panel = `${text(px, y, formatCount(stats.commits), 'd ink', `font-size="${displaySize(formatCount(stats.commits), panelW, 64)}"`)}`;
+    panel += text(px, y + 26, `commits across ${repos.length} building${repos.length === 1 ? '' : 's'}`, 'mut', 'font-size="13"');
+    y += 42;
     panel += hairline(px, y, right, y, theme);
-    y += 20;
-    panel += text(px, y, 'Skyline', 'lbl');
+    y += 2;
     skyline.forEach((repo, i) => {
-      const ry = y + 22 + i * 21;
+      const ry = y + 22 + i * 24;
       const count = `${formatCount(repo.commits)}`;
-      const countW = count.length * 12 * 0.61 + 6;
+      const countW = count.length * 13.5 * 0.61 + 6;
       panel += `<rect x="${px}" y="${ry - 9}" width="9" height="9" rx="2" fill="${repo.language?.color || theme.accent}" />`;
-      panel += text(px + 15, ry, fitUi(repo.name, 12, panelW - 15 - countW, 600), 'lnk', 'font-size="12" font-weight="600"');
-      panel += text(right, ry, count, 'mono mut', 'font-size="12" text-anchor="end"');
+      panel += text(px + 15, ry, fitUi(repo.name, 13.5, panelW - 15 - countW, 600), 'lnk', 'font-size="13.5" font-weight="600"');
+      panel += text(right, ry, count, 'mono mut', 'font-size="13.5" text-anchor="end"');
     });
-    y += 22 + Math.max(1, skyline.length) * 21;
+    y += 22 + Math.max(1, skyline.length) * 24;
     panel += hairline(px, y - 6, right, y - 6, theme);
-    y += 14;
+    y += 18;
     legend.forEach(([kind, label, count], i) => {
-      const ly = y + i * 21;
+      const ly = y + i * 25;
       panel += legendIcon(kind, px, ly);
-      panel += text(px + 18, ly, label, 'mut', 'font-size="11.5"');
-      panel += text(right, ly, String(count), 'num', 'font-size="12" text-anchor="end"');
+      panel += text(px + 18, ly, label, 'mut', 'font-size="13"');
+      panel += text(right, ly, String(count), 'd ink', 'font-size="20" text-anchor="end"');
     });
     info = panel;
   } else {
@@ -424,7 +438,7 @@ function renderCity(data, theme, options) {
     });
   }
 
-  const css = `
+  const css = `${displayCss()}
     .rise { animation: rise .9s cubic-bezier(.2,.9,.25,1) both; }
     @keyframes rise { from { transform: scaleY(0.02); opacity: 0; } 25% { opacity: 1; } to { transform: scaleY(1); opacity: 1; } }
     .blink { animation: blink 1.8s ease-in-out infinite; }

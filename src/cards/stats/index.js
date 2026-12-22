@@ -27,11 +27,13 @@ import {
   uiWidth,
 } from '../../svg/kit.js';
 import { renderTrading } from './trading.js';
+import { renderGazette } from './gazette.js';
 import { renderSlots } from './slots.js';
 import { renderFightbill } from './fightbill.js';
 import { renderVariant } from '../variants.js';
+import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { trading: renderTrading, slots: renderSlots, fightbill: renderFightbill };
+const VARIANTS = { gazette: renderGazette, trading: renderTrading, slots: renderSlots, fightbill: renderFightbill };
 
 export const statsCard = {
   id: 'stats',
@@ -448,7 +450,7 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
   const width = resolveCardWidth(options.width);
   const pad = padX(width);
   const hasWeeks = s.weeks.length > 0;
-  const height = hasWeeks ? 232 : 208;
+  const height = hasWeeks ? 282 : 218;
 
   const ringW = width <= 440 ? 104 : width >= 700 ? 170 : 130;
   const ringCx = width - pad - ringW / 2;
@@ -463,28 +465,36 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
     { label: 'ACTIVE STREAK', value: `${s.currentStreak}d`, note: `Peak: ${s.maxStreak}d`, ratio: s.maxStreak > 0 ? s.currentStreak / s.maxStreak : 0 },
   ].map((item, i) => {
     const x = Math.round(pad + (i % 2) * (colW + 14));
-    const y = 72 + Math.floor(i / 2) * 64;
-    const px = monoWidth(item.value, 20) > colW * 0.56 ? 15 : 20;
-    const noteRoom = colW - monoWidth(item.value, px) - 8;
+    const y = 74 + Math.floor(i / 2) * 70;
+    const px = displaySize(item.value, colW - 8, 34);
+    const noteRoom = colW - displayWidth(item.value, px) - 12;
     return `
       ${text(x, y, fitMono(item.label, 10, colW), 'mono mut', 'font-size="10" letter-spacing="0.5"')}
-      ${text(x, y + 24, item.value, 'num', `font-size="${px}"`)}
-      ${item.note && monoWidth(item.note, 10) <= noteRoom ? text(x + colW - 4, y + 24, item.note, 'mono mut', 'font-size="10" text-anchor="end"') : ''}
-      ${cellMeter({ x, y: y + 33, total: meterTotal, ratio: item.ratio, size: 5, gap: 2, theme, delay: i * 90 })}`;
+      ${text(x, y + 33, item.value, 'd ink', `font-size="${px}"`)}
+      ${item.note && monoWidth(item.note, 10) <= noteRoom ? text(x + colW - 4, y + 33, item.note, 'mono mut', 'font-size="10" text-anchor="end"') : ''}
+      ${cellMeter({ x, y: y + 44, total: meterTotal, ratio: item.ratio, size: 5, gap: 2, theme, delay: i * 90 })}`;
   }).join('');
 
   const weekly = s.weeks.map((week) => (week.contributionDays || []).reduce((acc, day) => acc + (day.contributionCount || 0), 0));
   const weeklyMax = Math.max(1, ...weekly);
-  const levels = theme.heatmapLevels || [];
   const stripWeeks = weekly.slice(-Math.max(1, cellsThatFit(width - pad * 2, 7, 2)));
   const pitch = (width - pad * 2 + 2) / Math.max(stripWeeks.length, 1);
+  const best = weekly.some(Boolean) ? stripWeeks.lastIndexOf(Math.max(...stripWeeks)) : -1;
+  // One bar per week on a shared baseline, tallest in the ink colour.
   const strip = hasWeeks
     ? `<g class="weekly-strip">${stripWeeks.map((count, i) => {
-        const level = count ? Math.min(4, Math.ceil((count / weeklyMax) * 4)) : 0;
-        return `<rect x="${(pad + i * pitch).toFixed(2)}" y="202" width="${(pitch - 2).toFixed(2)}" height="8" rx="2" fill="${level ? levels[level] : theme.barBg}" />`;
+        const h = count ? 4 + Math.sqrt(count / weeklyMax) * 34 : 3;
+        return `<rect class="hud-bar" style="animation-delay:${i * 18}ms" x="${(pad + i * pitch).toFixed(2)}" y="${(254 - h).toFixed(1)}" width="${(pitch - 2).toFixed(2)}" height="${h.toFixed(1)}" rx="1.5" fill="${!count ? theme.barBg : i === best ? theme.text : theme.accent}" />`;
       }).join('')}</g>
-      ${text(24, 224, `${stripWeeks.length} WEEKS`, 'mono mut', 'font-size="9.5" letter-spacing="0.5"')}`
+      ${text(pad, 269, `${stripWeeks.length} WEEKS`, 'mono mut', 'font-size="9.5" letter-spacing="0.5"')}
+      ${best >= 0 ? text(width - pad, 269, `BEST WEEK ${formatCount(stripWeeks[best])}`, 'mono ink', 'font-size="9.5" letter-spacing="0.5" text-anchor="end"') : ''}`
     : '';
+  const css = `${displayCss()}
+    .hud-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: hudRise .7s cubic-bezier(.2,1.3,.4,1) backwards; }
+    @keyframes hudRise { from { transform: scaleY(0); } }
+    .hud-sweep { transform-origin: ${ringCx}px 122px; animation: hudSweep 5s linear infinite; }
+    @keyframes hudSweep { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .hud-bar, .hud-sweep { animation: none; } }`;
 
   const corner = 10;
   const inset = 7;
@@ -508,6 +518,7 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
     title: `${s.name}, GitHub stats`,
     theme,
     rx: 6,
+    css,
     body: `
       ${corners}
       ${text(pad, 28, 'SYS.DEV // TELEMETRY HUD', 'mono', `font-size="10" letter-spacing="1" fill="${theme.accent}"`)}
@@ -515,11 +526,12 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
       ${text(handleX.toFixed(1), 47, shownHandle, 'mono mut', 'font-size="11"')}
       ${text(width - pad, 47, impact, 'mono ink', 'font-size="11" text-anchor="end"')}
       ${readouts}
-      ${hairline(width - pad - ringW - 2, 64, width - pad - ringW - 2, 190, theme)}
-      ${tickRing({ cx: ringCx, cy: 118, r: 44, ratio: s.rank.score / 100, ticks: 40, tickLength: 8, tickWidth: 3, theme })}
-      ${text(ringCx, 128, s.rank.level, 'num', `font-size="${s.rank.level.length > 1 ? 24 : 28}" text-anchor="middle"`)}
-      ${text(ringCx, 178, 'OVERALL RANK', 'mono mut', 'font-size="9.5" letter-spacing="0.5" text-anchor="middle"')}
-      ${text(ringCx, 192, `SCORE ${s.rank.score}/100`, 'mono ink', 'font-size="9.5" text-anchor="middle"')}
+      ${hairline(width - pad - ringW - 2, 64, width - pad - ringW - 2, 200, theme)}
+      ${tickRing({ cx: ringCx, cy: 122, r: 50, ratio: s.rank.score / 100, ticks: 40, tickLength: 8, tickWidth: 3, theme })}
+      <path class="hud-sweep" d="M${ringCx} 88V72" stroke="${theme.text}" stroke-width="3" stroke-linecap="round" />
+      ${text(ringCx, 140, s.rank.level, 'd ink', `font-size="${displaySize(s.rank.level, 62, 52)}" text-anchor="middle"`)}
+      ${text(ringCx, 189, 'OVERALL RANK', 'mono mut', 'font-size="9.5" letter-spacing="0.5" text-anchor="middle"')}
+      ${text(ringCx, 203, `SCORE ${s.rank.score}/100`, 'mono ink', 'font-size="9.5" text-anchor="middle"')}
       ${strip}
     `,
   });

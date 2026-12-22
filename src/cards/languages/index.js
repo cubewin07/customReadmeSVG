@@ -18,13 +18,15 @@ import {
   text,
   waffle,
 } from '../../svg/kit.js';
+import { renderElements } from './elements.js';
 import { renderPour } from './pour.js';
 import { renderShelf } from './shelf.js';
 import { renderVariant } from '../variants.js';
+import { displayCss, displaySize } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf) };
+const VARIANTS = { pour: visible(renderPour), shelf: visible(renderShelf), elements: renderElements };
 
 export const languagesCard = {
   id: 'languages',
@@ -491,7 +493,7 @@ export function renderTreemapLayout(data, theme, options = {}) {
   const pad = padX(width);
   const inner = width - pad * 2;
   const mapY = 46;
-  const mapH = width >= 700 ? 210 : 168;
+  const mapH = width >= 700 ? 240 : 204;
   const shown = withOther(filtered, Math.max(3, Math.min(count, 12)), theme).filter((l) => l.percentage > 0);
   const height = shown.length ? mapY + mapH + 22 : 100;
   const gap = 3;
@@ -504,15 +506,24 @@ export function renderTreemapLayout(data, theme, options = {}) {
     const h = Math.max(0, c.h - gap);
     const fill = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : theme.secondaryText;
     const ink = /^#[0-9a-f]{6}$/i.test(fill) ? inkOn(fill) : theme.text;
-    const big = w >= 92 && h >= 46;
-    const fits = w >= 46 && h >= 28;
-    const nameSize = big ? 13 : 10.5;
-    const label = fits
-      ? `${text((c.x + 8).toFixed(1), (c.y + (big ? 20 : 15)).toFixed(1), fitUi(c.name, nameSize, w - 14, 600), '', `font-size="${nameSize}" font-weight="600" fill="${ink}"`)}
-         ${h >= (big ? 46 : 34) ? text((c.x + 8).toFixed(1), (c.y + h - 8).toFixed(1), formatPercent(c.percentage), 'mono', `font-size="${big ? 18 : 10.5}" font-weight="700" fill="${ink}"`) : ''}`
-      : '';
+    const share = formatPercent(c.percentage);
+    // Names run sideways in tall, narrow cells, so more of them can be labelled.
+    const sideways = w < 60 && h > w * 1.3;
+    const [along, across] = sideways ? [h, w] : [w, h];
+    const nameSize = displaySize(c.name, along - 16, Math.min(38, across * (sideways ? 0.62 : 0.4)));
+    const shareSize = displaySize(share, w - 16, Math.min(i === 0 ? 54 : 34, h * 0.36));
+    const inkText = (x, y, value, size, extra = '') => text(x.toFixed(1), y.toFixed(1), value, 'd', `font-size="${size}" fill="${ink}"${extra}`);
+    let label = '';
+    if (nameSize >= 10 && sideways) {
+      const [tx, ty] = [c.x + w / 2 + nameSize * 0.36, c.y + h - 8];
+      label = inkText(tx, ty, c.name, nameSize, ` transform="rotate(-90 ${tx.toFixed(1)} ${ty.toFixed(1)})"`);
+    } else if (nameSize >= 10) {
+      label = inkText(c.x + 8, c.y + 7 + nameSize * 0.76, c.name, nameSize);
+      if (shareSize >= 10 && h >= (nameSize + shareSize) * 0.8 + 18) label += inkText(c.x + 8, c.y + h - 9, share, shareSize);
+    }
     return `<g class="ci treemap-cell" style="animation-delay:${i * 70}ms">
-      <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${fill}" />
+      <rect x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" />
+      <rect class="tm-glow" style="animation-delay:${(1.5 + i * 0.35).toFixed(2)}s" x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#ffffff" opacity="0" />
       ${label}
     </g>`;
   }).join('');
@@ -522,6 +533,10 @@ export function renderTreemapLayout(data, theme, options = {}) {
     height,
     title: 'Top languages as a treemap',
     theme,
+    css: `${displayCss()}
+    .tm-glow { animation: tmGlow 7s ease-out infinite; }
+    @keyframes tmGlow { 0%, 14%, 100% { opacity: 0; } 5% { opacity: .32; } }
+    @media (prefers-reduced-motion: reduce) { .tm-glow { animation: none; } }`,
     body: `
       ${languageTitle(options, theme, width, languageCount(filtered.length), 'treemap')}
       ${shown.length ? cells : emptyMessage(pad, 76)}

@@ -39,6 +39,11 @@ export const LIVE_CARDS = [
   { file: 'profile-passport.svg', path: '/cubewin07/profile', query: { name: 'Brian Le', layout: 'passport' } },
   { file: 'terminal-train.svg', path: '/cubewin07/terminal', query: { theme: 'dark', layout: 'train' } },
   { file: 'trace-metro.svg', path: '/cubewin07/trace', query: { name: 'Brian Le', layout: 'metro' } },
+  { file: 'stats-gazette.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'gazette' } },
+  { file: 'languages-elements.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'elements' } },
+  { file: 'clock-sundial.svg', path: '/cubewin07/clock', query: { name: 'Brian Le', layout: 'sundial', tz: 'Pacific/Auckland' } },
+  { file: 'activity-garden.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'garden' } },
+  { file: 'city-nights.svg', path: '/cubewin07/city', query: { name: 'Brian Le', layout: 'nights' } },
 ];
 
 export function heroLayout(now = Date.now()) {

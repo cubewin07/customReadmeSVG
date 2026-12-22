@@ -126,3 +126,56 @@ test('metro stops once per month with commits and meets at the busiest month', (
   assert.equal((svg.match(/<circle [^>]*stroke-width="4"\/>/g) || []).length, 3, 'Feb and Sep on one line, Oct on the other');
   assert.doesNotMatch(svg, /secret/);
 });
+
+test('gazette puts the real total in the headline and prints one column per month', () => {
+  const svg = render('stats', 'gazette', busy);
+  const said = words(svg);
+  assert.ok(said.includes(`OCTO SHIPS ${busy.totalContributions.toLocaleString('en-US')}`));
+  assert.ok(said.some((w) => w.includes('Busiest day: 50 on 15 JUL')));
+  assert.equal((svg.match(/<g class="gz-c\d+"/g) || []).length, 12);
+  assert.ok(said.includes(calculateRank(busy).level), 'the grade is the rank');
+});
+
+test('elements numbers languages by share and never rounds one down to nothing', () => {
+  const languages = [{ name: 'TypeScript', percentage: 70, color: '#3178c6' }, { name: 'C#', percentage: 29.96, color: '#178600' }, { name: 'Dockerfile', percentage: 0.04, color: '#384d54' }];
+  const said = words(render('languages', 'elements', { languages }));
+  for (const w of ['Ts', 'C#', 'Dk', '70%', '30%']) assert.ok(said.includes(w), w);
+  assert.ok(!said.includes('0%'));
+  assert.ok(said.some((w) => /^(<|&lt;)0\.1%$/.test(w)));
+});
+
+test('sundial parks on the peak hour, as the sun by day and the moon by night', () => {
+  const at = (hour) => render('clock', 'sundial', { login: 'octo', commitDates: Array(4).fill(`2026-12-01T${hour}:10:00Z`) }, { tz: 'UTC' });
+  const [noon, night] = [at('12'), at('22')];
+  assert.ok(noon.includes('.sd-orb{transform:rotate(187.5deg)') && words(noon).includes('12:00'));
+  assert.ok(noon.includes('.sd-sun{opacity:1') && noon.includes('.sd-moon{opacity:0'));
+  assert.ok(night.includes('.sd-sun{opacity:0') && night.includes('.sd-moon{opacity:1'));
+});
+
+test('garden grows one plant per active week and one sunflower', () => {
+  const data = year((w) => (w === 30 ? 9 : w % 4 ? 2 : 0));
+  const svg = render('activity', 'garden', data);
+  const active = data.weeks.filter((w) => w.contributionDays.some((d) => d.contributionCount)).length;
+  assert.equal((svg.match(/<g class="gd-p\d+"/g) || []).length, active);
+  assert.equal((svg.match(/fill="#FFC400"><ellipse/g) || []).length, 1);
+  assert.ok(words(svg).includes('Best week, the sunflower: 63'));
+});
+
+test('nights lights, cranes and commits come from the repositories', () => {
+  const repo = (name, extra) => ({ name, createdAt: '2025-01-01T00:00:00Z', pushedAt: '2025-02-01T00:00:00Z', commits: 100, stars: 0, openPrs: 0, language: null, ...extra });
+  const svg = render('city', 'nights', { login: 'octo', name: 'Octo Cat', repos: [repo('a', { pushedAt: '2026-12-18T00:00:00Z', openPrs: 2 }), repo('b', { commits: 5 }), repo('c')] });
+  const said = words(svg).join('|');
+  assert.match(said, /205 commits across 3 buildings/);
+  assert.match(said, /1 lit: pushed this week {3}1 with a crane/);
+  assert.equal((svg.match(/class="nt-crane"/g) || []).length, 1);
+});
+
+test('the profile cards keep their numbers in the poster face', () => {
+  const hud = render('stats', 'hud', busy);
+  assert.ok(hud.includes('BEST WEEK 58'));
+  const ring = render('activity', 'radial', busy);
+  assert.equal((ring.match(/class="yr-ping"/g) || []).length, 1, 'one beacon, on the busiest day');
+  const quiet = render('activity', 'radial', year(() => 0));
+  assert.ok(!quiet.includes('class="yr-ping"'));
+  for (const svg of [hud, ring]) assert.ok(svg.includes('@font-face') && /prefers-reduced-motion/.test(svg));
+});

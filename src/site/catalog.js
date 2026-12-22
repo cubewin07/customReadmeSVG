@@ -17,8 +17,6 @@ export const CARDS = [
     variants: [
       { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf', isNew: true }, { id: 'breakout', name: 'Breakout', isNew: true },
       { id: 'swarm', name: 'Swarm', isNew: true }, { id: 'board', name: 'Departures', isNew: true },
-      { id: 'vinyl', name: 'Vinyl', isNew: true }, { id: 'hanabi', name: 'Hanabi', isNew: true },
-      { id: 'passport', name: 'Passport', isNew: true },
     ],
   },
   { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true, isNew: true },
@@ -33,6 +31,7 @@ export const CARDS = [
     variants: [
       { id: 'classic', name: 'Classic' }, { id: 'hero', name: 'Hero banner' }, { id: 'compact', name: 'Compact' },
       { id: 'split', name: 'Split' }, { id: 'dashboard', name: 'Dashboard' }, { id: 'bento', name: 'Bento' },
+      { id: 'passport', name: 'Passport', isNew: true },
     ],
   },
   {
@@ -41,7 +40,7 @@ export const CARDS = [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' }, { id: 'impact', name: 'Impact' },
-      { id: 'trading', name: 'Trading card', isNew: true }, { id: 'slots', name: 'Slot machine', isNew: true }, { id: 'fightbill', name: 'Fight bill', isNew: true },
+      { id: 'trading', name: 'Trading card', isNew: true }, { id: 'slots', name: 'Slot machine', isNew: true }, { id: 'fightbill', name: 'Fight bill', isNew: true }, { id: 'gazette', name: 'Gazette', isNew: true },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -51,7 +50,7 @@ export const CARDS = [
     variants: [
       { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap', isNew: true }, { id: 'donut', name: 'Donut' },
       { id: 'list', name: 'Ranking' }, { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
-      { id: 'pour', name: 'Aperitivo', isNew: true }, { id: 'shelf', name: 'Bookshelf', isNew: true },
+      { id: 'pour', name: 'Aperitivo', isNew: true }, { id: 'shelf', name: 'Bookshelf', isNew: true }, { id: 'elements', name: 'Periodic table', isNew: true },
     ],
   },
   {
@@ -68,13 +67,15 @@ export const CARDS = [
     variants: [
       { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring', isNew: true },
       { id: 'sparkline', name: 'Pulse curve' }, { id: 'isometric', name: 'Isometric' },
+      { id: 'vinyl', name: 'Vinyl', isNew: true }, { id: 'hanabi', name: 'Hanabi', isNew: true }, { id: 'garden', name: 'Garden', isNew: true },
     ],
   },
   {
     id: 'clock', name: 'Commit clock', category: 'activity', isNew: true, blurb: 'Which hours you commit in, and what that makes you.', options: ['tz', 'width'],
-    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows', isNew: true }],
+    variants: [{ id: 'clock', name: '24-hour clock' }, { id: 'punchcard', name: 'Punchcard' }, { id: 'windows', name: 'City windows', isNew: true }, { id: 'sundial', name: 'Sundial', isNew: true }],
   },
-  { id: 'city', name: 'Repo city', category: 'activity', isNew: true, blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true },
+  { id: 'city', name: 'Repo city', category: 'activity', isNew: true, blurb: 'Your repos as an isometric city that grows as you push.', options: ['repos', 'width'], wide: true,
+    variants: [{ id: 'isometric', name: 'Isometric' }, { id: 'nights', name: 'Night skyline', isNew: true }] },
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch, git log or htop.', options: ['width'],

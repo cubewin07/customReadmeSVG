@@ -49,7 +49,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
 
-### Scenes: thirteen layouts for the other cards
+### Scenes: eighteen layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -67,6 +67,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `profile` | `passport` | Your account as a passport, with a stamp for each milestone. |
 | `terminal` | `train` | You typed `sl` instead of `ls`, so a steam train made of your languages goes by first. |
 | `trace` | `metro` | A transit map: a line per repository, a stop per active month, and a hub at the busiest one. |
+| `stats` | `gazette` | A newspaper front page: the year is the headline, its months are the photograph. |
+| `languages` | `elements` | A periodic table: each language is an element, numbered by its share. |
+| `clock` | `sundial` | A 24-hour sundial: a ray per hour, lit as the sun comes past. |
+| `activity` | `garden` | A plant for each week, as tall as that week was busy, with a sunflower for the best one. |
+| `city` | `nights` | Your repositories as a night skyline, with cranes for open pull requests. |
 
 <p align="center">
   <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
@@ -91,6 +96,17 @@ Four more layouts play the same year as a short looping scene. Every number in t
 <p align="center">
   <img src="assets/live/profile-passport.svg" alt="Passport: milestones as stamps" width="49%" />
   <img src="assets/live/stats-fightbill.svg" alt="Fight bill: you against the year" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/stats-gazette.svg" alt="Gazette: the year as a newspaper front page" width="49%" />
+  <img src="assets/live/languages-elements.svg" alt="Elements: languages as a periodic table" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/clock-sundial.svg" alt="Sundial: commit hours around a 24-hour dial" width="49%" />
+  <img src="assets/live/activity-garden.svg" alt="Garden: a plant for every week" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/city-nights.svg" alt="Nights: repositories as a skyline" width="60%" />
 </p>
 <p align="center">
   <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="60%" />
@@ -189,12 +205,13 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `layout`: Pick a design for cards that have several:
   * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
   * `profile`: `classic` | `hero` | `compact` | `split` | `dashboard` | `bento` | `passport`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill`
-  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `impact` | `trading` | `slots` | `fightbill` | `gazette`
+  * `languages`: `polyglot` | `treemap` | `donut` | `list` | `compact` | `evolution` | `bars` | `pour` | `shelf` | `elements`
   * `repos`: `grid` | `featured` | `spotlight` | `timeline` | `leaderboard` | `compact` | `marquee` | `vending`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi`
-  * `clock`: `clock` | `punchcard` | `windows`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden`
+  * `clock`: `clock` | `punchcard` | `windows` | `sundial`
   * `trace`: `lanes` | `metro`
+  * `city`: `nights` (the isometric city is the default)
   * `terminal`: `neofetch` | `gitlog` | `htop` | `train`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background

@@ -3,11 +3,11 @@ import { CITY_QUERY } from '../../core/github/queries.js';
 import { renderCardHeader } from '../../svg/header.js';
 import { resolveTheme, themes } from '../../svg/theme.js';
 import { resolveCardWidth } from '../../svg/layout.js';
-import { card, fitUi, formatCount, hairline, metaRow, padX, text } from '../../svg/kit.js';
+import { card, formatCount, hairline, metaRow, padX, poster, text } from '../../svg/kit.js';
 import { renderVariant } from '../variants.js';
 import { renderIslands } from './islands.js';
 import { renderPlanets } from './planets.js';
-import { displayCss, displaySize } from '../../svg/plate.js';
+import { displayCss, displaySize, displayWidth, fitDisplay, inkOn } from '../../svg/plate.js';
 
 /**
  * Repo city: every public repository is a building on a square spiral, placed in creation order
@@ -255,6 +255,36 @@ function tree(seed) {
   return `<line y2="${-h}" stroke="${mix(LEAF, '#000000', 0.45)}" stroke-width="1.2" /><circle cy="${f1(-h - r + 1)}" r="${f1(r)}" fill="${LEAF}" fill-opacity="0.85" />`;
 }
 
+/** Seconds a car takes to drive round the block. */
+const LAP = 26;
+
+/**
+ * One car on the ring road for every repository pushed this week, in that repository's colour.
+ * Each is drawn twice, behind and in front of the buildings, and shown on its own half of the lap.
+ */
+function traffic(repos, now, ring) {
+  const [n, e, s, w] = ring;
+  const stops = [[n, 1, 1], [e, -1, 1], [s, -1, -1], [w, 1, -1], [n, 1, 1]];
+  const legs = stops.slice(0, 4).map(([at, sx, sy], i) => {
+    const to = stops[i + 1][0];
+    const move = ([x, y]) => `transform:translate(${f1(x)}px,${f1(y)}px) scale(${sx},${sy})`;
+    return `${i * 25 + (i ? 0.01 : 0)}%{${move(at)}}${i * 25 + 25}%{${move(to)}}`;
+  }).join('');
+  const css = `
+    .car { animation: drive ${LAP}s linear infinite; }
+    @keyframes drive { ${legs} }
+    .near, .far { animation: near ${LAP}s step-end infinite; }
+    .far { animation-name: far; }
+    @keyframes near { 0% { opacity: 0; } 25% { opacity: 1; } 75% { opacity: 0; } }
+    @keyframes far { 0% { opacity: 1; } 25% { opacity: 0; } 75% { opacity: 1; } }`;
+  const lit = repos.filter((repo) => repoState(repo, now).lit).slice(0, 10);
+  const half = (name) => lit.map((repo, i) => {
+    const delay = ` style="animation-delay:-${f1(((i + 0.37 * (i % 3)) / lit.length) * LAP)}s"`;
+    return `<g class="${name}"${delay}><g class="car"${delay}><path d="M-5 -2.5L5 2.5" stroke="${repo.language?.color || BEACON}" stroke-width="4.4" stroke-linecap="round" /><path d="M-2.4 -1.2L1.6 0.8" stroke="#0d1117" stroke-opacity="0.55" stroke-width="2.6" /><circle cx="6.4" cy="3.2" r="1.5" fill="${WINDOW_LIT}" /><circle cx="-6.2" cy="-3.1" r="1.1" fill="${BEACON}" /></g></g>`;
+  }).join('');
+  return lit.length ? { css, far: half('far'), near: half('near') } : { css: '', far: '', near: '' };
+}
+
 /** Builds the whole city in base units and returns its markup and bounding box. */
 function buildCity(repos, theme, now) {
   const slots = spiralSlots(Math.max(1, repos.length));
@@ -264,12 +294,16 @@ function buildCity(repos, theme, now) {
   const ground = theme.barBg;
   const lot = theme.cardBg;
 
-  const corners = [iso(u0 - 0.5, v0 - 0.5), iso(u1 + 0.5, v0 - 0.5), iso(u1 + 0.5, v1 + 0.5), iso(u0 - 0.5, v1 + 0.5)];
+  const square = (m) => [iso(u0 - m, v0 - m), iso(u1 + m, v0 - m), iso(u1 + m, v1 + m), iso(u0 - m, v1 + m)];
+  const corners = square(0.86);
   const [N, E, S, W] = corners;
   const slab = 12;
   let base = `<polygon points="${pts([W, S, [S[0], S[1] + slab], [W[0], W[1] + slab]])}" fill="${mix(ground, '#000000', 0.25)}" />`;
   base += `<polygon points="${pts([S, E, [E[0], E[1] + slab], [S[0], S[1] + slab]])}" fill="${mix(ground, '#000000', 0.45)}" />`;
   base += `<polygon points="${pts(corners)}" fill="${ground}" stroke="${theme.subtleBorder || theme.border}" />`;
+  // The ring road runs round the plots, and the cars keep to its centre line.
+  base += `<polygon points="${pts(square(0.68))}" stroke="${theme.secondaryText}" stroke-opacity="0.45" stroke-width="0.8" stroke-dasharray="4 4" />`;
+  const cars = traffic(repos, now, square(0.68));
 
   let lanes = '';
   for (let u = u0; u < u1; u++) {
@@ -290,6 +324,7 @@ function buildCity(repos, theme, now) {
   plots.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || (a[0] - a[1]) - (b[0] - b[1]));
 
   let minY = N[1];
+  let tallest = null;
   let items = '';
   for (const [u, v] of plots) {
     const [cx, cy] = iso(u, v);
@@ -307,11 +342,14 @@ function buildCity(repos, theme, now) {
     const repo = repos[index];
     const b = building(repo, repoState(repo, now), theme, ground);
     minY = Math.min(minY, cy - HY - b.height);
+    if (!tallest || (repo.commits || 0) > (tallest.repo.commits || 0)) tallest = { repo, x: cx, y: cy - floorsFor(repo.commits) * FLOOR - 13 };
     items += `<g transform="translate(${f1(cx)} ${f1(cy)})"><g class="rise" style="animation-delay:${index * 90}ms">${b.svg}</g></g>`;
   }
 
   return {
-    svg: `${base}${items}`,
+    svg: `${base}${cars.far}${items}${cars.near}`,
+    css: cars.css,
+    tallest,
     box: { x0: W[0], x1: E[0], y0: minY, y1: S[1] + slab },
   };
 }
@@ -346,22 +384,33 @@ function renderCity(data, theme, options) {
   const pad = padX(width);
   const wide = width >= 640;
   const stats = cityStats(repos, now);
-  const height = wide ? 372 : 350;
+  const height = wide ? 482 : 350;
 
-  const panelW = wide ? Math.min(250, Math.round(width * 0.3)) : 0;
+  const panelW = wide ? Math.min(240, Math.round(width * 0.29)) : 0;
   const area = wide
-    ? { x: pad, y: 50, w: width - pad * 2 - panelW - 28, h: height - 50 - 22 }
+    ? { x: pad, y: 78, w: width - pad * 2 - panelW - 24, h: height - 78 - 18 }
     : { x: pad, y: 48, w: width - pad * 2, h: 210 };
 
   let scene;
+  let cityCss = '';
   if (repos.length) {
     const city = buildCity(repos, theme, now);
     const bw = city.box.x1 - city.box.x0;
     const bh = city.box.y1 - city.box.y0;
-    const s = Math.min(area.w / bw, area.h / bh, 1.7);
+    const s = Math.min(area.w / bw, area.h / bh, 2.1);
     const tx = area.x + (area.w - bw * s) / 2 - city.box.x0 * s;
     const ty = area.y + area.h - bh * s - city.box.y0 * s;
     scene = `<g transform="translate(${f1(tx)} ${f1(ty)}) scale(${s.toFixed(3)})">${city.svg}</g>`;
+    cityCss = city.css;
+    if (wide && city.tallest.repo.commits) {
+      // A sign over the tallest tower, so the biggest thing in the picture has a name.
+      const label = fitDisplay(city.tallest.repo.name, 19, 190);
+      const w = displayWidth(label, 19) + 20;
+      const x = tx + city.tallest.x * s;
+      const y = Math.max(88, ty + city.tallest.y * s);
+      const left = Math.max(area.x, Math.min(x - w / 2, area.x + area.w - w));
+      scene += `<g class="sign"><path d="M${f1(x)} ${f1(y - 1)}l-6 -7h12z" fill="${WINDOW_LIT}" /><rect x="${f1(left)}" y="${f1(y - 35)}" width="${f1(w)}" height="28" rx="4" fill="${WINDOW_LIT}" />${text(f1(left + 10), f1(y - 14), label, 'd', 'font-size="19" fill="#0d1117"')}</g>`;
+    }
   } else {
     const cx = area.x + area.w / 2;
     const cy = area.y + area.h / 2;
@@ -370,16 +419,21 @@ function renderCity(data, theme, options) {
   }
 
   const sky = [];
-  for (let i = 0; i < 18; i++) {
+  const night = theme.bg === 'transparent' || inkOn(theme.bg) !== inkOn('#ffffff');
+  for (let i = 0; night && i < 18; i++) {
     const h = hash(`star:${i}`);
     const x = area.x + (h % 1000) / 1000 * area.w;
     const y = area.y + ((h >>> 10) % 1000) / 1000 * area.h * 0.45;
     sky.push(`<circle${i % 3 === 0 ? ` class="tw" style="animation-delay:${(h >>> 20) % 3000}ms"` : ''} cx="${f1(x)}" cy="${f1(y)}" r="${i % 4 === 0 ? 1.3 : 0.8}" fill="${theme.secondaryText}" fill-opacity="0.5" />`);
   }
-  const moonR = wide ? 34 : 26;
-  const moonX = f1(wide ? area.x + moonR + 10 : area.x + area.w - moonR - 4);
-  const moonY = f1(area.y + moonR + 4);
+  const moonR = wide ? 40 : 26;
+  const moonX = f1(wide ? area.x + moonR + 8 : area.x + area.w - moonR - 4);
+  const moonY = f1(area.y + moonR + (wide ? 18 : 4));
   const moon = `<circle cx="${moonX}" cy="${moonY}" r="${moonR}" fill="${WINDOW_LIT}" fill-opacity="0.14" /><circle cx="${moonX}" cy="${moonY}" r="${moonR - 9}" fill="${WINDOW_LIT}" />`;
+  // A plane crosses behind the towers, blinking.
+  const plane = wide
+    ? `<g transform="translate(0 ${area.y + 26})"><g class="plane"><path d="M0 0l-15 -2l-5 -7h-3l2 8l-9 1v2l9 1h21z" fill="${theme.secondaryText}" /><circle class="blink" cx="-22" cy="-8" r="1.8" fill="${BEACON}" /></g></g>`
+    : '';
 
   const legend = [
     ['lit', 'pushed this week', stats.lit],
@@ -395,28 +449,27 @@ function renderCity(data, theme, options) {
   if (wide) {
     const px = width - pad - panelW;
     const right = width - pad;
-    let y = 96;
-    let panel = `${text(px, y, formatCount(stats.commits), 'd ink', `font-size="${displaySize(formatCount(stats.commits), panelW, 64)}"`)}`;
-    panel += text(px, y + 26, `commits across ${repos.length} building${repos.length === 1 ? '' : 's'}`, 'mut', 'font-size="13"');
-    y += 42;
+    let y = 146;
+    let panel = `${text(px - 2, y, formatCount(stats.commits), 'd ink', `font-size="${displaySize(formatCount(stats.commits), panelW, 104)}"`)}`;
+    panel += text(px, y + 34, `commits across ${repos.length} building${repos.length === 1 ? '' : 's'}`, 'mut', 'font-size="14"');
+    y += 52;
     panel += hairline(px, y, right, y, theme);
     y += 2;
     skyline.forEach((repo, i) => {
-      const ry = y + 22 + i * 24;
+      const ry = y + 28 + i * 31;
       const count = `${formatCount(repo.commits)}`;
-      const countW = count.length * 13.5 * 0.61 + 6;
-      panel += `<rect x="${px}" y="${ry - 9}" width="9" height="9" rx="2" fill="${repo.language?.color || theme.accent}" />`;
-      panel += text(px + 15, ry, fitUi(repo.name, 13.5, panelW - 15 - countW, 600), 'lnk', 'font-size="13.5" font-weight="600"');
-      panel += text(right, ry, count, 'mono mut', 'font-size="13.5" text-anchor="end"');
+      panel += `<rect x="${px}" y="${ry - 14}" width="12" height="12" rx="2" fill="${repo.language?.color || theme.accent}" />`;
+      panel += poster(px + 20, ry, repo.name, 21, panelW - 32 - displayWidth(count, 21), { cls: 'lnk', min: 15 });
+      panel += text(right, ry, count, 'd mut', 'font-size="21" text-anchor="end"');
     });
-    y += 22 + Math.max(1, skyline.length) * 24;
+    y += 28 + Math.max(1, skyline.length) * 31;
     panel += hairline(px, y - 6, right, y - 6, theme);
-    y += 18;
+    y += 24;
     legend.forEach(([kind, label, count], i) => {
-      const ly = y + i * 25;
+      const ly = y + i * 30;
       panel += legendIcon(kind, px, ly);
-      panel += text(px + 18, ly, label, 'mut', 'font-size="13"');
-      panel += text(right, ly, String(count), 'd ink', 'font-size="20" text-anchor="end"');
+      panel += text(px + 20, ly, label, 'mut', 'font-size="14"');
+      panel += text(right, ly + 1, String(count), 'd ink', 'font-size="25" text-anchor="end"');
     });
     info = panel;
   } else {
@@ -451,7 +504,11 @@ function renderCity(data, theme, options) {
     @keyframes swing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
     .tw { animation: tw 3.2s ease-in-out infinite; }
     @keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-    @media (prefers-reduced-motion: reduce) { .rise, .blink, .flick, .swing, .tw { animation: none; } }
+    .sign { animation: sign 2.6s ease-in-out infinite alternate; }
+    @keyframes sign { to { transform: translateY(-5px); } }
+    .plane { transform: translateX(${Math.round(area.w * 0.62)}px); animation: plane 24s linear infinite; }
+    @keyframes plane { from { transform: translateX(-40px); } to { transform: translateX(${width + 60}px); } }${cityCss}
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .near { opacity: 0; } .far .car { opacity: 0; } }
   `;
 
   return card({
@@ -464,6 +521,7 @@ function renderCity(data, theme, options) {
       ${renderCardHeader({ title: 'repo city', owner: login, badgeText: badge, width, theme })}
       ${sky.join('')}
       ${moon}
+      ${plane}
       ${scene}
       ${info}
     `,

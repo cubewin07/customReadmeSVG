@@ -94,14 +94,14 @@ export function renderActOrbit(profile = {}, theme = {}) {
     ${anim('opacity', pulse(0.0, 5.15, 0.25))}
     <circle cx="${CX}" cy="${CY}" r="145" fill="url(#glowGrad)"/>
     ${ringsSvg}
-    <g transform="translate(${CX},${CY})">
+    <g transform="translate(${CX},${CY})"><g>
       ${sc([[0, 0.7, 0.7], [0.4, 1, 1], [5.1, 1, 1], [5.4, 0.85, 0.85]])}
       <circle r="44" fill="url(#antiGravCore)"/>
       <circle r="34" fill="#09111e" stroke="${top?.color || accent}" stroke-width="1.8"/>
       <g>${sl('rotate', ['0', '360'], 9)}<circle r="28" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.75"/></g>
       <text class="t" x="0" y="1" text-anchor="middle" font-size="15" font-weight="800" fill="#e6edf3">${coreHeadline}</text>
       <text class="m" x="0" y="13" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing="0.7" fill="#38bdf8">${coreSub}</text>
-    </g>
+    </g></g>
     ${moonsSvg}
     ${chipsSvg}
   </g>`;

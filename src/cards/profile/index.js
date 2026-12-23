@@ -18,6 +18,7 @@ import {
   metaRow,
   metricRow,
   padX,
+  poster,
   shareStrip,
   text,
 } from '../../svg/kit.js';
@@ -107,7 +108,7 @@ function deriveBusiestWeekday(days) {
 
 function extractProfileFields(data = {}, options = {}) {
   const login = data.login || 'developer';
-  const name = data.name || login;
+  const name = options.name || data.name || login;
   const handle = `@${login}`;
   const rawBio = (data.bio || '').trim();
   const hideBio = options.hide_bio === 'true' || options.hide_bio === true || !rawBio;
@@ -196,6 +197,13 @@ function extractProfileFields(data = {}, options = {}) {
   };
 }
 
+/** Counts to show, in order: a zero only appears when nothing better can take its place. */
+function leadingCounts(facts, n) {
+  return [...facts.filter((f) => f.count > 0), ...facts.filter((f) => !(f.count > 0))]
+    .slice(0, n)
+    .map(({ count, unit = '', ...fact }) => ({ ...fact, value: `${formatCount(count)}${unit}` }));
+}
+
 function renderAvatar({ cx, cy, r, clipId, uri, name, theme, ring = false }) {
   const initial = escapeXml(String(name || '?').charAt(0).toUpperCase());
   const halo = ring && theme.bg !== 'transparent'
@@ -260,16 +268,19 @@ export function renderV1ClassicSvg(data, theme, options = {}) {
     : '';
   const nameRoom = inner - 66 - (p.isHireable ? 138 : 0);
   const bioLines = p.bio ? wrapText(p.bio, 12.5, inner - 72, 2) : [];
-  const bioY = 76;
+  const bioY = 82;
   const metaY = Math.max(92, bioY + bioLines.length * 17 + 6);
   const ruleY = metaY + 14;
 
   const topLang = p.topLanguages[0];
   const facts = [
-    { label: 'Top language', value: topLang?.name || '–', font: 'ui', swatch: topLang?.color, flex: 1.15 },
-    { label: 'Top repo', value: p.topRepo?.name || '–', font: 'ui', flex: 1.8 },
-    { label: 'Followers', value: formatCount(p.followers), flex: 0.7 },
-    { label: 'Stars', value: formatCount(p.stars), flex: 0.7 },
+    { label: 'Top language', value: topLang?.name || '–', swatch: topLang?.color, flex: 1.15 },
+    { label: 'Top repo', value: p.topRepo?.name || '–', flex: 1.8 },
+    ...leadingCounts([
+      { label: 'Followers', count: p.followers, flex: 0.7 },
+      { label: 'Stars', count: p.stars, flex: 0.7 },
+      { label: 'This year', count: p.calendar.totalContributions, flex: 0.8 },
+    ], 2),
   ];
   const height = ruleY + 58;
 
@@ -280,8 +291,8 @@ export function renderV1ClassicSvg(data, theme, options = {}) {
     theme,
     body: `
       ${renderAvatar({ cx: pad + 26, cy: 48, r: 26, clipId: 'prof-classic-av', uri: p.avatarDataUri, name: p.name, theme })}
-      ${text(textX, 38, fitUi(p.name, 19, nameRoom, 600), 'ink', 'font-size="19" font-weight="600"')}
-      ${text(textX, 56, fitMono(p.handle, 12, inner - 66), 'mono mut', 'font-size="12"')}
+      ${poster(textX, 45, p.name, 32, nameRoom)}
+      ${text(textX, 62, fitMono(p.handle, 12, inner - 66), 'mono mut', 'font-size="12"')}
       ${hire}
       ${renderBioLines({ x: textX, y: bioY, lines: bioLines, theme })}
       ${metaRow({ x: pad, y: metaY, maxWidth: inner, items: [
@@ -313,7 +324,7 @@ export function renderV1HeroSvg(data, theme, options = {}) {
   const avatarCy = bannerH + 8;
   const textX = pad + avatarR * 2 + 16;
   const bioLines = p.bio ? wrapText(p.bio, 12.5, inner - 6, 2) : [];
-  const bioY = avatarCy + avatarR + 24;
+  const bioY = avatarCy + avatarR + 28;
   const metaY = bioLines.length ? bioY + bioLines.length * 17 + 2 : bioY;
   const orgs = p.organizations.map((o) => o.name || o.login).filter(Boolean).slice(0, 2);
   const stripY = metaY + 14;
@@ -339,8 +350,8 @@ export function renderV1HeroSvg(data, theme, options = {}) {
         ${faded ? `<rect x="1" y="1" width="${width - 2}" height="${bannerH + 2}" fill="url(#hero-banner-grad)" />` : ''}
       </g>
       ${renderAvatar({ cx: pad + avatarR, cy: avatarCy, r: avatarR, clipId: 'prof-hero-av', uri: p.avatarDataUri, name: p.name, theme, ring: true })}
-      ${text(textX, avatarCy + 20, fitUi(p.name, 20, width - pad - textX, 600), 'ink', 'font-size="20" font-weight="600"')}
-      ${text(textX, avatarCy + 37, fitMono(p.handle, 12, width - pad - textX), 'mono mut', 'font-size="12"')}
+      ${poster(textX, avatarCy + 25, p.name, 34, width - pad - textX)}
+      ${text(textX, avatarCy + 41, fitMono(p.handle, 12, width - pad - textX), 'mono mut', 'font-size="12"')}
       ${renderBioLines({ x: pad, y: bioY, lines: bioLines, theme })}
       ${metaRow({ x: pad, y: metaY, maxWidth: inner, items: [
         { text: p.company },
@@ -350,12 +361,14 @@ export function renderV1HeroSvg(data, theme, options = {}) {
       ${langs.length ? shareStrip({ x: pad, y: stripY, width: inner, items: langs, theme, className: 'language-strip' }) : ''}
       ${langs.length ? languageLegend({ x: pad, y: legendY, width: inner, languages: langs }) : ''}
       ${hairline(pad, ruleY, width - pad, ruleY, theme)}
-      ${metricRow({ x: pad, y: ruleY + 10, width: inner, size: 17, items: [
-        { label: 'Repositories', value: formatCount(p.repos) },
-        { label: 'Stars', value: formatCount(p.stars) },
-        { label: 'Followers', value: formatCount(p.followers) },
-        { label: 'Following', value: formatCount(p.following) },
-      ] })}
+      ${metricRow({ x: pad, y: ruleY + 10, width: inner, size: 17, items: leadingCounts([
+        { label: 'Repositories', count: p.repos },
+        { label: 'Stars', count: p.stars },
+        { label: 'Followers', count: p.followers },
+        { label: 'Following', count: p.following },
+        { label: 'This year', count: p.calendar.totalContributions },
+        { label: 'Best streak', count: p.calendar.longestStreak, unit: 'd' },
+      ], 4) })}
     `,
   });
 }
@@ -381,11 +394,14 @@ export function renderV1CompactSvg(data, theme, options = {}) {
     theme,
     body: `
       ${renderAvatar({ cx: pad + 20, cy: 36, r: 20, clipId: 'prof-compact-av', uri: p.avatarDataUri, name: p.name, theme })}
-      ${text(textX, 33, fitUi(p.name, 15, room, 600), 'ink', 'font-size="15" font-weight="600"')}
-      ${text(textX, 50, fitMono(p.handle, 11.5, room), 'mono mut', 'font-size="11.5"')}
+      ${poster(textX, 37, p.name, 25, room)}
+      ${text(textX, 53, fitMono(p.handle, 11.5, room), 'mono mut', 'font-size="11.5"')}
       ${metricRow({ x: metricsX, y: 17, width: metricsW, gap: 8, size: 15, items: [
-        { label: 'Repos', value: formatCount(p.repos), flex: 0.8 },
-        { label: 'Followers', value: formatCount(p.followers), flex: 1.2 },
+        ...leadingCounts([
+          { label: 'Repos', count: p.repos, flex: 0.8 },
+          { label: 'Followers', count: p.followers, flex: 1.2 },
+          { label: 'This year', count: p.calendar.totalContributions, flex: 1.2 },
+        ], 2),
         { label: 'Active', value: p.accountAgeYears ? `${p.accountAgeYears}y` : '–', flex: 0.8 },
       ] })}
     `,
@@ -417,8 +433,8 @@ export function renderV1ActivitySvg(data, theme, options = {}) {
     theme,
     body: `
       ${renderAvatar({ cx: pad + 19, cy: 38, r: 19, clipId: 'prof-activity-av', uri: p.avatarDataUri, name: p.name, theme })}
-      ${text(textX, 34, fitUi(p.name, 15, inner - 50, 600), 'ink', 'font-size="15" font-weight="600"')}
-      ${text(textX, 51, fitMono(subline, 11.5, inner - 50), 'mono mut', 'font-size="11.5"')}
+      ${poster(textX, 38, p.name, 26, inner - 50)}
+      ${text(textX, 54, fitMono(subline, 11.5, inner - 50), 'mono mut', 'font-size="11.5"')}
       ${renderBioLines({ x: pad, y: 76, lines: bioLine ? [bioLine] : [], theme })}
       ${grid.svg}
       ${text(pad, legendY, `${formatCount(total)} contributions this year`, 'lbl')}
@@ -427,7 +443,7 @@ export function renderV1ActivitySvg(data, theme, options = {}) {
       ${metricRow({ x: pad, y: ruleY + 10, width: inner, size: 14, items: [
         { label: 'Current streak', value: `${p.calendar.currentStreak}d` },
         { label: 'Longest streak', value: `${p.calendar.longestStreak}d` },
-        { label: 'Busiest day', value: p.calendar.busiestWeekday, font: 'ui' },
+        { label: 'Busiest day', value: p.calendar.busiestWeekday },
         { label: 'Last 30 days', value: formatCount(p.calendar.last30DaysCount) },
       ] })}
     `,
@@ -471,18 +487,19 @@ export function renderV1BentoSvg(data, theme, options = {}) {
     theme,
     body: `
       ${renderAvatar({ cx: pad + 20, cy: 40, r: 20, clipId: 'prof-bento-av', uri: p.avatarDataUri, name: p.name, theme })}
-      ${text(pad + 50, 36, fitUi(p.name, 14.5, leftW - 50, 600), 'ink', 'font-size="14.5" font-weight="600"')}
-      ${text(pad + 50, 52, fitMono(p.handle, 11, leftW - 50), 'mono mut', 'font-size="11"')}
+      ${poster(pad + 50, 40, p.name, 25, leftW - 50)}
+      ${text(pad + 50, 56, fitMono(p.handle, 11, leftW - 50), 'mono mut', 'font-size="11"')}
       ${aboutLine ? text(pad, 78, fitUi(aboutLine, 11, leftW), 'mut', 'font-size="11"') : ''}
       ${tenureLine ? text(pad, aboutLine ? 96 : 80, fitMono(tenureLine, 10.5, leftW), 'mono mut', 'font-size="10.5"') : ''}
       ${hairline(midX, 16, midX, height - 16, theme)}
       ${hairline(pad, splitY, width - pad, splitY, theme)}
       ${text(rightX, 30, 'OVERVIEW', 'mono mut', 'font-size="10" letter-spacing="0.6"')}
-      ${metricRow({ x: rightX, y: 42, width: rightW, size: 15, gap: 10, items: [
-        { label: 'Repos', value: formatCount(p.repos) },
-        { label: 'Stars', value: formatCount(p.stars) },
-        { label: 'Followers', value: formatCount(p.followers) },
-      ] })}
+      ${metricRow({ x: rightX, y: 42, width: rightW, size: 15, gap: 10, items: leadingCounts([
+        { label: 'Repos', count: p.repos },
+        { label: 'Stars', count: p.stars },
+        { label: 'Followers', count: p.followers },
+        { label: 'This year', count: p.calendar.totalContributions },
+      ], 3) })}
       ${text(pad, splitY + 22, 'TOP LANGUAGES', 'mono mut', 'font-size="10" letter-spacing="0.6"')}
       ${langs.length
         ? `${shareStrip({ x: pad, y: splitY + 34, width: leftW, items: langs, size: 7, height: 10, theme, className: 'language-strip' })}

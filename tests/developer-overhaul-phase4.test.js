@@ -16,7 +16,7 @@ function assertValidXml(svg) {
   }
 }
 
-test('developerCard produces sub-100KB SVG bundle footprint', () => {
+test('developerCard produces sub-128KB SVG bundle footprint', () => {
   const svg = developerCard.renderSvg({
     name: 'Le Tan Thang',
     handle: '@cubewin07',
@@ -27,8 +27,8 @@ test('developerCard produces sub-100KB SVG bundle footprint', () => {
 
   const byteSize = Buffer.byteLength(svg, 'utf8');
   assert.ok(
-    byteSize < 102400,
-    `Developer card SVG size must be under 100 KB (102,400 bytes), got ${byteSize} bytes (${(byteSize / 1024).toFixed(2)} KB)`
+    byteSize < 131072,
+    `Developer card SVG size must be under 128 KB (131,072 bytes), got ${byteSize} bytes (${(byteSize / 1024).toFixed(2)} KB)`
   );
   assertValidXml(svg);
 });

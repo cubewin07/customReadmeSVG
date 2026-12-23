@@ -2,6 +2,7 @@ import { graphql } from '../../core/github/client.js';
 import { DEVELOPER_QUERY } from '../../core/github/queries.js';
 import { normalizeDeveloperData } from '../../core/github/normalize.js';
 import { escapeXml } from '../../svg/escape.js';
+import { themes } from '../../svg/theme.js';
 import { firstName } from '../variants.js';
 import { DEFAULT_DEVELOPER_PROFILE } from './data/defaultProfile.js';
 import { W, H, SX, SY, ACT, withShift } from './utils/timeline.js';
@@ -107,7 +108,9 @@ export const developerCard = {
     };
   },
 
-  renderSvg(data, theme, options = {}) {
+  renderSvg(data, rawTheme, options = {}) {
+    // The scene is always night, so the panel beside it is dark too unless a theme was asked for.
+    const theme = options.theme ? rawTheme : themes.dark;
     const isFallback = data?.source === 'fallback';
     const profile = {
       ...(isFallback ? {} : DEFAULT_DEVELOPER_PROFILE),
@@ -189,7 +192,7 @@ export const developerCard = {
   <rect x="0.5" y="0.5" width="${cardW - 1}" height="${cardH - 1}" rx="17.5" fill="none" stroke="${borderColor}"/>
 </svg>`;
 
-    // Strip HTML comments and condense runs of empty whitespace for clean sub-100KB footprint
+    // Strip HTML comments and condense runs of empty whitespace for clean sub-128KB footprint
     return rawSvg
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/>\s+</g, '><')

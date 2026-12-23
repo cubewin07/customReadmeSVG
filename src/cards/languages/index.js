@@ -13,6 +13,7 @@ import {
   formatPercent,
   monoWidth,
   padX,
+  poster,
   shareStrip,
   text,
   waffle,
@@ -20,12 +21,14 @@ import {
 import { renderAquarium } from './aquarium.js';
 import { renderElements } from './elements.js';
 import { renderSushi } from './sushi.js';
+import { renderGumball } from './gumball.js';
+import { renderFestival } from './festival.js';
 import { renderVariant } from '../variants.js';
-import { displayCss, displaySize } from '../../svg/plate.js';
+import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi) };
+const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi), gumball: visible(renderGumball), festival: visible(renderFestival) };
 
 export const languagesCard = {
   id: 'languages',
@@ -206,8 +209,8 @@ export function renderDonutLayout(data, theme, options = {}) {
       <circle cx="${cx}" cy="${cy}" r="${r}" stroke="${theme.barBg}" stroke-width="11" />
       ${arcs}
       ${top
-        ? `${text(cx, cy + 1, formatPercent(top.percentage), 'num', 'font-size="19" text-anchor="middle"')}
-           ${text(cx, cy + 17, fitUi(top.name, 11, r * 1.5), 'lbl', 'text-anchor="middle"')}`
+        ? `${text(cx, cy + 7, formatPercent(top.percentage), 'num', 'font-size="31" text-anchor="middle"')}
+           ${text(cx, cy + 23, fitUi(top.name, 11, r * 1.5), 'lbl', 'text-anchor="middle"')}`
         : text(cx, cy + 4, 'No data', 'lbl', 'text-anchor="middle"')}
       ${filtered.length ? rows : ''}
     `,
@@ -224,7 +227,7 @@ export function renderPolyglotLayout(data, theme, options = {}) {
   const pad = padX(width);
 
   const items = withOther(filtered, count, theme);
-  const size = width >= 700 ? 15 : 12;
+  const size = width >= 700 ? 23 : width > 440 ? 15 : 12;
   const gap = 2;
   const cols = width >= 700 ? 20 : 10;
   const rows = width >= 700 ? 5 : 10;
@@ -235,7 +238,7 @@ export function renderPolyglotLayout(data, theme, options = {}) {
   const top = items[0];
 
   const headY = 50;
-  const keyStart = top ? headY + 58 : headY;
+  const keyStart = top ? headY + 77 : headY;
   const rowH = 19;
   const keyRows = items.map((lang, i) => {
     const y = keyStart + i * rowH;
@@ -258,7 +261,7 @@ export function renderPolyglotLayout(data, theme, options = {}) {
       ${waffle({ x: pad, y: 50, items, cols, rows, size, gap, theme })}
       ${top ? `
         ${text(keyX, headY + 11, fitUi(top.name, 11, keyW), 'lbl')}
-        ${text(keyX, headY + 34, formatPercent(top.percentage), 'num', 'font-size="24"')}` : ''}
+        ${text(keyX, headY + 53, formatPercent(top.percentage), 'num', 'font-size="44"')}` : ''}
       ${filtered.length ? keyRows : text(keyX, 72, 'No language data', 'mut', 'font-size="12"')}
     `,
   });
@@ -294,12 +297,12 @@ export function renderEvolutionLayout(data, theme, options = {}) {
     const b = px(recent);
     const deltaLabel = !hasRecent ? formatPercent(allTime) : delta === 0 ? 'no change' : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(1)}`;
     return `
-      ${text(pad, y, fitUi(lang.name, 11.5, nameW - 8), 'ink', 'font-size="11.5"')}
+      ${poster(pad, y + 2, lang.name, 17, nameW - 8)}
       <line x1="${trackX}" y1="${y - 4}" x2="${trackX + trackW}" y2="${y - 4}" stroke="${theme.barBg}" stroke-width="2" stroke-linecap="round" />
       ${hasRecent ? `<line x1="${a.toFixed(1)}" y1="${y - 4}" x2="${b.toFixed(1)}" y2="${y - 4}" stroke="${lang.color}" stroke-width="3" stroke-linecap="round" />` : ''}
       <rect x="${(a - 4.5).toFixed(1)}" y="${y - 8.5}" width="9" height="9" rx="2" fill="${theme.bg === 'transparent' ? theme.barBg : theme.bg}" stroke="${lang.color}" stroke-width="1.5" />
       ${hasRecent ? `<rect class="ci" x="${(b - 4.5).toFixed(1)}" y="${y - 8.5}" width="9" height="9" rx="2" fill="${lang.color}" />` : ''}
-      ${text(width - pad, y, deltaLabel, 'mono ink', 'font-size="10.5" text-anchor="end"')}`;
+      ${text(width - pad, y + 2, deltaLabel, 'num', 'font-size="15" text-anchor="end"')}`;
   }).join('');
 
   const legendY = 52;
@@ -348,22 +351,23 @@ export function renderBarsLayout(data, theme, options = {}) {
   const width = resolveCardWidth(options.width, 495);
   const pad = padX(width);
   const inner = width - pad * 2;
-  const rowH = 34;
-  const height = list.length ? 54 + list.length * rowH : 104;
+  const rowH = 40;
+  const height = list.length ? 58 + list.length * rowH : 104;
   const maxPct = Math.max(1, ...list.map((l) => l.percentage || 0));
 
   const rows = list.map((lang, i) => {
-    const y = 58 + i * rowH;
+    const y = 64 + i * rowH;
     const pct = formatPercent(lang.percentage);
     const barW = Math.max(4, ((lang.percentage || 0) / maxPct) * inner);
     const reposText = lang.repoCount ? `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}` : '';
-    const rightMeta = reposText ? `${reposText} · ${pct}` : pct;
+    const pctW = displayWidth(pct, 20) + 10;
+    const nameRoom = inner - pctW - monoWidth(reposText, 11) - 12;
     return `
-      <rect x="${pad}" y="${y - 8.5}" width="8" height="8" rx="2" fill="${lang.color}" />
-      ${text(pad + 13, y, fitUi(lang.name, 11.5, inner - monoWidth(rightMeta, 11) - 24, 600), 'ink', 'font-size="11.5" font-weight="600"')}
-      ${text(width - pad, y, rightMeta, 'mono mut', 'font-size="11" text-anchor="end"')}
-      <rect x="${pad}" y="${y + 6}" width="${inner}" height="7" rx="3.5" fill="${theme.barBg}" />
-      <rect class="ci" x="${pad}" y="${y + 6}" width="${barW.toFixed(1)}" height="7" rx="3.5" fill="${lang.color}" style="animation-delay:${i * 55}ms" />`;
+      ${poster(pad, y, lang.name, 20, nameRoom)}
+      ${text((width - pad - pctW).toFixed(1), y, reposText, 'mono mut', 'font-size="11" text-anchor="end"')}
+      ${text(width - pad, y, pct, 'num', 'font-size="20" text-anchor="end"')}
+      <rect x="${pad}" y="${y + 6}" width="${inner}" height="10" rx="3" fill="${theme.barBg}" />
+      <rect class="ci" x="${pad}" y="${y + 6}" width="${barW.toFixed(1)}" height="10" rx="3" fill="${lang.color}" style="animation-delay:${i * 55}ms" />`;
   }).join('');
 
   return card({

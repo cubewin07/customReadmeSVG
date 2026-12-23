@@ -37,7 +37,7 @@ test('clock and punchcard render valid XML for data and for no commits', () => {
   assert.ok(clock.includes('Daylight shipper') || clock.includes('Early bird'));
   const punch = clockCard.renderSvg({ login: 'dev', commitDates }, themes.paper, { layout: 'punchcard' });
   execFileSync('xmllint', ['--noout', '-'], { input: punch });
-  assert.ok(punch.includes('peak 15:00'));
+  assert.match(punch, /peak 15:00/i);
   for (const layout of ['clock', 'punchcard']) {
     const empty = clockCard.renderSvg({ login: 'ghost', commitDates: [] }, themes.light, { layout, width: '405' });
     execFileSync('xmllint', ['--noout', '-'], { input: empty });

@@ -7,7 +7,7 @@ import { card, fitUi, formatCount, hairline, padX, text } from '../../svg/kit.js
 import { renderCuckoo } from './cuckoo.js';
 import { renderWindows } from './windows.js';
 import { renderVariant } from '../variants.js';
-import { displayCss, displaySize } from '../../svg/plate.js';
+import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -246,7 +246,7 @@ function renderPunchcard(data, theme, options) {
   const gridW = width - pad - gridX;
   const pitch = gridW / 24;
   const rowH = Math.min(22, pitch + 4);
-  const gridY = 66;
+  const gridY = 52;
   const maxR = Math.min(pitch, rowH) / 2 - 1;
   const max = Math.max(1, ...stats.grid.flat());
 
@@ -265,10 +265,11 @@ function renderPunchcard(data, theme, options) {
   const axis = [0, 3, 6, 9, 12, 15, 18, 21].map((h) =>
     text((gridX + h * pitch + pitch / 2).toFixed(1), axisY, String(h).padStart(2, '0'), 'mono mut', 'font-size="9.5" text-anchor="middle"')).join('');
   const ruleY = axisY + 12;
-  const height = Math.round(ruleY + 34);
+  const height = Math.round(ruleY + 44);
   const line = stats.total
-    ? `${who.name} · peak ${hourLabel(stats.peakHour)} · ${WEEKDAYS[stats.busiestDay]} busiest · ${pct(stats.weekendShare)} on weekends`
+    ? `Peak ${hourLabel(stats.peakHour)} · ${WEEKDAYS[stats.busiestDay]} busiest${width > 440 ? ` · ${pct(stats.weekendShare)} on weekends` : ''}`
     : who.blurb;
+  const nameW = displayWidth(who.name, 24);
 
   return card({
     width,
@@ -280,7 +281,8 @@ function renderPunchcard(data, theme, options) {
       ${rows}
       ${axis}
       ${hairline(pad, ruleY, width - pad, ruleY, theme)}
-      ${text(pad, ruleY + 21, fitUi(line, 11.5, width - pad * 2), 'ink', 'font-size="11.5"')}
+      ${text(pad, ruleY + 29, who.name, 'd ink', 'font-size="24"')}
+      ${text(width - pad, ruleY + 28, fitUi(line, 11.5, width - pad * 2 - nameW - 16), 'mut', 'font-size="11.5" text-anchor="end"')}
     `,
   });
 }

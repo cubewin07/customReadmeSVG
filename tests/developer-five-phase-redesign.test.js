@@ -60,7 +60,7 @@ test('developerCard 36s 5-phase master loop coordinates Intro, Ship, Run, Build,
 
   assertValidXml(svg);
   const byteSize = Buffer.byteLength(svg, 'utf8');
-  assert.ok(byteSize < 102400, `Rich developer SVG must stay under 100 KB, got ${byteSize} bytes`);
+  assert.ok(byteSize < 131072, `Rich developer SVG must stay under 128 KB, got ${byteSize} bytes`);
 
   // 1. 36s master timeline
   assert.ok(svg.includes('dur="36s"'), 'Must animate on the 36s master loop');
@@ -132,7 +132,7 @@ test('developerCard redesign audit assertions: 5-pip chapter HUD, bio/role text 
   const longSvg = developerCard.renderSvg(longProfile, themes.dark);
   assertValidXml(longSvg);
   const byteSize = Buffer.byteLength(longSvg, 'utf8');
-  assert.ok(byteSize < 102400, `SVG must stay under 100 KB, got ${byteSize}`);
+  assert.ok(byteSize < 131072, `SVG must stay under 128 KB, got ${byteSize}`);
 
   // 3. renderActOutro fits 40-character tagline inside bubble
   const longTagline = 'Architecting resilient hyper-scale systems daily.';

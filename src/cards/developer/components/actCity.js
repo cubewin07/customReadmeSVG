@@ -1,11 +1,9 @@
 import { anim, tr, sl, sla } from '../utils/timeline.js';
 
-/**
- * Calculates building stack height (0..4 cubes) from commit count.
- */
-function cubeHeight(count) {
+/** Building height (0..4 cubes), measured against the busiest of the days shown. */
+function cubeHeight(count, max) {
   if (!count || count <= 0) return 0;
-  return Math.min(4, Math.ceil(count / 2.5));
+  return Math.min(4, Math.ceil(4 * (count / max) ** 0.45));
 }
 
 /**
@@ -35,11 +33,12 @@ export function renderActCity(counts = []) {
   }
 
   // 3D Voxel Building Columns ordered by isometric depth
+  const max = Math.max(1, ...cData.slice(0, 49));
   const columns = [];
   for (let i = 0; i < 7; i++) {
     for (let j = 0; j < 7; j++) {
       const idx = i * 7 + j;
-      const hh = cubeHeight(cData[idx]);
+      const hh = cubeHeight(cData[idx], max);
       if (hh > 0) {
         columns.push({ depth: i + j, i, j, hh });
       }
@@ -98,11 +97,11 @@ export function renderActCity(counts = []) {
   let crystalsSvg = '';
   for (const [cx, cy, cDur, cDel] of crystalCoords) {
     crystalsSvg += `
-      <g transform="translate(${cx},${cy})">
+      <g transform="translate(${cx},${cy})"><g>
         ${sl('translate', ['0 0', '0 -6', '0 0'], cDur, cDel)}
         <polygon points="0,-7 5,0 0,7 -5,0" fill="url(#antiGravCrystalGrad)" stroke="#38bdf8" stroke-width="0.6"/>
         <line x1="0" y1="-7" x2="0" y2="7" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.5"/>
-      </g>`;
+      </g></g>`;
   }
 
   // Calculate 7-week commit total
@@ -116,7 +115,7 @@ export function renderActCity(counts = []) {
     ${anim('opacity', [[0, 0], [17.6, 0], [18.2, 1], [23.5, 1], [24, 0]])}
 
     <!-- 3D Isometric City Floating Island Stage -->
-    <g transform="translate(364,112) scale(1.56)">
+    <g transform="translate(364,132) scale(1.46)">
       <!-- Anti-Gravity Reactor Glow Beneath Island -->
       <ellipse cx="0" cy="115" rx="80" ry="24" fill="url(#antiGravCore)"/>
 

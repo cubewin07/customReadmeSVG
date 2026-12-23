@@ -141,11 +141,12 @@ export const signatureCard = {
         }
       });
       const depth = rowCount > 1 ? r / (rowCount - 1) : 1;
-      gradients += `<linearGradient id="ridge-${r}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${(base - amplitude).toFixed(1)}" y2="${base}"><stop offset=".6" stop-color="${theme.accent}"/><stop offset=".93" stop-color="${theme.text}"/></linearGradient>`;
+      gradients += `<linearGradient id="ridge-${r}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${(base - amplitude).toFixed(1)}" y2="${base}"><stop offset=".6" stop-color="${theme.accent}"/><stop offset=".93" stop-color="${theme.text}"/></linearGradient><path id="ridge-line-${r}" pathLength="1" d="${line}" stroke-linejoin="round" stroke-linecap="round"/>`;
       const showLabel = r > 0 && r % 2 === (rowCount - 1) % 2;
       return `<g>
         ${solid ? `<path class="fade" style="animation-delay:${delay}ms" d="${line}L${width} ${base + 60}L0 ${base + 60}Z" fill="${theme.bg}"/>` : ''}
-        <path class="ridge" style="animation-delay:${delay}ms" pathLength="1" d="${line}" stroke="url(#ridge-${r})" stroke-width="${(1.8 + depth * 1.4).toFixed(2)}" stroke-linejoin="round"/>
+        <use href="#ridge-line-${r}" class="ridge" style="animation-delay:${delay}ms" stroke="url(#ridge-${r})" stroke-width="${(1.8 + depth * 1.4).toFixed(2)}"/>
+        <use href="#ridge-line-${r}" class="glint" style="animation-delay:${2200 + r * 420}ms" stroke="${theme.accent}" stroke-width="${(3.4 + depth * 2).toFixed(2)}"/>
         ${showLabel ? `<g class="fade" style="animation-delay:${delay + 300}ms">${plateText(width - pad, base - 4, monthOf(windowDays[0]?.date), 'm mut', 'font-size="13" text-anchor="end"')}</g>` : ''}
       </g>`;
     }).join('');
@@ -164,7 +165,7 @@ export const signatureCard = {
       </g>`;
     }
 
-    // "Now" sits at the end of the front ridge and is the only thing that keeps moving.
+    // "Now" sits at the end of the front ridge.
     const nowX = windows.length ? x1 : 0;
     const nowY = windows.length
       ? ridgePoints(windows[windows.length - 1], { x0, x1, base: lastBase, amplitude, max, width })
@@ -194,6 +195,8 @@ export const signatureCard = {
       defs: gradients,
       css: `
         .ridge{stroke-dasharray:1;animation:plateDraw 1.1s cubic-bezier(.3,.7,.2,1) both;}
+        .glint{stroke-dasharray:0 1;stroke-dashoffset:0;opacity:0;animation:glint 9s linear infinite;}
+        @keyframes glint{0%{stroke-dasharray:.05 1;stroke-dashoffset:.05;opacity:1}22%{stroke-dasharray:.05 1;stroke-dashoffset:-1;opacity:1}22.01%,100%{stroke-dasharray:0 1;opacity:0}}
         .pulse{transform-box:fill-box;transform-origin:center;animation:platePulse 2.4s ease-out infinite;}
       `,
       body: `

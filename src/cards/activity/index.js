@@ -12,6 +12,7 @@ import {
   heatLegend,
   metricRow,
   padX,
+  poster,
   text,
 } from '../../svg/kit.js';
 import { renderCoaster } from './coaster.js';
@@ -19,13 +20,14 @@ import { renderGarden } from './garden.js';
 import { renderVinyl } from './vinyl.js';
 import { renderHanabi } from './hanabi.js';
 import { renderKaiju } from './kaiju.js';
+import { renderDominoes } from './dominoes.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju };
+const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju, dominoes: renderDominoes };
 
 export const activityCard = {
   id: 'activity',
@@ -143,7 +145,7 @@ export function renderHeatmapLayout(data, theme, options = {}) {
         { label: 'Total', value: formatCount(a.total) },
         { label: 'Current streak', value: `${a.currentStreak}d` },
         { label: 'Best streak', value: `${a.maxStreak}d` },
-        { label: 'Peak day', value: a.busiestDay, font: 'ui' },
+        { label: 'Peak day', value: a.busiestDay },
       ] })}
     `,
   });
@@ -157,7 +159,7 @@ export function renderSparklineLayout(data, theme, options = {}) {
   const width = resolveCardWidth(options.width, 495);
   const pad = padX(width);
   const inner = width - pad * 2;
-  const height = 212;
+  const height = 230;
 
   const series = a.weeklyTotals.slice(-52);
   const hasData = series.some((v) => v > 0);
@@ -165,8 +167,8 @@ export function renderSparklineLayout(data, theme, options = {}) {
   const avgVal = series.length ? Math.round(series.reduce((s, v) => s + v, 0) / series.length) : 0;
   const peakIdx = hasData ? series.indexOf(Math.max(...series)) : -1;
 
-  const chartTop = 58;
-  const chartBottom = 136;
+  const chartTop = 70;
+  const chartBottom = 154;
   const chartH = chartBottom - chartTop;
 
   let curveSvg = text(pad, 102, 'No contribution activity recorded yet.', 'mut', 'font-size="12"');
@@ -184,9 +186,9 @@ export function renderSparklineLayout(data, theme, options = {}) {
       <line x1="${pad}" y1="${chartTop}" x2="${width - pad}" y2="${chartTop}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="2 3" />
       <line x1="${pad}" y1="${(chartTop + chartH / 2).toFixed(1)}" x2="${width - pad}" y2="${(chartTop + chartH / 2).toFixed(1)}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="2 3" />
       <path d="${areaD}" fill="url(#act-spark-grad)" />
-      <path class="ci" d="${lineD}" stroke="${theme.accent}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="${theme.accent}" />
-      ${text(px.toFixed(1), Math.max(52, py - 8).toFixed(1), `Peak ${series[peakIdx]}/wk`, 'mono ink', `font-size="10.5" text-anchor="${peakAnchor}"`)}
+      <path class="ci" d="${lineD}" stroke="${theme.accent}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${theme.accent}" />
+      ${text((px + (peakAnchor === 'end' ? -12 : peakAnchor === 'start' ? 12 : 0)).toFixed(1), (peakAnchor === 'middle' ? py - 11 : py + 6).toFixed(1), `Peak ${formatCount(series[peakIdx])} a week`, 'num', `font-size="17" text-anchor="${peakAnchor}"`)}
     `;
   }
 
@@ -232,19 +234,19 @@ export function renderIsometricLayout(data, theme, options = {}) {
   const a = extractActivity(data, options);
   const width = resolveCardWidth(options.width, 495);
   const pad = padX(width);
-  const height = 236;
+  const height = 326;
 
   const weeksShown = width <= 440 ? 14 : width >= 700 ? 26 : 18;
   const recent = a.weeks.slice(-weeksShown);
   const padded = [...Array(Math.max(0, weeksShown - recent.length)).fill(null), ...recent];
   const maxDay = Math.max(1, ...recent.flatMap((w) => (w?.contributionDays || []).map((d) => d?.contributionCount || 0)));
 
-  const dx = width <= 440 ? 9.5 : width >= 700 ? 11.5 : 10.5;
+  const dx = width <= 440 ? 13.5 : width >= 700 ? 12.6 : 14.4;
   const dy = dx * 0.52;
-  const maxPillarH = 38;
+  const maxPillarH = 66;
   const totalSpanX = (weeksShown + 7) * dx;
   const originX = (width - totalSpanX) / 2 + 7 * dx;
-  const originY = 92;
+  const originY = 96;
 
   let prisms = '';
   for (let w = 0; w < weeksShown; w++) {
@@ -280,8 +282,9 @@ export function renderIsometricLayout(data, theme, options = {}) {
     body: `
       ${renderCardHeader({ title: 'isometric activity', owner: a.login, badgeText: `Last ${weeksShown} wks`, width, theme })}
       <g class="ci">${prisms}</g>
-      ${text(pad, height - 16, `${formatCount(a.total)} contributions · ${a.currentStreak}d current · ${a.maxStreak}d best`, 'lbl')}
-      ${heatLegend({ right: width - pad, y: height - 16, theme })}
+      ${poster(pad - 2, height - 38, formatCount(a.total), 58, 150)}
+      ${text(pad, height - 18, `contributions, ${a.maxStreak}d best streak`, 'lbl')}
+      ${heatLegend({ right: width - pad, y: 58, theme })}
     `,
   });
 }

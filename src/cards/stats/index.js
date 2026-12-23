@@ -32,7 +32,7 @@ import { renderGazette } from './gazette.js';
 import { renderFightbill } from './fightbill.js';
 import { renderPinball } from './pinball.js';
 import { renderVariant } from '../variants.js';
-import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
+import { displayCss, displaySize, displayWidth, fitDisplay } from '../../svg/plate.js';
 
 const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball, waiter: renderWaiter };
 
@@ -86,7 +86,7 @@ function statsFields(data, options = {}) {
   const maxStreak = data?.maxStreak ?? currentStreak;
 
   return {
-    name: data?.name || data?.login || options.username || 'Developer',
+    name: options.name || data?.name || data?.login || options.username || 'Developer',
     login: data?.login || options.username || '',
     totalCommits,
     pullRequests,
@@ -172,7 +172,7 @@ export function renderV1RingSvg(data, theme, options = {}) {
     return `
       ${text(rowsX, y, label, 'mut', 'font-size="11.5"')}
       ${cellMeter({ x: meterX, y: y - 8, total: meterTotal, ratio: meterRatio(value, midpoint), size: 7, gap: 2, theme, delay: i * 60 })}
-      ${text(width - pad, y, formatCount(value), 'num', 'font-size="12.5" text-anchor="end"')}`;
+      ${text(width - pad, y, formatCount(value), 'num', 'font-size="17" text-anchor="end"')}`;
   }).join('');
 
   return card({
@@ -183,8 +183,8 @@ export function renderV1RingSvg(data, theme, options = {}) {
     body: `
       ${renderCardHeader({ title: 'stats', owner: s.login, badgeText: `${formatCount(s.totalCommits)} Commits`, width, theme })}
       ${tickRing({ cx, cy, r: ringR, ratio: s.rank.score / 100, theme })}
-      ${text(cx, cy + 2, s.rank.level, 'num', `font-size="28" text-anchor="middle"`)}
-      ${text(cx, cy + 19, `Score ${s.rank.score}`, 'lbl', 'text-anchor="middle"')}
+      ${text(cx, cy + 9, s.rank.level, 'num', `font-size="44" text-anchor="middle"`)}
+      ${text(cx, cy + 25, `Score ${s.rank.score}`, 'lbl', 'text-anchor="middle"')}
       ${text(cx, cy + ringR + 22, 'Overall Rank', 'lbl', 'text-anchor="middle"')}
       ${rows}
     `,
@@ -222,8 +222,8 @@ export function renderV1MixSvg(data, theme, options = {}) {
     return `
       <rect x="${x}" y="84" width="9" height="9" rx="2" fill="${theme.accent}" fill-opacity="${item.opacity}" />
       ${text(x + 13, 93, fitUi(item.label, 11, colW - 18), 'lbl')}
-      ${text(x, 115, formatCount(item.value), 'num', `font-size="${colW < 95 ? 15 : 17}"`)}
-      ${text(x, 132, item.value && item.percentage < 0.1 ? '<0.1%' : formatPercent(Math.round(item.percentage * 10) / 10), 'mono mut', 'font-size="11"')}`;
+      ${text(x, 121, formatCount(item.value), 'num', `font-size="${colW < 95 ? 22 : 26}"`)}
+      ${text(x, 136, item.value && item.percentage < 0.1 ? '<0.1%' : formatPercent(Math.round(item.percentage * 10) / 10), 'mono mut', 'font-size="11"')}`;
   }).join('');
 
   return card({
@@ -290,10 +290,10 @@ export function renderV1CrestSvg(data, theme, options = {}) {
     const value = formatCount(axis.value);
     if (i === 0) {
       return text(x.toFixed(1), (y - 4).toFixed(1), axis.label, 'lbl', 'text-anchor="middle"')
-        + text((x + uiWidth(axis.label, 11) / 2 + 6).toFixed(1), (y - 4).toFixed(1), value, 'num', 'font-size="11"');
+        + text((x + uiWidth(axis.label, 11) / 2 + 6).toFixed(1), (y - 4).toFixed(1), value, 'num', 'font-size="15"');
     }
     return text(x.toFixed(1), y.toFixed(1), axis.label, 'lbl', `text-anchor="${anchor}"`)
-      + text(x.toFixed(1), (y + 14).toFixed(1), value, 'num', `font-size="11" text-anchor="${anchor}"`);
+      + text(x.toFixed(1), (y + 15).toFixed(1), value, 'num', `font-size="15" text-anchor="${anchor}"`);
   }).join('');
 
   return card({
@@ -304,9 +304,9 @@ export function renderV1CrestSvg(data, theme, options = {}) {
     body: `
       ${renderCardHeader({ title: 'rank', owner: s.login, width, theme })}
       ${text(pad, 66, 'Overall tier', 'lbl')}
-      ${text(pad - 3, 134, s.rank.level, 'mono', `font-size="${s.rank.level.length > 1 ? 62 : 74}" font-weight="700" fill="${theme.accent}"`)}
-      ${text(pad, 164, `Score ${s.rank.scoreText}`, 'mono ink', 'font-size="12"')}
-      ${cellMeter({ x: pad, y: 174, total: meterTotal, ratio: s.rank.score / 100, size: 7, gap: 2, theme })}
+      ${text(pad - 2, 148, s.rank.level, 'd', `font-size="${displaySize(s.rank.level, leftW, 94)}" fill="${theme.accent}"`)}
+      ${text(pad, 170, `Score ${s.rank.scoreText}`, 'mono ink', 'font-size="12"')}
+      ${cellMeter({ x: pad, y: 180, total: meterTotal, ratio: s.rank.score / 100, size: 7, gap: 2, theme })}
       <g class="radar-chart">
         ${rings}
         ${spokes}
@@ -351,7 +351,7 @@ export function renderV1YearSvg(data, theme, options = {}) {
         const label = s.monthLabels[i];
         return `
           ${h ? `<rect class="trajectory-bar ci" x="${x.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${theme.accent}" fill-opacity="${isPeak ? 1 : 0.45}" style="animation-delay:${i * 30}ms" />` : ''}
-          ${isPeak ? text((x + barW / 2).toFixed(1), (baseY - h - 5).toFixed(1), formatCount(value), 'num', 'font-size="11" text-anchor="middle"') : ''}
+          ${isPeak ? text((x + barW / 2).toFixed(1), (baseY - h - 5).toFixed(1), formatCount(value), 'num', 'font-size="18" text-anchor="middle"') : ''}
           ${label && (slot >= 26 || i % 2 === 0) ? text((x + barW / 2).toFixed(1), baseY + 15, label, 'lbl', 'text-anchor="middle"') : ''}`;
       }).join('')
     : '';
@@ -395,13 +395,13 @@ export function renderV1TickerSvg(data, theme, options = {}) {
     theme,
     body: `
       ${text(pad, 30, 'Rank', 'lbl')}
-      ${text(pad, 53, s.rank.level, 'num', `font-size="22" style="fill:${theme.accent}"`)}
+      ${text(pad, 54, s.rank.level, 'num', `font-size="24" style="fill:${theme.accent}"`)}
       ${hairline(ruleX, 16, ruleX, height - 16, theme)}
       ${metricRow({ x: metricsX, y: 19, width: width - pad - metricsX, size: 15, gap: 8, items: [
         { label: 'Commits', value: formatCount(s.totalCommits) },
         { label: 'PRs', value: formatCount(s.pullRequests), flex: 0.7 },
         { label: 'Stars', value: formatCount(s.totalStars), flex: 0.8 },
-        { label: 'Followers', value: formatCount(s.followers) },
+        s.followers ? { label: 'Followers', value: formatCount(s.followers) } : { label: 'Best streak', value: `${s.maxStreak}d` },
       ] })}
     `,
   });
@@ -420,7 +420,8 @@ export function renderV1StreakSvg(data, theme, options = {}) {
   const leftW = width <= 440 ? 104 : 124;
   const gridX = pad + leftW + 12;
   const room = width - pad - gridX;
-  const weeksShown = s.weeks.length ? Math.min(53, s.weeks.length) : 26;
+  // As many weeks as fit in cells big enough to tell apart.
+  const weeksShown = Math.min(53, s.weeks.length || 26, Math.floor(room / 11.5));
   const gridW = Math.min(room, weeksShown * 14);
   const grid = contributionGrid({ x: gridX, y: 52, weeks: s.weeks, weeksShown, width: gridW, gap: 2, theme });
   const legendY = 52 + grid.height + 18;
@@ -509,8 +510,8 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
   const impact = bestDay ? `⚡ BEST DAY ${formatCount(bestDay)}` : 'LAST 12 MONTHS';
   const handle = s.login ? `(@${s.login})` : '';
   const headRoom = width - pad * 2 - monoWidth(impact, 11) - 18;
-  const shownName = fitUi(s.name, 15, Math.max(headRoom - monoWidth(handle, 11) - 8, headRoom * 0.55), 600);
-  const handleX = pad + uiWidth(shownName, 15, 600) + 8;
+  const shownName = fitDisplay(s.name, 23, Math.max(headRoom - monoWidth(handle, 11) - 10, headRoom * 0.55));
+  const handleX = pad + displayWidth(shownName, 23) + 10;
   const shownHandle = fitMono(handle, 11, pad + headRoom - handleX);
 
   return card({
@@ -523,9 +524,9 @@ export function renderV1CyberTelemetrySvg(data, theme, options = {}) {
     body: `
       ${corners}
       ${text(pad, 28, 'SYS.DEV // TELEMETRY HUD', 'mono', `font-size="10" letter-spacing="1" fill="${theme.accent}"`)}
-      ${text(pad, 47, shownName, 'ink', 'font-size="15" font-weight="600"')}
-      ${text(handleX.toFixed(1), 47, shownHandle, 'mono mut', 'font-size="11"')}
-      ${text(width - pad, 47, impact, 'mono ink', 'font-size="11" text-anchor="end"')}
+      ${text(pad, 50, shownName, 'd ink', 'font-size="23"')}
+      ${text(handleX.toFixed(1), 49, shownHandle, 'mono mut', 'font-size="11"')}
+      ${text(width - pad, 49, impact, 'mono ink', 'font-size="11" text-anchor="end"')}
       ${readouts}
       ${hairline(width - pad - ringW - 2, 64, width - pad - ringW - 2, 200, theme)}
       ${tickRing({ cx: ringCx, cy: 122, r: 50, ratio: s.rank.score / 100, ticks: 40, tickLength: 8, tickWidth: 3, theme })}

@@ -34,7 +34,7 @@ test('Languages compact variant renders clean ~110px stacked bar and legend with
   assertValidXml(svg);
   assert.ok(svg.includes('height="110"') || svg.includes('height="115"') || svg.includes('height="120"'), 'Height should be compact ~110px');
   assert.ok(svg.includes('TypeScript') && svg.includes('50.0%'), 'Must show top language and percentage');
-  assert.ok(!svg.includes('KB') && !svg.includes('MB'), 'Must not have inline KB/MB clutter');
+  assert.ok(!/[KM]B/.test(svg.replace(/base64,[^)]+/g, '')), 'Must not have inline KB/MB clutter');
 });
 
 test('Languages donut variant renders center top-language hole callout, top-5 legend, and Other percentage', () => {

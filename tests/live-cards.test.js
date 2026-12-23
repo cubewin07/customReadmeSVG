@@ -111,7 +111,7 @@ test('hero rotates weekly and stays stable within a week', () => withTempDir(asy
     return layout;
   };
 
-  const base = WEEK_MS * 10;
+  const base = WEEK_MS * HERO_ROTATION.length * 2;
   const startOfWeek = await captureHeroLayout(base);
   const laterSameWeek = await captureHeroLayout(base + WEEK_MS - 1);
   assert.equal(laterSameWeek, startOfWeek);

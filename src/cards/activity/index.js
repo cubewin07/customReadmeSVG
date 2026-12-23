@@ -21,13 +21,14 @@ import { renderVinyl } from './vinyl.js';
 import { renderHanabi } from './hanabi.js';
 import { renderKaiju } from './kaiju.js';
 import { renderDominoes } from './dominoes.js';
+import { renderLaundry } from './laundry.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize } from '../../svg/plate.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju, dominoes: renderDominoes };
+const VARIANTS = { vinyl: renderVinyl, hanabi: renderHanabi, garden: renderGarden, coaster: renderCoaster, kaiju: renderKaiju, dominoes: renderDominoes, laundry: renderLaundry };
 
 export const activityCard = {
   id: 'activity',

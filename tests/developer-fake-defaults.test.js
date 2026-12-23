@@ -41,7 +41,7 @@ test('renderChapterTracker renders honest 0 commits and 0 streak instead of fake
   assert.ok(!svg.includes('142'), 'Chapter tracker must not contain hardcoded 142 commits');
   assert.ok(svg.includes('(0C)') || svg.includes('(0 COMMITS)'), 'Chapter tracker must display (0C) when count is 0');
   assert.ok(!svg.includes('14-day'), 'Chapter tracker must not fall back to 14-day streak');
-  assert.ok(svg.includes('0-day streak'), 'Chapter tracker should display honest 0-day streak');
+  assert.ok(!svg.includes('day streak'), 'Without a streak there is no streak badge');
 });
 
 test('renderInfoPanel does not render fake ea77b7c or fake 64 stars for zero-stat user', () => {

@@ -22,13 +22,14 @@ import { renderAquarium } from './aquarium.js';
 import { renderElements } from './elements.js';
 import { renderSushi } from './sushi.js';
 import { renderGumball } from './gumball.js';
+import { renderPizza } from './pizza.js';
 import { renderFestival } from './festival.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize, displayWidth } from '../../svg/plate.js';
 
 /** Variants get the same languages as the built-in layouts, so `hide` works on them too. */
 const visible = (render) => (data, theme, options) => render({ ...data, languages: filterLanguages(data?.languages, options) }, theme, options);
-const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi), gumball: visible(renderGumball), festival: visible(renderFestival) };
+const VARIANTS = { elements: visible(renderElements), aquarium: visible(renderAquarium), sushi: visible(renderSushi), gumball: visible(renderGumball), festival: visible(renderFestival), pizza: visible(renderPizza) };
 
 export const languagesCard = {
   id: 'languages',
@@ -282,7 +283,7 @@ export function renderEvolutionLayout(data, theme, options = {}) {
   const height = list.length ? 102 + list.length * rowH : 104;
 
   const nameW = width <= 440 ? 84 : 112;
-  const deltaW = 62;
+  const deltaW = 70;
   const trackX = pad + nameW + 6;
   const trackW = inner - nameW - deltaW - 12;
   const maxShare = Math.max(1, ...list.flatMap((l) => [l.percentage, l.recentShare ?? l.percentage]));

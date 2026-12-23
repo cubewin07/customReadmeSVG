@@ -23,6 +23,92 @@
 
 .preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
+/* ---------- gate: an unlit neon sign that is also the username field ---------- */
+
+.gate {
+  --tube: #FFE3D3;
+  --glow: #FF7A2F;
+  --kerb: 63%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(520px, 92svh, 1000px);
+  overflow: hidden;
+  background:
+    linear-gradient(#4B5474, #4B5474) 0 var(--kerb) / 100% 3px no-repeat,
+    linear-gradient(transparent var(--kerb), #01071A var(--kerb)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='38'%3E%3Cpath d='M0 0H76M0 19H76M19 0V19M57 19V38' stroke='%23020923' stroke-width='3'/%3E%3C/svg%3E"),
+    #030E30;
+  color: #FFF8EE;
+}
+.gate :focus-visible { outline-color: var(--signal); }
+.gate .nav { position: relative; z-index: 1; }
+.gate-form { flex: 1; min-height: 0; container-type: inline-size; }
+.gate h1 { margin: 0; padding: 0 var(--gutter) clamp(4px, 1.5svh, 18px); font: 900 clamp(30px, 4.4vw, 64px)/1 var(--display); text-align: center; text-wrap: balance; }
+
+/* The letters stand on the kerb, and the road takes the reflection. */
+.gate-wall { position: absolute; inset: auto 0 calc(100% - var(--kerb)); }
+.sign {
+  position: relative;
+  font: 900 min(calc((100cqw - 2 * var(--gutter)) / var(--em)), 37svh, 400px)/1 var(--display);
+  text-transform: uppercase;
+  text-align: center;
+}
+.sign input, .sign-wet {
+  display: block;
+  width: 100%;
+  height: 1em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: .018em #56608A;
+}
+.sign input { caret-color: var(--tube); outline: none; margin-bottom: -.02em; }
+.sign input::placeholder { color: inherit; opacity: 1; }
+.sign-wet {
+  position: absolute;
+  top: 100%;
+  transform: scaleY(-.72);
+  transform-origin: 50% 0;
+  translate: 0 .74em;
+  opacity: .34;
+  filter: blur(.022em);
+  white-space: pre;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000);
+  mask: linear-gradient(transparent, #000);
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  inset: -40% 0 0;
+  background: radial-gradient(50% 60% at 50% 62%, rgba(255, 122, 47, .3), transparent);
+  opacity: 0;
+  transition: opacity .5s;
+  pointer-events: none;
+}
+.sign.is-lit::before { opacity: 1; }
+.sign.is-lit input {
+  position: relative;
+  -webkit-text-stroke-color: var(--tube);
+  filter: drop-shadow(0 0 .02em var(--glow)) drop-shadow(0 0 .02em var(--glow)) drop-shadow(0 0 .11em var(--glow));
+}
+.sign.is-lit .sign-wet { -webkit-text-stroke: .05em var(--glow); opacity: .6; animation: strike .32s step-end; }
+.sign:focus-within input::placeholder { animation: hum 2.4s ease-in-out infinite; }
+.is-checking .sign input { animation: buzz 1.1s step-end infinite; }
+@keyframes strike { 0% { opacity: .1; } 30% { opacity: .6; } 45% { opacity: .15; } 70% { opacity: .6; } }
+@keyframes hum { 50% { -webkit-text-stroke-color: #8B96C4; } }
+@keyframes buzz { 0% { opacity: 1; } 42% { opacity: .35; } 48% { opacity: 1; } 70% { opacity: .55; } 74% { opacity: 1; } }
+
+.gate-go { position: absolute; inset: auto var(--gutter) clamp(24px, 7svh, 72px); display: grid; justify-items: center; gap: 14px; text-align: center; }
+.gate-go .btn { min-width: 210px; padding: 18px 30px; font-size: 18px; }
+.gate-go .btn:disabled { background: #FFF8EE; cursor: progress; }
+.gate-go p { margin: 0; min-height: 1.5em; font-size: 17px; text-shadow: 0 0 10px #01071A, 0 0 4px #01071A; }
+
 /* ---------- hero: the page takes the colour of the scene ---------- */
 
 .hero {
@@ -51,35 +137,16 @@
 .hero-text { container-type: inline-size; min-width: 0; }
 .hero h1 {
   margin: 0;
-  font: 900 clamp(26px, calc(100cqw / (var(--chars) * .53)), 124px)/.9 var(--display);
+  font: 900 clamp(26px, calc(100cqw / var(--em)), 124px)/.9 var(--display);
   text-transform: uppercase;
 }
-.handle {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  max-width: 100%;
-  border-bottom: .06em solid currentColor;
-  cursor: text;
-}
-.handle::after { content: attr(data-value); grid-area: 1 / 2; visibility: hidden; overflow: hidden; white-space: pre; padding-right: .06em; }
-.handle input {
-  grid-area: 1 / 2;
-  width: 100%;
-  min-width: 2ch;
-  padding: 0;
-  border: 0;
-  background: none;
-  outline: none;
-  font: inherit;
-  text-transform: inherit;
-  color: inherit;
-}
-.handle input::placeholder { color: inherit; opacity: .45; }
-.handle:focus-within { border-bottom-width: .12em; margin-bottom: -.06em; }
+.handle { display: block; overflow-wrap: anywhere; }
 .hero-as { display: block; margin-top: .1em; text-wrap: balance; }
 .hero-line { max-width: 34ch; margin: 24px 0 0; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.45; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.hero-hint { margin: 18px 0 0; font-size: 15px; }
+.hero-hint { max-width: 44ch; margin: 18px 0 0; font-size: 15px; }
+.hero-hint button, .wall-note button { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.hero-hint code { font: 400 14px/1 var(--mono); }
 .btn-fill { background: var(--on); color: var(--flood); min-width: 172px; transition: background-color .3s, color .6s; }
 .btn-line { border-color: var(--on); background: none; color: var(--on); }
 .btn-line:hover { background: var(--on); color: var(--flood); }
@@ -103,6 +170,8 @@
 .wall { padding: clamp(56px, 7vw, 104px) var(--gutter); background: var(--white); }
 .wall-head { margin-bottom: 36px; }
 .wall-head h2 { max-width: 16ch; margin: 0 0 28px; font: 900 clamp(48px, 7.4vw, 116px)/.88 var(--display); text-transform: uppercase; text-wrap: balance; }
+.wall-note { max-width: 60ch; margin: 0 0 24px; font-size: 18px; color: var(--ink-2); }
+.wall-note button { color: var(--ink); }
 .filters { display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .filters button { padding: 8px 0; border: 0; border-bottom: 3px solid transparent; background: none; font-size: 17px; font-weight: 500; color: var(--ink-2); }
 .filters button:hover { color: var(--ink); }
@@ -398,11 +467,15 @@
 
 /* ---------- small screens ---------- */
 
+@media (max-width: 700px) {
+  .gate { --kerb: 50%; height: clamp(440px, 74svh, 640px); }
+}
+
 @media (max-width: 900px) {
   .hero { min-height: 0; }
   .hero-stage { grid-template-columns: minmax(0, 1fr); padding-bottom: 20px; }
   .hero-card { order: -1; min-height: 200px; }
-  .hero h1 { font-size: clamp(26px, calc(100cqw / (var(--chars) * .53)), 92px); }
+  .hero h1 { font-size: clamp(26px, calc(100cqw / var(--em)), 92px); }
   .hero-line { min-height: 2.9em; margin-top: 16px; }
   .hero-cta { margin-top: 18px; }
   .reel { flex-direction: column; }

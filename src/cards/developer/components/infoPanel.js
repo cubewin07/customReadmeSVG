@@ -40,7 +40,7 @@ export function renderInfoPanel(data, theme) {
   const left = 32;
   const right = 540;
 
-  const rawName = String(data.name || 'Le Tan Thang').toUpperCase();
+  const rawName = String(data.name || 'Developer').toUpperCase();
   const nameSize = Math.max(44, displaySize(rawName, 470, 134));
   const nameFit = fitDisplay(rawName, nameSize, 470);
   const name = escapeXml(nameFit);
@@ -49,9 +49,9 @@ export function renderInfoPanel(data, theme) {
   const cap = nameSize * DISPLAY_CAP;
   const caretX = left + nameW + 6;
 
-  const handle = escapeXml(fitText(data.handle || '@cubewin07', 15, 220));
-  const handleW = Math.round(measureText(data.handle || '@cubewin07', 15) * 1.08);
-  const role = escapeXml(fitText(data.role || 'Full-Stack Engineer & Creative Coder', 15, Math.max(120, right - left - handleW - 24)));
+  const handle = escapeXml(fitText(data.handle || '@developer', 15, 220));
+  const handleW = Math.round(measureText(data.handle || '@developer', 15) * 1.08);
+  const role = escapeXml(fitText(data.role || 'On GitHub', 15, Math.max(120, right - left - handleW - 24)));
 
   const joinedYear = data.joinedYear || (data.createdAt ? new Date(data.createdAt).getFullYear() : 2024);
   const customStatus = data.customStatus

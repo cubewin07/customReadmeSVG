@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SAMPLE_USER } from '../runtime/sample.js';
 import { themes } from '../svg/theme.js';
 import { CARDS, CATEGORIES, LOCAL_TZ, THEMES, WIDTHS, cardPath, embedCode, getCardMeta, isScene } from './catalog.js';
 import { useCopy } from './hooks.js';
@@ -12,7 +13,8 @@ const SNIPPETS = [
 const LANG_COUNTS = ['4', '6', '8', '10', '12'];
 const REPO_COUNTS = ['8', '16', '24', '36'];
 
-export default function Studio({ user, baseUrl, selection, onSelect }) {
+export default function Studio({ account, baseUrl, selection, onSelect, onAsk }) {
+  const user = account?.login || 'your-username';
   const [theme, setTheme] = useState('');
   const [accent, setAccent] = useState('');
   const [transparent, setTransparent] = useState(false);
@@ -46,9 +48,9 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
     langs_count: opts.has('langs') && langs !== '8' ? langs : '',
     repos: opts.has('repos') && repos !== '16' ? repos : '',
   };
-  const url = `${baseUrl}${cardPath(user, meta.id, params)}`;
+  const url = `${baseUrl}${cardPath(account?.login || SAMPLE_USER, meta.id, params)}`;
   const alt = `${user}'s ${meta.name} card`;
-  const code = embedCode(url, alt)[snippet];
+  const code = embedCode(`${baseUrl}${cardPath(user, meta.id, params)}`, alt)[snippet];
 
   const loading = shown !== url && failed !== url;
 
@@ -78,7 +80,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
     <section className="studio" id="studio" aria-labelledby="studio-title">
       <div className="studio-head">
         <h2 id="studio-title">Make it yours</h2>
-        <p>Pick a card, change how it looks, then copy the code into your README.</p>
+        <p>{account ? 'Pick a card, change how it looks, then copy the code into your README.' : 'Pick a card and change how it looks. Add your username to get the code for it.'}</p>
       </div>
 
       <div className="studio-grid">
@@ -233,7 +235,7 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
               <span className="loadbar" aria-hidden="true" />
               {shown && <img key={shown} className="print" src={shown} alt={alt} />}
               {!shown && failed !== url && <span className="stage-wait">Drawing your card</span>}
-              {failed === url && <span className="stage-wait">This card could not load. Check the username or try another design.</span>}
+              {failed === url && <span className="stage-wait">This card could not load. Try another design, or wait a minute.</span>}
               <img className="preload" src={url} alt="" aria-hidden="true" onLoad={() => setShown(url)} onError={() => setFailed(url)} />
             </div>
           </div>
@@ -246,9 +248,13 @@ export default function Studio({ user, baseUrl, selection, onSelect }) {
                 ))}
               </div>
               <div className="snippet-actions">
-                <button type="button" className="btn btn-signal btn-sm" onClick={() => copy(code)}>{copied ? 'Copied' : 'Copy'}</button>
-                <button type="button" className="btn btn-quiet btn-sm" onClick={download}>Download SVG</button>
-                <a className="btn btn-quiet btn-sm" href={url} target="_blank" rel="noreferrer">Open</a>
+                {account ? (
+                  <>
+                    <button type="button" className="btn btn-signal btn-sm" onClick={() => copy(code)}>{copied ? 'Copied' : 'Copy'}</button>
+                    <button type="button" className="btn btn-quiet btn-sm" onClick={download}>Download SVG</button>
+                    <a className="btn btn-quiet btn-sm" href={url} target="_blank" rel="noreferrer">Open</a>
+                  </>
+                ) : <button type="button" className="btn btn-signal btn-sm" onClick={onAsk}>Enter your username</button>}
               </div>
             </div>
             <pre className="snippet-code"><code>{code}</code></pre>

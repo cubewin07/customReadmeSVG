@@ -28,13 +28,14 @@ import {
 } from '../../svg/kit.js';
 import { renderTrading } from './trading.js';
 import { renderWaiter } from './waiter.js';
+import { renderPet } from './pet.js';
 import { renderGazette } from './gazette.js';
 import { renderFightbill } from './fightbill.js';
 import { renderPinball } from './pinball.js';
 import { renderVariant } from '../variants.js';
 import { displayCss, displaySize, displayWidth, fitDisplay } from '../../svg/plate.js';
 
-const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball, waiter: renderWaiter };
+const VARIANTS = { gazette: renderGazette, trading: renderTrading, fightbill: renderFightbill, pinball: renderPinball, waiter: renderWaiter, pet: renderPet };
 
 export const statsCard = {
   id: 'stats',
@@ -366,7 +367,7 @@ export function renderV1YearSvg(data, theme, options = {}) {
       ${metricRow({ x: pad, y: 48, width: inner, size: 17, items: [
         { label: 'Contributions', value: formatCount(s.totalContributions) },
         { label: 'Longest streak', value: `${s.maxStreak} days` },
-        { label: 'Best month', value: best ? `${best.name} ${formatCount(best.count)}`.trim() : '–' },
+        { label: 'Best month', value: best?.count ? `${best.name} ${formatCount(best.count)}`.trim() : '–' },
       ] })}
       ${hasMonths ? `<g class="monthly-bars">${bars}${hairline(pad, baseY + 0.5, width - pad, baseY + 0.5, theme)}</g>` : ''}
     `,

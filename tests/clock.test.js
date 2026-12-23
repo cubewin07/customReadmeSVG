@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { clockCard, resolveZone, localSlot, persona } from '../src/cards/clock/index.js';
 import { resolveCard } from '../src/core/cards/registry.js';
+import { TRACE_HISTORY_QUERY, TRACE_QUERY } from '../src/core/github/queries.js';
 import '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
 
@@ -43,4 +44,8 @@ test('clock and punchcard render valid XML for data and for no commits', () => {
     execFileSync('xmllint', ['--noout', '-'], { input: empty });
     assert.ok(!empty.includes('NaN'));
   }
+});
+
+test('trace and clock ask only for commits the account wrote', () => {
+  for (const query of [TRACE_QUERY, TRACE_HISTORY_QUERY]) assert.match(query, /history\([^)]*author: \{ id: \$author \}/);
 });

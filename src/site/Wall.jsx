@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import CardImage from './CardImage.jsx';
+import { SAMPLE_USER } from '../runtime/sample.js';
 import { CATEGORIES, DESIGNS, SCENES, cardPath, defaultsFor, isScene } from './catalog.js';
 import { useMedia } from './hooks.js';
 
@@ -10,7 +11,8 @@ const FILTERS = [
 ];
 
 /** Every design, hung edge to edge. Cards are dealt into columns so none of them moves as others load. */
-export default function Wall({ user, baseUrl, onPick }) {
+export default function Wall({ account, baseUrl, onPick, onAsk }) {
+  const user = account?.login || SAMPLE_USER;
   const [filter, setFilter] = useState('scenes');
   const wide = useMedia('(min-width: 1100px)');
   const medium = useMedia('(min-width: 680px)');
@@ -21,7 +23,8 @@ export default function Wall({ user, baseUrl, onPick }) {
   return (
     <section className="wall" id="wall" aria-labelledby="wall-title">
       <div className="wall-head">
-        <h2 id="wall-title">{DESIGNS.length} ways to show the same year</h2>
+        <h2 id="wall-title">{DESIGNS.length} ways to show {account?.total ? `${account.total.toLocaleString('en-US')} contributions` : 'your year'}</h2>
+        {!account && <p className="wall-note">These use a made-up account. <button type="button" onClick={onAsk}>Enter your username</button> and every card redraws with your numbers.</p>}
         <div className="filters" role="group" aria-label="Filter designs">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.name} <span>{f.list.length}</span></button>

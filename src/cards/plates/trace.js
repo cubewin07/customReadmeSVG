@@ -1,3 +1,4 @@
+import { fetchAuthorId } from '../../core/github/author.js';
 import { graphql } from '../../core/github/client.js';
 import { TRACE_HISTORY_QUERY, TRACE_QUERY } from '../../core/github/queries.js';
 import { normalizeTrace } from '../../core/github/normalize.js';
@@ -31,10 +32,10 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
  * keep cold starts inside the serverless timeout; if either trips, the lane shows its most recent
  * commits while the commit count stays exact.
  */
-async function fillCommitDates(username, repo, since, options, deadline) {
+async function fillCommitDates(username, author, repo, since, options, deadline) {
   let cursor = repo.nextCursor;
   for (let page = 0; cursor && page < MAX_HISTORY_PAGES && Date.now() < deadline; page++) {
-    const data = await graphql(TRACE_HISTORY_QUERY, { owner: username, name: repo.name, since, after: cursor }, {
+    const data = await graphql(TRACE_HISTORY_QUERY, { owner: username, name: repo.name, author, since, after: cursor }, {
       ...options,
       cacheKey: `gh:trace:${username}:${repo.name}:${cursor}`,
       ttlMs: options.ttlMs,
@@ -68,14 +69,15 @@ export const traceCard = {
   async fetchData(username, options = {}) {
     const deadline = Date.now() + HISTORY_BUDGET_MS;
     const since = new Date(Date.now() - WINDOW_DAYS * DAY_MS).toISOString();
-    const data = await graphql(TRACE_QUERY, { login: username, since }, {
+    const author = await fetchAuthorId(username, options);
+    const data = await graphql(TRACE_QUERY, { login: username, author, since }, {
       ...options,
       cacheKey: options.cacheKey || `gh:trace:${username}`,
       ttlMs: options.ttlMs || this.cacheTtlMs,
     });
     if (!data?.user) throw new Error(`User "${username}" not found.`);
     const normalized = normalizeTrace(data);
-    await Promise.all(normalized.repos.slice(0, MAX_ROWS).map((repo) => fillCommitDates(username, repo, since, options, deadline)));
+    await Promise.all(normalized.repos.slice(0, MAX_ROWS).map((repo) => fillCommitDates(username, author, repo, since, options, deadline)));
     return normalized;
   },
 

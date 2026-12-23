@@ -1,3 +1,4 @@
+import { fetchAuthorId } from '../../core/github/author.js';
 import { graphql } from '../../core/github/client.js';
 import { TRACE_QUERY } from '../../core/github/queries.js';
 import { renderCardHeader } from '../../svg/header.js';
@@ -107,7 +108,7 @@ function sector(cx, cy, r0, r1, a0, a1) {
 
 const VARIANTS = {
   windows: (data, theme, options) => renderWindows({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
-  cuckoo: (data, theme, options) => renderCuckoo({ ...summary(data, options), name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
+  cuckoo: (data, theme, options) => renderCuckoo({ ...summary(data, options), partial: data?.partial, name: options.name || data?.name || data?.login || options.username || 'Developer' }, theme, options),
 };
 
 export const clockCard = {
@@ -118,15 +119,18 @@ export const clockCard = {
 
   async fetchData(username, options = {}) {
     const since = new Date(Date.now() - 365 * DAY_MS).toISOString();
-    const data = await graphql(TRACE_QUERY, { login: username, since }, {
+    const author = await fetchAuthorId(username, options);
+    const data = await graphql(TRACE_QUERY, { login: username, author, since }, {
       ...options,
       cacheKey: options.cacheKey || `gh:clock:${username}`,
       ttlMs: options.ttlMs || this.cacheTtlMs,
     });
     if (!data?.user) throw new Error(`User "${username}" not found.`);
-    const commitDates = (data.user.repositories?.nodes || []).flatMap((repo) =>
-      (repo.defaultBranchRef?.target?.history?.nodes || []).map((n) => n.committedDate).filter(Boolean));
-    return { login: data.user.login, name: data.user.name || data.user.login, commitDates };
+    const histories = (data.user.repositories?.nodes || []).map((repo) => repo.defaultBranchRef?.target?.history).filter(Boolean);
+    const commitDates = histories.flatMap((history) => (history.nodes || []).map((n) => n.committedDate).filter(Boolean));
+    // The query reads the latest 100 commits of each repository, so a busy account's total is only its latest ones.
+    const partial = histories.some((history) => history.pageInfo?.hasNextPage);
+    return { login: data.user.login, name: data.user.name || data.user.login, commitDates, partial };
   },
 
   renderSvg(data, rawTheme, options = {}) {
@@ -217,7 +221,7 @@ function renderClock(data, theme, options) {
     theme,
     css,
     body: `
-      ${renderCardHeader({ title: 'commit clock', owner: login, badgeText: `${formatCount(stats.total)} commits · ${zone.label}`, width, theme })}
+      ${renderCardHeader({ title: 'commit clock', owner: login, badgeText: `${data?.partial ? 'latest ' : ''}${formatCount(stats.total)} commits · ${zone.label}`, width, theme })}
       <circle cx="${cx}" cy="${cy}" r="${outerR}" stroke="${theme.subtleBorder || theme.border}" stroke-dasharray="2 4" />
       ${track}
       ${wedges}
@@ -277,7 +281,7 @@ function renderPunchcard(data, theme, options) {
     title: `${login || 'Developer'} commit punchcard`,
     theme,
     body: `
-      ${renderCardHeader({ title: 'punchcard', owner: login, badgeText: `${formatCount(stats.total)} commits · ${zone.label}`, width, theme })}
+      ${renderCardHeader({ title: 'punchcard', owner: login, badgeText: `${data?.partial ? 'latest ' : ''}${formatCount(stats.total)} commits · ${zone.label}`, width, theme })}
       ${rows}
       ${axis}
       ${hairline(pad, ruleY, width - pad, ruleY, theme)}

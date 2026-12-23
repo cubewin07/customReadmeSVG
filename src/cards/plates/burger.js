@@ -14,7 +14,7 @@ const FILLING = 214;
 const THIN = 17;
 
 const percent = (n) => (n < 0.1 ? '<0.1%' : `${n >= 10 ? Math.round(n) : Math.round(n * 10) / 10}%`);
-const weigh = (bytes) => (bytes >= 1e6 ? `${px(bytes / 1e6)} MB` : bytes >= 1e3 ? `${Math.round(bytes / 1e3)} KB` : `${count(bytes)} B`);
+const weigh = (bytes) => (bytes >= 1e9 ? `${px(bytes / 1e9)} GB` : bytes >= 1e6 ? `${px(bytes / 1e6)} MB` : bytes >= 1e3 ? `${Math.round(bytes / 1e3)} KB` : `${count(bytes)} B`);
 
 /** Fillings take turns at being a patty, cheese, lettuce and tomato. Each is drawn from its top edge down. */
 const FILLINGS = [

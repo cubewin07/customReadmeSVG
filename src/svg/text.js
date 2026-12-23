@@ -111,17 +111,11 @@ export function wrapText(text, fontPx, maxWidth, maxLines = 2) {
 
     if (width <= maxWidth) {
       currentLine = candidate;
+    } else if (lines.length === maxLines - 1) {
+      // The last allowed line takes everything that is left, cut to fit.
+      return [...lines, fitText([currentLine, ...words.slice(i)].filter(Boolean).join(' '), fontPx, maxWidth)];
     } else {
-      if (currentLine) {
-        lines.push(currentLine);
-      }
-      if (lines.length === maxLines - 1) {
-        // This is the last allowed line, append remaining words and fitText
-        const remaining = [word, ...words.slice(i + 1)].join(' ');
-        lines.push(fitText(remaining, fontPx, maxWidth));
-        currentLine = '';
-        break;
-      }
+      if (currentLine) lines.push(currentLine);
       currentLine = word;
     }
   }

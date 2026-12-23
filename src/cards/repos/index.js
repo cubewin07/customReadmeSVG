@@ -22,10 +22,11 @@ import { renderClaw } from './claw.js';
 import { renderMarquee } from './marquee.js';
 import { renderMoles } from './moles.js';
 import { renderRadar } from './radar.js';
+import { renderStickers } from './stickers.js';
 import { renderVariant } from '../variants.js';
 import { displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { marquee: renderMarquee, claw: renderClaw, moles: renderMoles, radar: renderRadar };
+const VARIANTS = { marquee: renderMarquee, claw: renderClaw, moles: renderMoles, radar: renderRadar, stickers: renderStickers };
 
 export const reposCard = {
   id: 'repos',

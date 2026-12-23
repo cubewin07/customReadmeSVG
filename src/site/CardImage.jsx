@@ -16,7 +16,7 @@ export default function CardImage({ src, alt, eager = false, className = '' }) {
         onLoad={() => setLoaded(src)}
         onError={() => setFailed(src)}
       />
-      {state === 'is-failed' && <span className="card-img-error">Card could not load. Check the username.</span>}
+      {state === 'is-failed' && <span className="card-img-error">This card did not load.</span>}
     </div>
   );
 }

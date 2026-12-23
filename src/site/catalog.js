@@ -16,7 +16,7 @@ export const CARDS = [
     id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over your year, as ridgelines, a surf ride, a game and more.', options: ['name', 'role'], wide: true,
     variants: [
       { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf' }, { id: 'breakout', name: 'Breakout' },
-      { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' }, { id: 'neon', name: 'Neon sign' },
+      { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' }, { id: 'neon', name: 'Neon sign' }, { id: 'cutout', name: 'Cut and paste' },
     ],
   },
   { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true,
@@ -44,7 +44,7 @@ export const CARDS = [
       { id: 'ring', name: 'Ring' }, { id: 'bars', name: 'Contribution mix' }, { id: 'hero', name: 'Rank hero' },
       { id: 'dashboard', name: 'This year' }, { id: 'compact', name: 'Compact' }, { id: 'streak', name: 'Streak' },
       { id: 'hud', name: 'Telemetry HUD' },
-      { id: 'trading', name: 'Trading card' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' }, { id: 'pinball', name: 'Pinball' }, { id: 'waiter', name: 'Waiter' },
+      { id: 'trading', name: 'Trading card' }, { id: 'fightbill', name: 'Fight bill' }, { id: 'gazette', name: 'Gazette' }, { id: 'pinball', name: 'Pinball' }, { id: 'waiter', name: 'Waiter' }, { id: 'pet', name: 'Pocket pet' },
     ],
   },
   { id: 'developer', name: 'Developer showcase', category: 'profile', blurb: 'A 36-second animated scene with your real stats.', options: ['role', 'status'], wide: true },
@@ -54,7 +54,7 @@ export const CARDS = [
     variants: [
       { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap' }, { id: 'donut', name: 'Donut' },
       { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
-      { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' }, { id: 'sushi', name: 'Sushi bar' }, { id: 'gumball', name: 'Gumballs' }, { id: 'festival', name: 'Festival poster' },
+      { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' }, { id: 'sushi', name: 'Sushi bar' }, { id: 'gumball', name: 'Gumballs' }, { id: 'festival', name: 'Festival poster' }, { id: 'pizza', name: 'Pizza' },
     ],
   },
   {
@@ -62,7 +62,7 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'compact', name: 'Ledger' },
-      { id: 'marquee', name: 'Cinema marquee' }, { id: 'claw', name: 'Claw machine' }, { id: 'moles', name: 'Whack-a-mole' }, { id: 'radar', name: 'Radar' },
+      { id: 'marquee', name: 'Cinema marquee' }, { id: 'claw', name: 'Claw machine' }, { id: 'moles', name: 'Whack-a-mole' }, { id: 'radar', name: 'Radar' }, { id: 'stickers', name: 'Laptop stickers' },
     ],
   },
 
@@ -71,7 +71,7 @@ export const CARDS = [
     variants: [
       { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring' },
       { id: 'sparkline', name: 'Pulse curve' }, { id: 'isometric', name: 'Isometric' },
-      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' }, { id: 'kaiju', name: 'Monster attack' }, { id: 'dominoes', name: 'Dominoes' },
+      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' }, { id: 'kaiju', name: 'Monster attack' }, { id: 'dominoes', name: 'Dominoes' }, { id: 'laundry', name: 'Washing line' },
     ],
   },
   {
@@ -83,7 +83,7 @@ export const CARDS = [
 
   {
     id: 'terminal', name: 'Terminal', category: 'fun', blurb: 'Your profile as neofetch or htop.', options: ['width'],
-    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }],
+    variants: [{ id: 'neofetch', name: 'neofetch' }, { id: 'htop', name: 'htop' }, { id: 'train', name: 'sl train' }, { id: 'invaders', name: 'Space invaders' }, { id: 'crash', name: 'Blue screen' }],
   },
   { id: 'receipt', name: 'Receipt', category: 'fun', blurb: 'A thermal receipt for your year, with a barcode of your weeks.', options: ['name'],
     variants: [{ id: 'thermal', name: 'Thermal receipt' }, { id: 'cereal', name: 'Cereal box' }, { id: 'oracle', name: 'Fortune teller' }] },
@@ -151,6 +151,12 @@ export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name
  */
 export const SCENES = [
   { card: 'signature', layout: 'neon', as: 'a neon sign', bg: '#030E30', line: 'Your name in lights. Every reflection on the road is a week.' },
+  { card: 'stats', layout: 'pet', as: 'a pocket pet', bg: '#FFC2E2', line: 'It eats contributions. How long since the last one decides its mood.' },
+  { card: 'languages', layout: 'pizza', as: 'a pizza', bg: '#1E8A5A', line: 'A pie chart you can eat. Each slice is a language, cut to its share.' },
+  { card: 'signature', layout: 'cutout', as: 'a cut-and-paste zine', bg: '#E4FF3C', line: 'Your name in cut-out letters, over a tear-off tab for every week.' },
+  { card: 'terminal', layout: 'crash', as: 'a blue screen', bg: '#0A5FE0', line: 'The progress bar stops at the share of days you contributed.' },
+  { card: 'repos', layout: 'stickers', as: 'a laptop lid', bg: '#FF7A59', line: 'A sticker for each repository. More stars get the bigger stickers.' },
+  { card: 'activity', layout: 'laundry', as: 'a washing line', bg: '#62C4FF', line: 'Twelve months out to dry. The busiest one needs the big sheet.' },
   { card: 'activity', layout: 'dominoes', as: 'a line of dominoes', bg: '#6B3FE8', line: 'One domino per week. One push takes the whole year down.' },
   { card: 'languages', layout: 'festival', as: 'a festival', bg: '#2C0E66', line: 'Your languages are the line-up, billed by share.' },
   { card: 'dossier', layout: 'manual', as: 'flat-pack furniture', bg: '#F7F6F1', line: 'Your counts are the parts. Some assembly required.' },

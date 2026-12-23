@@ -1,32 +1,37 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import Gate from './site/Gate.jsx';
 import Hero from './site/Hero.jsx';
 import Wall from './site/Wall.jsx';
 import Studio from './site/Studio.jsx';
 import { SCENES } from './site/catalog.js';
-import { cleanUsername, getBaseUrl, useDebounced } from './site/hooks.js';
+import { getBaseUrl, useAccount } from './site/hooks.js';
 import './App.css';
 
-const DEFAULT_USER = 'cubewin07';
-
+/** Nobody's cards are shown until a visitor says whose to draw: first the question, then their own year. */
 export default function App() {
-  const [username, setUsername] = useState(DEFAULT_USER);
+  const baseUrl = useMemo(() => getBaseUrl(), []);
+  const { name, status, account, lookUp, leave } = useAccount(baseUrl);
   const [selection, setSelection] = useState({ id: SCENES[0].card, variant: SCENES[0].layout });
-  const user = useDebounced(cleanUsername(username) || DEFAULT_USER, 550);
-  const baseUrl = getBaseUrl();
 
   const select = (id, variant) => setSelection({ id, variant });
   const customize = (id, variant) => {
     select(id, variant);
-    document.getElementById('studio')?.scrollIntoView({ block: 'start' });
+    document.getElementById('studio').scrollIntoView();
+  };
+  const ask = () => {
+    window.scrollTo({ top: 0 });
+    document.getElementById('who')?.focus({ preventScroll: true });
   };
 
   return (
     <>
-      <a className="skip" href="#studio">Skip to the studio</a>
-      <Hero username={username} onUsername={setUsername} user={user} baseUrl={baseUrl} onCustomize={customize} />
+      <a className="skip" href="#wall">Skip to the designs</a>
+      {account
+        ? <Hero key={account.login} account={account} baseUrl={baseUrl} onChangeUser={leave} onCustomize={customize} />
+        : <Gate name={name} status={status} onSubmit={lookUp} />}
       <main>
-        <Wall user={user} baseUrl={baseUrl} onPick={customize} />
-        <Studio user={user} baseUrl={baseUrl} selection={selection} onSelect={select} />
+        <Wall account={account} baseUrl={baseUrl} onPick={customize} onAsk={ask} />
+        <Studio account={account} baseUrl={baseUrl} selection={selection} onSelect={select} onAsk={ask} />
       </main>
       <footer className="footer">
         <p>Cards are drawn from public GitHub data and refresh about once an hour.</p>

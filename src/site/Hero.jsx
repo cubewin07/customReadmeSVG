@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { displayWidth } from '../svg/plate.js';
 import { SCENES, cardPath, defaultsFor, embedCode } from './catalog.js';
 import { useCopy, useMedia } from './hooks.js';
+import Nav from './Nav.jsx';
 
 const DWELL_MS = 11000;
 const step = (i, by) => (i + by + SCENES.length) % SCENES.length;
@@ -11,13 +13,15 @@ function textOn(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#1D1030' : '#FFFFFF';
 }
 
-/** One scene fills the page with its own colour. The page only turns once the next card has loaded. */
-export default function Hero({ username, onUsername, user, baseUrl, onCustomize }) {
+/** The visitor's own year, one scene at a time. The page takes each scene's colour, and only turns once the next card has loaded. */
+export default function Hero({ account, baseUrl, onChangeUser, onCustomize }) {
+  const user = account.login;
   const [wanted, setWanted] = useState(0);
   const [shown, setShown] = useState({ index: 0, src: null });
   const [failed, setFailed] = useState(null);
   const [playing, setPlaying] = useState(true);
   const [copied, copy] = useCopy();
+  const [pasting, setPasting] = useState(false);
   const still = useMedia('(prefers-reduced-motion: reduce)');
 
   const srcOf = (i) => `${baseUrl}${cardPath(user, SCENES[i].card, { layout: SCENES[i].layout, ...defaultsFor(SCENES[i].card) })}`;
@@ -34,46 +38,33 @@ export default function Hero({ username, onUsername, user, baseUrl, onCustomize 
   }, [running, settled, failed, next]);
 
   const go = (i) => { setPlaying(false); setWanted(i); };
-  const longest = Math.max(username.length + 1, ...`as ${scene.as}`.split(' ').map((w) => w.length), 8);
+  const widest = Math.max(3.4, ...[`@${user}`, ...`as ${scene.as}`.split(' ')].map((word) => displayWidth(word.toUpperCase(), 1)));
 
   return (
     <header className="hero" id="top" style={{ '--flood': scene.bg, '--on': textOn(scene.bg) }}>
-      <nav className="nav" aria-label="Primary">
-        <a className="brand" href="#top">readme.svg</a>
-        <a href="#wall">All designs</a>
-        <a href="#studio">Studio</a>
-      </nav>
+      <Nav />
 
       <div className="hero-stage">
         <div className="hero-text">
-          <h1 style={{ '--chars': longest }}>
-            <label className="handle" data-value={username || 'username'}>
-              <span aria-hidden="true">@</span>
-              <input
-                value={username}
-                onChange={(e) => onUsername(e.target.value)}
-                aria-label="GitHub username"
-                placeholder="username"
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                maxLength={39}
-                size={1}
-              />
-            </label>
+          <h1 style={{ '--em': widest }}>
+            <span className="handle">@{user}</span>
             <span className="hero-as">as {scene.as}</span>
           </h1>
           <p className="hero-line">{scene.line}</p>
           <div className="hero-cta">
-            <button type="button" className="btn btn-fill" onClick={() => copy(embedCode(shown.src || next, alt).markdown)}>{copied ? 'Copied' : 'Copy Markdown'}</button>
+            <button type="button" className="btn btn-fill" onClick={() => { copy(embedCode(shown.src || next, alt).markdown); setPasting(true); }}>{copied ? 'Copied' : 'Copy Markdown'}</button>
             <button type="button" className="btn btn-line" onClick={() => onCustomize(scene.card, scene.layout)}>Customize</button>
           </div>
-          <p className="hero-hint">Type any GitHub username above to see theirs.</p>
+          <p className="hero-hint">
+            {pasting
+              ? <>Now paste it into <code>README.md</code> in <a href={`https://github.com/${user}/${user}`} target="_blank" rel="noreferrer">{user}/{user}</a>, the repository GitHub shows on your profile.</>
+              : <>Not you? <button type="button" onClick={onChangeUser}>Change username</button></>}
+          </p>
         </div>
 
         <div className="hero-card" aria-busy={!settled && failed !== next}>
           {shown.src && <img key={shown.src} src={shown.src} alt={alt} />}
-          {failed === next && <p className="hero-error">This card did not load. Check that the username exists, or pick another scene below.</p>}
+          {failed === next && <p className="hero-error">This card did not load. Pick another scene below, or try again in a minute.</p>}
           {!settled && <img className="preload" key={next} src={next} alt="" onLoad={() => setShown({ index: wanted, src: next })} onError={() => setFailed(next)} />}
         </div>
       </div>

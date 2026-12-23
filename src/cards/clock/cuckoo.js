@@ -12,7 +12,7 @@ const FACE = { x: 214, y: 296, r: 74 };
 const label = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
 
 /** A cuckoo clock that winds round to the busiest hour, when the bird comes out to say so. */
-export function renderCuckoo({ zone, stats, who, name }, theme, options = {}) {
+export function renderCuckoo({ zone, stats, who, name, partial }, theme, options = {}) {
   const own = ownTheme(OWN, theme, options);
   const c = inks(own);
   const at = (s) => (s / LOOP) * 100;
@@ -55,7 +55,7 @@ export function renderCuckoo({ zone, stats, who, name }, theme, options = {}) {
   const room = W - 30 - x;
   const big = peak === null ? 'SILENCE' : label(peak);
   const size = displaySize(big, room, 142);
-  const tally = `${count(stats.total)} commits, ${zone.label} time`;
+  const tally = `${partial ? 'latest ' : ''}${count(stats.total)} commits, ${zone.label} time`;
   const caption = monoTextWidth(`${name}: ${tally}`, 15) <= room ? `${name}: ${tally}` : tally;
   const bars = stats.hours.map((n, h) => { const bh = n ? Math.max(5, (n / most) * 104) : 3; return `<rect${h === peak ? ' class="ck-hit"' : ''} x="${px(x + h * (room / 24))}" y="${px(470 - bh)}" width="${px(room / 24 - 4)}" height="${px(bh)}" rx="2" fill="${h === peak ? c.hot : c.text}"${n ? '' : ' fill-opacity=".45"'}/>`; }).join('');
   const body = `

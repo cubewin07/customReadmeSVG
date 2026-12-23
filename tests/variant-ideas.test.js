@@ -416,3 +416,56 @@ test('neon hangs one light per active week and keeps its signs to the facts', ()
   for (const w of ['OPEN 265 DAYS', '21 NIGHTS IN A ROW', 'FULL HOUSE 15 JUL', '58 IN ONE WEEK']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
   assert.ok(words(cards.signatureCard.renderSvg(year(() => 0), themes.cobalt, { username: 'octo', layout: 'neon' })).includes('OPENING SOON'));
 });
+
+test('cutout cuts one letter per character and leaves a tab for every busy week', () => {
+  const draw = (data) => cards.signatureCard.renderSvg(data, themes.cobalt, { username: 'octo', layout: 'cutout' });
+  const svg = draw(year((w, d) => (w % 2 ? 0 : d === 3 && w === 30 ? 9 : 1)));
+  assert.equal((svg.match(/class="cu-l /g) || []).length, 'OCTOCAT'.length);
+  assert.equal((svg.match(/class="cu-t"/g) || []).length, 27, 'every other week');
+  assert.ok(words(svg).includes('15 IN ONE WEEK'));
+  assert.ok(words(draw(year(() => 0))).includes('WAITING FOR THE FIRST COMMIT'));
+});
+
+test('pet gets hungrier the longer since the last contribution', () => {
+  const quietFor = (days) => words(render('stats', 'pet', year((w, d) => (w * 7 + d < 371 - days ? 1 : 0)))).join('|');
+  assert.match(quietFor(0), /WELL FED/);
+  assert.match(quietFor(4), /COULD\|EAT.*3 of 7/);
+  assert.match(quietFor(12), /FEED ME.*0 of 7/);
+  assert.match(quietFor(90), /FAST\|ASLEEP/);
+  assert.match(quietFor(371), /STILL\|AN EGG/);
+});
+
+test('pizza cuts slices that add up and puts the small languages on one', () => {
+  const languages = [40, 25, 12, 9, 6, 5, 3].map((percentage, i) => ({ name: `Lang${i}`, color: '#3178C6', percentage }));
+  const said = words(render('languages', 'pizza', { login: 'octo', languages }));
+  for (const w of ['40% OF', 'LANG0', '2 others', '8%', 'The 2 others are the pineapple.']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+  const whole = render('languages', 'pizza', { login: 'octo', languages: [{ name: 'C', color: '#555555', percentage: 100 }] });
+  assert.ok(words(whole).includes('PLAIN') && !whole.includes('class="pz-go"'), 'a whole pizza has no slice to pull');
+});
+
+test('stickers sizes by stars, never names a private repository and presses down the newest', () => {
+  const repo = (name, stargazerCount, pushedAt, isPrivate = false) => ({ name, stargazerCount, pushedAt, isPrivate, primaryLanguage: { color: '#3178C6' } });
+  const svg = render('repos', 'stickers', { login: 'octo', repos: [repo('small', 1, '2026-12-18T00:00:00Z'), repo('big', 520000, '2026-01-01T00:00:00Z'), repo('secret-plan', 9, '2026-12-19T00:00:00Z', true)] });
+  assert.match(svg, /repository: big, small</);
+  assert.ok(words(svg).includes('520k stars') && !svg.includes('secret-plan'));
+  const moves = (i) => new RegExp(`@keyframes st-${i}\\{(?:[^{}]*\\{[^{}]*\\})*\\}`).exec(svg)[0].match(/scale\(1\.09\)/g)?.length || 0;
+  assert.deepEqual([moves(0), moves(1)], [0, 2]);
+});
+
+test('laundry gives the busiest month the sheet and leaves quiet months bare', () => {
+  const svg = render('activity', 'laundry', busy);
+  const sheet = /class="ld-g ld-sheet".*?<text[^>]*>([^<]*)</s.exec(svg)[1];
+  const numbers = words(svg).map((w) => Number(w.replace(',', ''))).filter((n) => n > 0 && n < busy.totalContributions);
+  assert.equal(Number(sheet), Math.max(...numbers));
+  assert.ok(words(svg).some((w) => w.includes('Jul needed the big sheet')));
+  assert.ok(!render('activity', 'laundry', year(() => 0)).includes('class="ld-g'));
+});
+
+test('crash stops at the share of active days and blames what the data says', () => {
+  const crash = (data) => words(render('terminal', 'crash', { login: 'octo', name: 'Octo Cat', calendar: { weeks: data.weeks, totalContributions: data.totalContributions }, topLanguages: [{ name: 'C#' }], topRepo: { name: 'engine' } }));
+  const said = crash(busy);
+  for (const w of ['71%', '265 of 371 days had a contribution.', 'Stop code: TOO_MUCH_C_SHARP', 'What failed: engine.sys']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+  assert.ok(crash(year((w, d) => (d % 6 ? 1 : 0))).includes('Stop code: WEEKEND_NOT_HANDLED'));
+  assert.ok(crash(year(() => 1)).includes('Stop code: NO_DAYS_OFF_FOUND'));
+  assert.ok(crash(year(() => 0)).includes('Stop code: NO_COMMITS_FOUND'));
+});

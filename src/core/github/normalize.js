@@ -99,14 +99,14 @@ export function normalizeProfile(rawData) {
 
   const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   let maxWeekdayCount = -1;
-  let busiestWeekdayIndex = 2; // Default Tuesday if equal or empty
+  let busiestWeekdayIndex = -1;
   weekdayTotals.forEach((total, idx) => {
     if (total > maxWeekdayCount && total > 0) {
       maxWeekdayCount = total;
       busiestWeekdayIndex = idx;
     }
   });
-  const busiestWeekday = weekdayNames[busiestWeekdayIndex];
+  const busiestWeekday = weekdayNames[busiestWeekdayIndex] || null;
   const last30DaysCount = allDays.slice(-30).reduce((sum, d) => sum + d.count, 0);
 
   // 12 monthly contributions
@@ -335,7 +335,8 @@ export function normalizeRepos(rawData, options = {}) {
 
       return {
         name: r.name,
-        description: r.description || '',
+        // The API sends emoji shortcodes such as :zap: as typed, and an SVG has nothing to turn them into.
+        description: (r.description || '').replace(/(^|\s):[a-z0-9_+-]+:(?=\s|$)/g, '$1').trim(),
         url: r.url,
         stargazerCount: r.stargazerCount || 0,
         forkCount: r.forkCount || 0,

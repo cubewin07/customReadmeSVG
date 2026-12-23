@@ -1,13 +1,49 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-/** Value that only settles after `delay` ms without changes, so previews don't refetch per keystroke. */
-export function useDebounced(value, delay) {
-  const [settled, setSettled] = useState(value);
+const userInUrl = () => cleanUsername(new URLSearchParams(window.location.search).get('user'));
+
+function putUserInUrl(user) {
+  if (user === userInUrl()) return;
+  window.history.pushState(null, '', `${window.location.pathname}${user ? `?user=${user}` : ''}`);
+}
+
+/** Asks for one real card, which says whether the account exists, what it is called and how big its year was. */
+async function fetchAccount(baseUrl, login, signal) {
+  const res = await fetch(`${baseUrl}/${login}/signature?layout=neon`, { signal });
+  if (res.status === 404) return { status: 'missing', account: null };
+  if (!res.ok) return { status: 'down', account: null };
+  const title = new DOMParser().parseFromString(await res.text(), 'image/svg+xml').querySelector('title')?.textContent || '';
+  return { status: 'found', account: { login, total: Number(/, (\d+) contributions/.exec(title)?.[1]) || 0 } };
+}
+
+/** Whose cards the site is showing. The username lives in the address, so a page can be shared or reopened. */
+export function useAccount(baseUrl) {
+  const asking = (name) => ({ name, status: name ? 'checking' : 'idle', account: null });
+  const [state, setState] = useState(() => asking(userInUrl()));
+  const { name, status } = state;
+
   useEffect(() => {
-    const t = setTimeout(() => setSettled(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return settled;
+    if (status !== 'checking') return undefined;
+    const stop = new AbortController();
+    fetchAccount(baseUrl, name, stop.signal).then((found) => {
+      if (stop.signal.aborted) return;
+      if (found.account) putUserInUrl(name);
+      setState({ name, ...found });
+    }, () => { if (!stop.signal.aborted) setState({ name, status: 'down', account: null }); });
+    return () => stop.abort();
+  }, [baseUrl, name, status]);
+
+  useEffect(() => {
+    const onPop = () => setState(asking(userInUrl()));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  return {
+    ...state,
+    lookUp: (user) => setState(asking(user)),
+    leave: () => { putUserInUrl(''); setState({ name, status: 'idle', account: null }); },
+  };
 }
 
 /** `copy(text)` puts text on the clipboard; `copied` stays true just long enough to say so. */
@@ -48,6 +84,8 @@ export function getBaseUrl() {
   return `${window.location.origin}${base.replace(/\/$/, '')}`;
 }
 
+/** Takes `name`, `@name` or a pasted profile address. */
 export function cleanUsername(raw) {
-  return String(raw || '').trim().replace(/^@/, '').replace(/[^A-Za-z0-9-]/g, '');
+  const text = String(raw || '').trim().replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '').replace(/^@/, '');
+  return text.split(/[/?#]/)[0].replace(/[^A-Za-z0-9-]/g, '').slice(0, 39);
 }

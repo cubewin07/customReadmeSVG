@@ -30,3 +30,10 @@ test('wrapText wraps text into multiple lines within maxWidth', () => {
   assert.ok(measureText(lines[1], 11) <= 200);
   assert.ok(lines[1].endsWith('...'));
 });
+
+test('wrapText keeps to a single line when asked for one', () => {
+  const lines = wrapText('A description that is far too long for the room it has been given', 11, 120, 1);
+  assert.equal(lines.length, 1);
+  assert.ok(measureText(lines[0], 11) <= 120);
+  assert.ok(lines[0].endsWith('...'));
+});

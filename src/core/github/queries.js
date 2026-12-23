@@ -428,13 +428,23 @@ export const DEVELOPER_QUERY = `
   }
 `;
 
+/** The node id that TRACE_QUERY and TRACE_HISTORY_QUERY filter commits by. */
+export const USER_ID_QUERY = `
+  query GetUserId($login: String!) {
+    user(login: $login) {
+      id
+    }
+  }
+`;
+
 /**
  * TRACE_QUERY
- * Fetches recently pushed public, non-fork repositories with their commit timestamps for the
- * last year. Private repositories are excluded because their names appear on the card.
+ * Fetches recently pushed public, non-fork repositories with the timestamps of the owner's own
+ * commits for the last year. Other people's commits are left out: on a popular repository they
+ * would say more about its contributors than about whose card this is. Private repositories are excluded because their names appear on the card.
  */
 export const TRACE_QUERY = `
-  query GetUserTrace($login: String!, $since: GitTimestamp!, $first: Int = 20) {
+  query GetUserTrace($login: String!, $author: ID!, $since: GitTimestamp!, $first: Int = 20) {
     user(login: $login) {
       login
       name
@@ -455,7 +465,7 @@ export const TRACE_QUERY = `
           defaultBranchRef {
             target {
               ... on Commit {
-                history(first: 100, since: $since) {
+                history(first: 100, since: $since, author: { id: $author }) {
                   totalCount
                   pageInfo {
                     hasNextPage
@@ -485,12 +495,12 @@ export const TRACE_QUERY = `
  * Pages through one repository's commit timestamps for repositories with over 100 commits.
  */
 export const TRACE_HISTORY_QUERY = `
-  query GetRepoCommitDates($owner: String!, $name: String!, $since: GitTimestamp!, $after: String) {
+  query GetRepoCommitDates($owner: String!, $name: String!, $author: ID!, $since: GitTimestamp!, $after: String) {
     repository(owner: $owner, name: $name) {
       defaultBranchRef {
         target {
           ... on Commit {
-            history(first: 100, since: $since, after: $after) {
+            history(first: 100, since: $since, after: $after, author: { id: $author }) {
               pageInfo {
                 hasNextPage
                 endCursor

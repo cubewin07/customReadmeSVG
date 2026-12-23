@@ -81,7 +81,7 @@ export function renderChapterTracker(profile, theme = {}) {
     <g opacity="0">
       ${anim('opacity', pulse(12.0, 17.8, 0.2))}
       <text class="m" x="92" y="18" font-size="10.5" font-weight="800" letter-spacing="0.6" fill="#e6edf3">
-        <tspan fill="#34d399">ACT 02 // RUN</tspan> • ${streak}-DAY STREAK PLATFORMER
+        <tspan fill="#34d399">ACT 02 // RUN</tspan> • ${streak ? `${streak}-DAY STREAK PLATFORMER` : 'EVERY GAP IS A DAY OFF'}
       </text>
     </g>
 
@@ -109,7 +109,13 @@ export function renderChapterTracker(profile, theme = {}) {
       </text>
     </g>
 
-    <!-- HUD Streak Flame Badge (Right Side, Inside HUD) -->
+    ${streak ? streakBadge(streak) : ''}
+  </g>`;
+}
+
+/** Right side of the HUD, only while there is a streak to show. */
+function streakBadge(streak) {
+  return `<!-- HUD Streak Flame Badge (Right Side, Inside HUD) -->
     <g transform="translate(470, 14)">
       <g transform="translate(0, 0)">
         ${sl('scale', ['1 1', '1.07 .93', '.95 1.06', '1 1'], 0.9)}
@@ -128,6 +134,5 @@ export function renderChapterTracker(profile, theme = {}) {
         ${sla('opacity', ['1', '0'], 1.4, 0.4)}
       </circle>
       <text class="t" x="-10" y="3.5" font-size="10.5" font-weight="700" fill="#ffb86b" text-anchor="end">${streak}-day streak</text>
-    </g>
-  </g>`;
+    </g>`;
 }

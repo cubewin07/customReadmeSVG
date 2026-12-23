@@ -16,6 +16,7 @@ const VARIANTS = [
   ['activity', 'kaiju'], ['stats', 'pinball'], ['languages', 'sushi'], ['repos', 'moles'], ['stats', 'waiter'],
   ['pulse', 'dash'], ['stack', 'rocket'], ['dossier', 'casefile'], ['rhythm', 'striker'], ['receipt', 'oracle'],
   ['activity', 'dominoes'], ['repos', 'radar'], ['languages', 'gumball'], ['languages', 'festival'], ['dossier', 'manual'], ['rhythm', 'beatbox'],
+  ['stats', 'pet'], ['languages', 'pizza'], ['repos', 'stickers'], ['activity', 'laundry'], ['terminal', 'crash'],
 ];
 
 const NOW = '2026-12-19T00:00:00Z';
@@ -66,5 +67,5 @@ for (const [card, layout] of VARIANTS) {
 test('private repositories are never named', () => {
   const data = structuredClone(MOCK_DATA.standard.stack);
   for (const lang of data.languages) for (const repo of lang.repos || []) Object.assign(repo, { name: 'top-secret-repo', isPrivate: true });
-  for (const layout of ['elements', 'aquarium', 'sushi', 'gumball', 'festival']) assert.ok(!render('languages', layout, data).includes('top-secret-repo'), layout);
+  for (const layout of ['elements', 'aquarium', 'sushi', 'gumball', 'festival', 'pizza']) assert.ok(!render('languages', layout, data).includes('top-secret-repo'), layout);
 });

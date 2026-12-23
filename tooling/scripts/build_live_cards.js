@@ -116,6 +116,7 @@ async function renderWithRetry(card, query, render, retryDelayMs) {
 }
 
 export async function buildLiveCards({
+  cards = LIVE_CARDS,
   outDir,
   now = Date.now(),
   render = handleRequest,
@@ -124,7 +125,7 @@ export async function buildLiveCards({
   const layout = heroLayout(now);
   const rendered = [];
 
-  for (const card of LIVE_CARDS) {
+  for (const card of cards) {
     const query = card.file === 'hero.svg'
       ? { ...card.query, layout }
       : { ...card.query };

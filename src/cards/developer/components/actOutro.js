@@ -11,7 +11,7 @@ import { PERSONA } from '../data/persona.js';
  */
 export function renderActIntro(profile = {}, theme = {}) {
   const accent = theme.accent || '#58a6ff';
-  const rawHandle = profile.handle || '@cubewin07';
+  const rawHandle = profile.handle || '@developer';
   const handle = escapeXml(rawHandle);
   const cursorX = Math.round(measureText(rawHandle, 22) * 1.08) + 64;
   const rows = scoreRows(profile);
@@ -50,7 +50,7 @@ export function renderActOutro(profile = {}, theme = {}, options = {}) {
   const rawTagline = options.tagline || profile.tagline || PERSONA.tagline;
   const tagFontSize = rawTagline.length > 28 ? 15 : rawTagline.length > 22 ? 17 : 19;
   const tagline = escapeXml(fitText(rawTagline, tagFontSize, 302));
-  const handle = escapeXml(profile.handle || '@cubewin07');
+  const handle = escapeXml(profile.handle || '@developer');
 
   const badges = earnedAchievements(profile);
   let badgesSvg = '';

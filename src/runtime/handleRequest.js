@@ -3,6 +3,7 @@ import { resolveCard } from '../core/cards/registry.js';
 import { getTheme } from '../svg/theme.js';
 import { createCache } from '../core/cache/index.js';
 import { escapeXml } from '../svg/escape.js';
+import { SAMPLE_USER, sampleCache, sampleLogin } from './sample.js';
 
 export const sharedCache = createCache({ kind: 'memory', ttlMs: 3600000 });
 
@@ -27,19 +28,23 @@ export async function handleRequest(pathname, options = {}) {
     return null;
   }
 
-  const username = parts[0];
+  const isSample = parts[0] === SAMPLE_USER;
+  const username = isSample ? sampleLogin : parts[0];
   const cardId = parts.length === 2 ? parts[1] : 'profile';
 
   const card = resolveCard(cardId);
   const theme = getTheme(query.theme);
 
+  // The site can be hosted away from the cards (GitHub Pages) and reads them with fetch, so any origin may.
   const headers = {
     'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400',
   };
 
   const errorHeaders = {
     'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'no-cache, no-store, must-revalidate',
   };
 
@@ -48,7 +53,7 @@ export async function handleRequest(pathname, options = {}) {
     return { status: 404, headers: errorHeaders, body: errorBody };
   }
 
-  const cacheObj = (query.cache === '0' || query.cache === 'false') ? null : sharedCache;
+  const cacheObj = isSample ? sampleCache() : (query.cache === '0' || query.cache === 'false') ? null : sharedCache;
   const cacheKey = `gh:${card.id}:${username}`;
 
   try {

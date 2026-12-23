@@ -1,60 +1,52 @@
 # customReadmeSVG
 
-Dynamic, extensible SVG card generator for GitHub profile READMEs, powered by the GitHub GraphQL API, Axios, and a pluggable cache engine.
+Animated README cards drawn from your own GitHub year: your name in neon, your languages as a pizza, your months on a washing line.
 
-![Custom Readme SVG Banner](https://img.shields.io/badge/Architecture-Extensible%20Card%20Plugins-blue)
-![GraphQL](https://img.shields.io/badge/API-GitHub%20GraphQL-pink)
-![Vite](https://img.shields.io/badge/Runtime-Vite%20Middleware-purple)
+<p align="center">
+  <a href="https://lucent-sprite-e50312.netlify.app"><img src="assets/cards/signature-neon.svg" alt="A neon sign over a wet street that reads Yourname. Follow it to see your own." width="100%" /></a>
+</p>
+
+## 👀 See yours
+
+1. Open **[the card gallery](https://lucent-sprite-e50312.netlify.app)** and type your GitHub username. There is no sign-in, and it only reads public data.
+2. Browse the cards. Each one is drawn from your numbers.
+3. Copy the Markdown for the one you like into a README. To put it on your profile, use the `README.md` of a repository with the same name as your username.
+
+You can also write the address by hand. Replace `USERNAME` with yours:
+
+```markdown
+![My year on GitHub](https://lucent-sprite-e50312.netlify.app/USERNAME/signature?layout=neon)
+```
+
+Every address has the same shape, `/USERNAME/card?layout=name`. The cards and layouts are listed below.
+
+> The pictures on this page show a made-up account called Yourname. The numbers in them are invented.
 
 ---
 
-## 🚀 Overview & Features
+## 🎬 Scenes
 
-`customReadmeSVG` generates dynamic, customizable SVG cards designed for embedding directly in your GitHub profile `README.md`.
-
-* **Extensible Plugin Registry**: Easily register custom card plugins conforming to a simple `CardPlugin` contract.
-* **GraphQL Data Layer**: Efficiently fetches profile, repository, language byte count, and metric data via GitHub GraphQL API.
-* **Pluggable Caching**: Built-in memory cache engine with customizable TTLs to stay well within GitHub API rate limits.
-* **Dev Server Middleware**: Seamless local development experience serving raw SVG requests directly via Vite dev server.
-* **Theme System**: 16 built-in themes, plus `accent` and transparent background overrides. See Query Parameters below.
-
----
-
-## 🖼 Plates
-
-Three wide flagship cards, each built from a form engineers already read, drawn from live GitHub data with embedded fonts. They default to the `cobalt` theme and accept any other `theme`.
-
-### Signature: `/:user/signature`
-> Your name set huge, with a year of contributions rising in front of it as ridgelines. Each ridge is four weeks, oldest at the back. Set `name` and `role` to control the wording.
+Ask a card for one of these layouts and your numbers become a short looping scene. Each comes in its own print colours; add `theme` to use yours instead. With reduced motion, each one rests on a finished poster.
 
 <p align="center">
-  <img src="assets/cards/plate-signature.svg" alt="Signature plate" width="100%" />
-</p>
-
-Five more layouts play the same year as a short looping scene. Every number in them comes from the calendar, and with reduced motion each one rests on a finished poster.
-
-| `layout=` | What happens |
-|---|---|
-| `surf` | The year is a sea drawn from your weekly totals. A surfer pumps, carves and pops small airs along it, a shark tails him through your longest quiet stretch, and he backflips off your busiest week. |
-| `breakout` | Your active days are the bricks. A self-playing game smashes them to light up your name. The busiest day is a boss, and a laser clears the rest. |
-| `swarm` | One dot per day: they spell your name, become the calendar, stack into months, then the busiest day swells into the finale. |
-| `board` | A split-flap departures board. Recent months are flights, and their status comes from the data. |
-| `neon` | Your name as a neon sign over a wet street at night. Every reflection on the road is a week, as long as the week was busy. |
-
-<p align="center">
-  <img src="assets/live/signature-surf.svg" alt="Surf: a surfer riding a year of contributions" width="49%" />
-  <img src="assets/live/signature-breakout.svg" alt="Breakout: a game smashing a wall of active days" width="49%" />
+  <img src="assets/cards/stats-pet.svg" alt="A pocket pet that eats contributions" width="49%" />
+  <img src="assets/cards/languages-pizza.svg" alt="Languages as slices of a pizza" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/signature-swarm.svg" alt="Swarm: one dot per day spelling a name" width="49%" />
-  <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
+  <img src="assets/cards/repos-stickers.svg" alt="Repositories as stickers on a laptop" width="49%" />
+  <img src="assets/cards/activity-laundry.svg" alt="Twelve months on a washing line" width="49%" />
 </p>
 <p align="center">
-  <img src="assets/live/signature-neon.svg" alt="Neon: a name in lights over a wet street" width="99%" />
+  <img src="assets/cards/terminal-crash.svg" alt="A blue screen that stopped at the share of active days" width="49%" />
+  <img src="assets/cards/clock-windows.svg" alt="Commit hours as lit windows in an apartment block" width="49%" />
 </p>
-
-### Scenes: forty-three layouts for the other cards
-> Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
+<p align="center">
+  <img src="assets/cards/stats-trading.svg" alt="Stats on a holographic trading card" width="49%" />
+  <img src="assets/cards/activity-kaiju.svg" alt="A monster trampling a year of weeks" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/cards/languages-festival.svg" alt="Languages as a festival line-up" width="100%" />
+</p>
 
 | Card | `layout=` | What happens |
 |---|---|---|
@@ -101,158 +93,92 @@ Five more layouts play the same year as a short looping scene. Every number in t
 | `dossier` | `manual` | Flat-pack instructions for a developer, with your counts as the parts list. |
 | `rhythm` | `beatbox` | A drum machine: weekdays are the tracks, the last sixteen weeks are the steps. |
 | `repos` | `radar` | A radar scope: the longer since a push, the further out the repository is. |
-
-<p align="center">
-  <img src="assets/live/activity-dominoes.svg" alt="Dominoes: a year of weeks toppling" width="49%" />
-  <img src="assets/live/languages-festival.svg" alt="Festival: languages as a line-up" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/dossier-manual.svg" alt="Manual: a developer as flat-pack furniture" width="49%" />
-  <img src="assets/live/rhythm-beatbox.svg" alt="Beatbox: weekdays as drum tracks" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/repos-radar.svg" alt="Radar: repositories by time since the last push" width="49%" />
-  <img src="assets/live/languages-gumball.svg" alt="Gumball: a ball for every percent of code" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/pulse-dash.svg" alt="Dash: a dog jumping the long rests of the year" width="49%" />
-  <img src="assets/live/stack-rocket.svg" alt="Rocket: a stage for every language" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/dossier-casefile.svg" alt="Casefile: an account on a detective's board" width="49%" />
-  <img src="assets/live/rhythm-striker.svg" alt="Striker: weekdays on a fairground high striker" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/receipt-oracle.svg" alt="Oracle: an octopus telling fortunes from the past year" width="49%" />
-  <img src="assets/live/trace-metro.svg" alt="Metro: repositories as a transit map" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/repos-marquee.svg" alt="Marquee: repositories on a cinema sign" width="49%" />
-  <img src="assets/live/activity-vinyl.svg" alt="Vinyl: a year pressed into a record" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/activity-hanabi.svg" alt="Hanabi: a firework for every month" width="49%" />
-  <img src="assets/live/stats-trading.svg" alt="Trading card: stats on a holographic card" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/clock-windows.svg" alt="Windows: commit hours as lit windows" width="49%" />
-  <img src="assets/live/profile-passport.svg" alt="Passport: milestones as stamps" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/stats-fightbill.svg" alt="Fight bill: you against the year" width="49%" />
-  <img src="assets/live/stats-gazette.svg" alt="Gazette: the year as a newspaper front page" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/languages-elements.svg" alt="Elements: languages as a periodic table" width="49%" />
-  <img src="assets/live/activity-garden.svg" alt="Garden: a plant for every week" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/city-planets.svg" alt="Planets: repositories in orbit" width="49%" />
-  <img src="assets/live/languages-aquarium.svg" alt="Aquarium: languages as fish" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/activity-coaster.svg" alt="Coaster: the year as a roller coaster" width="49%" />
-  <img src="assets/live/profile-wanted.svg" alt="Wanted: the year as a wanted poster" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/terminal-train.svg" alt="Train: languages as carriages behind a steam engine" width="49%" />
-  <img src="assets/live/stack-burger.svg" alt="Burger: a filling for every language" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/repos-claw.svg" alt="Claw: repositories as toys in a claw machine" width="49%" />
-  <img src="assets/live/pulse-scarf.svg" alt="Scarf: a stitch for every day" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/terminal-invaders.svg" alt="Invaders: languages as a fleet of space invaders" width="49%" />
-  <img src="assets/live/rhythm-xylophone.svg" alt="Xylophone: contributions by weekday" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/dossier-figure.svg" alt="Figure: a developer action figure" width="49%" />
-  <img src="assets/live/receipt-cereal.svg" alt="Cereal: the year as a nutrition label" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/clock-cuckoo.svg" alt="Cuckoo: the busiest hour of the day" width="49%" />
-  <img src="assets/live/city-islands.svg" alt="Islands: repositories on a treasure map" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/activity-kaiju.svg" alt="Kaiju: a monster tramples the year" width="49%" />
-  <img src="assets/live/stats-pinball.svg" alt="Pinball: contributions as bumpers" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/languages-sushi.svg" alt="Sushi: languages on a conveyor belt" width="49%" />
-  <img src="assets/live/repos-moles.svg" alt="Moles: quiet repositories get the hammer" width="49%" />
-</p>
-<p align="center">
-  <img src="assets/live/stats-waiter.svg" alt="Waiter: the current streak as a stack of plates" width="60%" />
-</p>
-<p align="center">
-  <img src="assets/live/trace-ducks.svg" alt="Ducks: repositories racing by commits" width="99%" />
-</p>
-<p align="center">
-  <img src="assets/live/trace-pianola.svg" alt="Pianola: repositories as piano keys" width="99%" />
-</p>
-
-### Stack: `/:user/stack`
-> A flame graph of your code: all code, then family, language, and repository, with width as bytes. Private repositories count toward the totals but are never named. Use `hide=Less,SCSS` to leave out languages.
-
-<p align="center">
-  <img src="assets/cards/plate-stack.svg" alt="Stack flame graph" width="100%" />
-</p>
-
-### Trace: `/:user/trace`
-> A distributed-trace waterfall of the last 12 months: one lane per public repository, with weekly commits as bars.
-
-<p align="center">
-  <img src="assets/cards/plate-trace.svg" alt="Shipping trace" width="100%" />
-</p>
-
-```markdown
-![Signature](https://your-deployment.netlify.app/USERNAME/signature?name=Your%20Name&role=Backend%20/%20Systems)
-![Stack](https://your-deployment.netlify.app/USERNAME/stack)
-![Trace](https://your-deployment.netlify.app/USERNAME/trace)
-```
+| `stats` | `pet` | A pocket pet that eats contributions. How long since the last one decides its mood. |
+| `languages` | `pizza` | A pie chart you can eat: a slice for each language, cut to its share. |
+| `repos` | `stickers` | A laptop lid with a sticker for each repository. More stars get the bigger stickers. |
+| `activity` | `laundry` | Twelve months on a washing line. The busiest one needs the big sheet. |
+| `terminal` | `crash` | A blue screen whose progress bar stops at the share of days you contributed. |
 
 ---
 
-## 🎨 Live Card Showcase
+## 🖼 Plates
 
-SVG outputs generated directly by `customReadmeSVG`, rendered here with sample data:
+Three wide cards with embedded fonts. They default to the `cobalt` theme and accept any other `theme`.
 
-### 1. Developer Showcase (Flagship Animated Cyber World)
-> 36s synchronized multi-act animation featuring hologram workstation telemetry, platformer contribution runner, and isometric voxel city.
-
-<p align="center">
-  <img src="assets/cards/developer-showcase.svg" alt="Developer Showcase" width="100%" />
-</p>
-
-### 2. GitHub Stats (Telemetry HUD & Ring Gauge)
-> Powered by the enhanced rank scoring engine with impact gating (peer-reviewed PRs, star density, code reviews, and community traction).
+### Signature: `/USERNAME/signature`
+> Your name set huge, with a year of contributions rising in front of it as ridgelines. Each ridge is four weeks, oldest at the back. Set `name` and `role` to control the wording.
 
 <p align="center">
-  <img src="assets/live/stats-dark.svg" alt="GitHub Stats Cyberpunk HUD" width="100%" />
+  <img src="assets/cards/plate-signature.svg" alt="A name behind a year of contribution ridgelines" width="100%" />
 </p>
+
+Six more layouts play the same year as a scene:
+
+| `layout=` | What happens |
+|---|---|
+| `surf` | The year is a sea drawn from your weekly totals. A surfer pumps, carves and pops small airs along it, a shark tails him through your longest quiet stretch, and he backflips off your busiest week. |
+| `breakout` | Your active days are the bricks. A self-playing game smashes them to light up your name. The busiest day is a boss, and a laser clears the rest. |
+| `swarm` | One dot per day: they spell your name, become the calendar, stack into months, then the busiest day swells into the finale. |
+| `board` | A split-flap departures board. Recent months are flights, and their status comes from the data. |
+| `neon` | Your name as a neon sign over a wet street at night. Every reflection on the road is a week, as long as the week was busy. |
+| `cutout` | Your name in letters cut out of magazines, over a flyer's fringe with a tear-off tab for every week. |
 
 <p align="center">
-  <img src="assets/cards/stats-ring.svg" alt="GitHub Stats Ring Gauge" width="100%" />
+  <img src="assets/cards/signature-surf.svg" alt="A surfer riding a year of contributions" width="49%" />
+  <img src="assets/cards/signature-cutout.svg" alt="A name in cut-out magazine letters" width="49%" />
 </p>
 
-### 3. Top Languages (Polyglot Waffle) & Top Repositories
-> A hundred-cell waffle with one cell per percent of code, alongside a ruled repository table with stars, forks, and last push.
+### Stack: `/USERNAME/stack`
+> A flame graph of your code: all code, then family, language, and repository, with width as bytes. Private repositories count toward the totals but are never named. Use `hide=Less,SCSS` to leave out languages.
 
 <p align="center">
-  <img src="assets/cards/languages-polyglot.svg" alt="Top Languages Polyglot" width="100%" />
+  <img src="assets/cards/plate-stack.svg" alt="A flame graph of code by language and repository" width="100%" />
 </p>
+
+### Trace: `/USERNAME/trace`
+> A distributed-trace waterfall of the last 12 months: one lane per public repository, with the commits you wrote each week as bars.
 
 <p align="center">
-  <img src="assets/cards/repos-grid.svg" alt="Top Repositories Grid" width="100%" />
+  <img src="assets/cards/plate-trace.svg" alt="A waterfall of repositories and weekly commits" width="100%" />
 </p>
 
-### 4. Profile Overview
-> Identity under a banner built from the account's real contribution calendar, with language share and core counts.
+---
+
+## 🎨 Classic cards
+
+### Developer: `/USERNAME/developer`
+> A 36-second story: an arcade boot screen, shipping at the desk, a run across your contribution graph, an isometric voxel city and your languages in orbit.
 
 <p align="center">
-  <img src="assets/cards/profile-overview.svg" alt="Profile Overview" width="100%" />
+  <img src="assets/cards/developer-showcase.svg" alt="A developer at a desk in an animated city" width="100%" />
 </p>
+
+### Stats, languages, repositories and profile
+
+<p align="center">
+  <img src="assets/cards/stats-ring.svg" alt="Stats beside a rank ring" width="49%" />
+  <img src="assets/cards/languages-polyglot.svg" alt="Languages as a hundred-cell waffle" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/cards/repos-grid.svg" alt="A table of top repositories" width="49%" />
+  <img src="assets/cards/profile-overview.svg" alt="A profile over its contribution calendar" width="49%" />
+</p>
+
+---
+
+## 🚀 How it works
+
+![Custom Readme SVG Banner](https://img.shields.io/badge/Architecture-Extensible%20Card%20Plugins-blue)
+![GraphQL](https://img.shields.io/badge/API-GitHub%20GraphQL-pink)
+![Vite](https://img.shields.io/badge/Runtime-Vite%20Middleware-purple)
+
+`customReadmeSVG` generates dynamic, customizable SVG cards designed for embedding directly in your GitHub profile `README.md`.
+
+* **Extensible Plugin Registry**: Easily register custom card plugins conforming to a simple `CardPlugin` contract.
+* **GraphQL Data Layer**: Efficiently fetches profile, repository, language byte count, and metric data via GitHub GraphQL API.
+* **Pluggable Caching**: Built-in memory cache engine with customizable TTLs to stay well within GitHub API rate limits.
+* **Dev Server Middleware**: Seamless local development experience serving raw SVG requests directly via Vite dev server.
+* **Theme System**: 16 built-in themes, plus `accent` and transparent background overrides. See Query Parameters below.
 
 ---
 
@@ -264,7 +190,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 |---|---|---|---|
 | `/:user/signature` | Signature Plate | 1 Hour | Your name set huge, with a year of contributions rising in front of it as ridgelines |
 | `/:user/stack` | Stack Flame Graph | 6 Hours | Flame graph of code by family, language, and repository, with private repositories unnamed |
-| `/:user/trace` | Shipping Trace | 2 Hours | Waterfall of the last 12 months with one lane per public repository and weekly commits as bars |
+| `/:user/trace` | Shipping Trace | 2 Hours | Waterfall of the last 12 months with one lane per public repository and the commits you wrote each week as bars |
 | `/:user` or `/:user/profile` | Profile Overview | 1 Hour | Name, bio, repository count, follower/following counts, location, & company |
 | `/:user/developer` | Developer Showcase | 1 Hour | 36s animated story: an arcade boot screen, shipping at the desk, a run across your contribution graph, an isometric voxel city and your languages in orbit |
 | `/:user/languages` | Top Languages | 6 Hours | Top 5–8 programming languages aggregated by byte size with color dots & percentages |
@@ -283,12 +209,12 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
-  * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board` | `neon`
+  * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board` | `neon` | `cutout`
   * `profile`: `classic` | `hero` | `compact` | `dashboard` | `bento` | `passport` | `wanted`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `trading` | `fightbill` | `gazette` | `pinball` | `waiter`
-  * `languages`: `polyglot` | `treemap` | `donut` | `compact` | `evolution` | `bars` | `elements` | `aquarium` | `sushi` | `gumball` | `festival`
-  * `repos`: `grid` | `featured` | `timeline` | `compact` | `marquee` | `claw` | `moles` | `radar`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju` | `dominoes`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `trading` | `fightbill` | `gazette` | `pinball` | `waiter` | `pet`
+  * `languages`: `polyglot` | `treemap` | `donut` | `compact` | `evolution` | `bars` | `elements` | `aquarium` | `sushi` | `gumball` | `festival` | `pizza`
+  * `repos`: `grid` | `featured` | `timeline` | `compact` | `marquee` | `claw` | `moles` | `radar` | `stickers`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju` | `dominoes` | `laundry`
   * `clock`: `clock` | `punchcard` | `windows` | `cuckoo`
   * `trace`: `lanes` | `metro` | `ducks` | `pianola`
   * `stack`: `flame` | `burger` | `rocket`
@@ -297,7 +223,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
   * `dossier`: `sheet` | `figure` | `casefile` | `manual`
   * `receipt`: `thermal` | `cereal` | `oracle`
   * `city`: `planets` | `islands` (the isometric city is the default)
-  * `terminal`: `neofetch` | `htop` | `train` | `invaders`
+  * `terminal`: `neofetch` | `htop` | `train` | `invaders` | `crash`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards
@@ -314,19 +240,19 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 
 ```markdown
 <!-- Developer Showcase (36s story card) -->
-![Developer Showcase](https://custom-readme-svg.example.com/octocat/developer?theme=tokyonight)
+![Developer Showcase](https://lucent-sprite-e50312.netlify.app/USERNAME/developer?theme=tokyonight)
 
 <!-- Profile Overview -->
-![Profile Overview](https://custom-readme-svg.example.com/octocat?theme=radical)
+![Profile Overview](https://lucent-sprite-e50312.netlify.app/USERNAME?theme=radical)
 
 <!-- Top Languages -->
-![Top Languages](https://custom-readme-svg.example.com/octocat/languages?theme=nord)
+![Top Languages](https://lucent-sprite-e50312.netlify.app/USERNAME/languages?theme=nord)
 
 <!-- Top Repositories -->
-![Top Repositories](https://custom-readme-svg.example.com/octocat/repos?theme=dracula)
+![Top Repositories](https://lucent-sprite-e50312.netlify.app/USERNAME/repos?theme=dracula)
 
 <!-- GitHub Stats -->
-![GitHub Stats](https://custom-readme-svg.example.com/octocat/stats?theme=gruvbox)
+![GitHub Stats](https://lucent-sprite-e50312.netlify.app/USERNAME/stats?theme=gruvbox)
 ```
 
 ---
@@ -413,6 +339,7 @@ A README image should appear at once, and a serverless function that is asleep t
 ```
 
 * **Run locally:** `GITHUB_TOKEN=$(gh auth token) npm run cards:build` writes all files in `assets/live/` (all-or-nothing: if any card fails after one retry, nothing is overwritten).
+* **README pictures:** `npm run samples:build` draws the made-up account into `assets/cards/`. It needs no token.
 * **Pin the hero:** leave a single entry in `HERO_ROTATION` in `tooling/scripts/build_live_cards.js` (e.g. `['surf']`) to stop it rotating weekly.
 * **Use your own account:** fork the repo, replace `cubewin07` and `Brian Le` in `LIVE_CARDS` inside `tooling/scripts/build_live_cards.js`, and enable the workflow (optionally setting a `VITE_GITHUB_TOKEN` secret).
 

@@ -1,3 +1,4 @@
+import { displayCss } from '../../../svg/plate.js';
 import { shade, W, H, SW, SH } from '../utils/timeline.js';
 
 export const CUBE_COLORS = {
@@ -55,6 +56,7 @@ export function renderSharedDefs(theme, sceneAccent = null) {
 
   return `<defs>
     <style>
+      ${displayCss()}
       .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
       .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
       @media (max-width: 700px) {

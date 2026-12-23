@@ -236,15 +236,18 @@ export function shade(hex, k) {
 /**
  * Renders a mechanical slot-machine rolling odometer digit counter for stats.
  */
-export function rollCounter(x, y, val, color = '#e6edf3') {
+export function rollCounter(x, y, val, color = '#e6edf3', { cls = 't', pitch = 13, id = `rc${x}_${y}` } = {}) {
   const str = String(val);
-  const cid = `rc${x}_${y}`;
+  const cid = id;
   let out = `<clipPath id="${cid}"><rect width="14" height="24"/></clipPath>`;
+  let left = x;
   for (let k = 0; k < str.length; k++) {
     const ch = str[k];
     const digit = parseInt(ch, 10);
     if (isNaN(digit)) {
-      out += `<text class="t" x="${x + 13 * k + 6}" y="${y + 18}" text-anchor="middle" font-size="21" font-weight="800" fill="${color}">${ch}</text>`;
+      const w = /[a-z]/i.test(ch) ? pitch * 1.4 : pitch * 0.5;
+      out += `<text class="${cls}" x="${left + w / 2 + (w > pitch ? 2 : 0)}" y="${y + 18}" text-anchor="middle" font-size="21" font-weight="800" fill="${color}">${ch}</text>`;
+      left += w;
       continue;
     }
     const steps = 10 + digit;
@@ -253,7 +256,8 @@ export function rollCounter(x, y, val, color = '#e6edf3') {
     for (let n = 0; n <= steps; n++) {
       strip += `<text x="7" y="${18 + n * 24}">${n % 10}</text>`;
     }
-    out += `<g transform="translate(${x + 13 * k},${y})"><g clip-path="url(#${cid})"><g transform="translate(0, -${tgt})" class="t" text-anchor="middle" font-size="21" font-weight="800" fill="${color}"><animateTransform attributeName="transform" type="translate" dur="${T}s" repeatCount="indefinite" keyTimes="0;0.01;0.075;1" values="0 0;0 0;0 -${tgt};0 -${tgt}"/>${strip}</g></g></g>`;
+    out += `<g transform="translate(${left},${y})"><g clip-path="url(#${cid})"><g transform="translate(0, -${tgt})" class="${cls}" text-anchor="middle" font-size="21" font-weight="800" fill="${color}"><animateTransform attributeName="transform" type="translate" dur="${T}s" repeatCount="indefinite" keyTimes="0;0.01;0.075;1" values="0 0;0 0;0 -${tgt};0 -${tgt}"/>${strip}</g></g></g>`;
+    left += pitch;
   }
   return out;
 }

@@ -7,7 +7,7 @@ const WEEK_MS = 604800000;
 const RETRY_DELAY_MS = 2000;
 
 // Leave a single entry here (e.g. ['surf']) to pin hero.svg to one layout.
-export const HERO_ROTATION = ['ridges', 'surf', 'breakout', 'swarm', 'board'];
+export const HERO_ROTATION = ['ridges', 'surf', 'breakout', 'swarm', 'board', 'neon'];
 
 export const LIVE_CARDS = [
   { file: 'signature-ridges.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'ridges' } },
@@ -15,10 +15,11 @@ export const LIVE_CARDS = [
   { file: 'signature-breakout.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'breakout' } },
   { file: 'signature-swarm.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'swarm' } },
   { file: 'signature-board.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'board' } },
+  { file: 'signature-neon.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'neon' } },
   { file: 'hero.svg', path: '/cubewin07/signature', query: { name: 'Brian Le' } },
   { file: 'trace.svg', path: '/cubewin07/trace', query: {} },
-  { file: 'stats-dark.svg', path: '/cubewin07/stats', query: { theme: 'dark', layout: 'hud' } },
-  { file: 'stats-light.svg', path: '/cubewin07/stats', query: { theme: 'light', layout: 'hud' } },
+  { file: 'stats-dark.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', theme: 'dark', layout: 'hud' } },
+  { file: 'stats-light.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', theme: 'light', layout: 'hud' } },
   { file: 'languages-dark.svg', path: '/cubewin07/languages', query: { theme: 'dark', layout: 'treemap' } },
   { file: 'languages-light.svg', path: '/cubewin07/languages', query: { theme: 'light', layout: 'treemap' } },
   { file: 'clock-dark.svg', path: '/cubewin07/clock', query: { theme: 'dark', tz: 'Pacific/Auckland' } },
@@ -63,6 +64,12 @@ export const LIVE_CARDS = [
   { file: 'dossier-casefile.svg', path: '/cubewin07/dossier', query: { name: 'Brian Le', layout: 'casefile' } },
   { file: 'rhythm-striker.svg', path: '/cubewin07/rhythm', query: { name: 'Brian Le', layout: 'striker' } },
   { file: 'receipt-oracle.svg', path: '/cubewin07/receipt', query: { name: 'Brian Le', layout: 'oracle' } },
+  { file: 'activity-dominoes.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'dominoes' } },
+  { file: 'repos-radar.svg', path: '/cubewin07/repos', query: { name: 'Brian Le', layout: 'radar' } },
+  { file: 'languages-gumball.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'gumball' } },
+  { file: 'languages-festival.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'festival' } },
+  { file: 'dossier-manual.svg', path: '/cubewin07/dossier', query: { name: 'Brian Le', layout: 'manual' } },
+  { file: 'rhythm-beatbox.svg', path: '/cubewin07/rhythm', query: { name: 'Brian Le', layout: 'beatbox' } },
 ];
 
 export function heroLayout(now = Date.now()) {

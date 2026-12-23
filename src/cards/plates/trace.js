@@ -136,6 +136,7 @@ export const traceCard = {
         <rect x="${pad}" y="${mid - 7}" width="14" height="14" fill="${swatch}"/>
         ${plateText(pad + 24, mid + 10, shownName, 'd ink', 'font-size="27"')}
         <g clip-path="url(#lane-clip)">${span}${bars}</g>
+        ${bins[WEEKS - 1] ? `<circle class="tr-now" style="animation-delay:${r * 160}ms" cx="${(laneX + laneW - weekW / 2).toFixed(1)}" cy="${mid + 12}" r="6" stroke="${theme.text}" stroke-width="2"/>` : ''}
         ${plateText(width - pad, mid + 10, repo.commitCount >= 1000 ? `${(repo.commitCount / 1000).toFixed(1)}k` : repo.commitCount, 'd ink', 'font-size="27" text-anchor="end"')}
       </g>`;
     }).join('');
@@ -148,7 +149,9 @@ export const traceCard = {
       height,
       title: `${totalCommits} commits across ${all.length} public repositories in the last 12 months`,
       theme,
-      defs: `<clipPath id="lane-clip"><rect x="${laneX - 2}" y="${axisY}" width="${laneW + 4}" height="${height - axisY}"><animate attributeName="width" from="0" to="${laneW + 4}" dur="1.7s" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .2 1"/></rect></clipPath>`,
+      css: `.tr-now{transform-box:fill-box;transform-origin:center;animation:platePulse 2.4s ease-out infinite;}
+.tr-scan{opacity:0;animation:trScan 9s linear 1.7s infinite;}@keyframes trScan{0%{opacity:0;transform:none}6%,64%{opacity:1}70%,100%{opacity:0;transform:translateX(${laneW}px)}}`,
+      defs: `<linearGradient id="tr-beam"><stop stop-color="${theme.text}" stop-opacity="0"/><stop offset="1" stop-color="${theme.text}" stop-opacity=".22"/></linearGradient><clipPath id="lane-clip"><rect x="${laneX - 2}" y="${axisY}" width="${laneW + 4}" height="${height - axisY}"><animate attributeName="width" from="0" to="${laneW + 4}" dur="1.7s" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .2 1"/></rect></clipPath>`,
       body: `
         ${plateText(pad - 2, 132, headline, 'd ink', `font-size="${headlineSize}"`)}
         ${plateText(pad + headlineW + 18, 104, 'LAST 12 MONTHS', 'm hot', 'font-size="16"')}
@@ -156,6 +159,7 @@ export const traceCard = {
         ${plateMetric({ x: width - pad - 320, y: 106, value: totalCommits.toLocaleString('en-US'), label: 'commits' })}
         ${plateMetric({ x: width - pad - 150, y: 106, value: String(all.length), label: 'active repos' })}
         ${axis}
+        ${repos.length ? `<g class="tr-scan"><rect x="${laneX - 150}" y="${rowsY}" width="150" height="${repos.length * ROW_H}" fill="url(#tr-beam)"/><path d="M${laneX} ${rowsY}v${repos.length * ROW_H}" stroke="${theme.text}" stroke-width="2"/></g>` : ''}
         ${repos.length ? rows : plateText(pad, rowsY + 30, 'NO PUBLIC COMMITS IN THE LAST 12 MONTHS', 'd mut', 'font-size="28"')}
       `,
     });

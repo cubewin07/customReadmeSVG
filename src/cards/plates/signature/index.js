@@ -3,6 +3,7 @@ import { renderSurf } from './surf.js';
 import { renderBreakout } from './breakout.js';
 import { renderSwarm } from './swarm.js';
 import { renderBoard } from './board.js';
+import { renderNeon } from './neon.js';
 
 /** Animated takes on the signature plate, by `layout`. The ridgelines in ../signature.js stay the default. */
 const LAYOUTS = {
@@ -10,6 +11,7 @@ const LAYOUTS = {
   breakout: renderBreakout,
   swarm: renderSwarm,
   board: renderBoard,
+  neon: renderNeon,
 };
 
 export function renderSignatureLayout(layout, data, theme, options) {

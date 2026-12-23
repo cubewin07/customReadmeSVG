@@ -1,14 +1,13 @@
 import { escapeXml } from './escape.js';
-import { fitText, measureText } from './text.js';
+import { displaySize, displayWidth, fitDisplay } from './plate.js';
 
-const UI = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
 
 /**
- * Standardized SVG header component for cards, written as a GitHub path: `owner / title`.
+ * Standardized SVG header component for cards: the title set in the poster face, then the account.
  * @param {object} params
  * @param {string} params.title - Card title text
- * @param {string} [params.owner] - Optional account name shown before the title
+ * @param {string} [params.owner] - Optional account name shown after the title
  * @param {string} [params.badgeText] - Optional short fact aligned to the right
  * @param {number} [params.width=495] - Total width of the card
  * @param {object} params.theme - Card theme palette
@@ -21,22 +20,20 @@ export function renderCardHeader({ title, owner, badgeText, width = 495, theme =
   const badgeW = rawBadge ? Math.ceil(rawBadge.length * 11 * 0.61) : 0;
   const accent = theme.accent || theme.title || '#3fb950';
 
-  const available = innerWidth - 16 - (rawBadge ? badgeW + 16 : 0);
+  const available = innerWidth - (rawBadge ? badgeW + 16 : 0);
   const rawTitle = String(title || '');
-  const titleW = Math.ceil(measureText(rawTitle, 13.5) * 1.08);
-  const ownerRoom = Math.max(0, available - titleW - 18);
-  const fittedOwner = owner ? fitText(String(owner), 13.5, ownerRoom) : '';
-  const showOwner = fittedOwner && ownerRoom >= 48;
-  const fittedTitle = fitText(rawTitle, 13.5, showOwner ? titleW : available / 1.08);
-
-  const ownerSpan = showOwner
-    ? `<tspan fill="${theme.secondaryText}" font-weight="400">${escapeXml(fittedOwner)} / </tspan>`
-    : '';
+  const upper = rawTitle.toUpperCase();
+  const size = Math.max(17, displaySize(upper, available - 18, 27));
+  const fittedTitle = displayWidth(upper, size) <= available - 18 ? rawTitle : fitDisplay(upper, size, available - 18);
+  const titleW = displayWidth(fittedTitle.toUpperCase(), size);
+  const handle = owner ? `@${owner}` : '';
+  const showOwner = handle && 18 + titleW + 12 + handle.length * 11 * 0.61 <= available;
 
   return `
-    <g transform="translate(${pad}, 28)">
-      <rect x="0" y="-9" width="9" height="9" rx="2" fill="${accent}" />
-      <text x="16" y="0" class="card-header-title" font-family="${UI}" font-weight="600" font-size="13.5" fill="${theme.text}">${ownerSpan}${escapeXml(fittedTitle)}</text>
+    <g class="card-header-title" transform="translate(${pad}, 34)">
+      <rect x="0" y="-19" width="8" height="19" rx="2" fill="${accent}" />
+      <text x="18" y="0" class="d" style="text-transform:uppercase" font-size="${size}" fill="${theme.text}">${escapeXml(fittedTitle)}</text>
+      ${showOwner ? `<text x="${Math.round(18 + titleW + 12)}" y="0" font-family="${MONO}" font-size="11" fill="${theme.secondaryText}">${escapeXml(handle)}</text>` : ''}
       ${rawBadge ? `<text x="${innerWidth}" y="0" text-anchor="end" font-family="${MONO}" font-size="11" fill="${theme.secondaryText}">${escapeXml(rawBadge)}</text>` : ''}
     </g>`;
 }

@@ -15,8 +15,9 @@ import {
 import { renderVariant } from '../variants.js';
 import { renderFigure } from './figure.js';
 import { renderCasefile } from './casefile.js';
+import { renderManual } from './manual.js';
 
-const VARIANTS = { figure: renderFigure, casefile: renderCasefile };
+const VARIANTS = { figure: renderFigure, casefile: renderCasefile, manual: renderManual };
 
 function formatCompact(n) {
   const num = Number(n) || 0;

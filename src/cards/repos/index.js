@@ -13,6 +13,7 @@ import {
   metaRow,
   monoWidth,
   padX,
+  poster,
   shareStrip,
   text,
   uiWidth,
@@ -20,9 +21,11 @@ import {
 import { renderClaw } from './claw.js';
 import { renderMarquee } from './marquee.js';
 import { renderMoles } from './moles.js';
+import { renderRadar } from './radar.js';
 import { renderVariant } from '../variants.js';
+import { displayWidth } from '../../svg/plate.js';
 
-const VARIANTS = { marquee: renderMarquee, claw: renderClaw, moles: renderMoles };
+const VARIANTS = { marquee: renderMarquee, claw: renderClaw, moles: renderMoles, radar: renderRadar };
 
 export const reposCard = {
   id: 'repos',
@@ -88,7 +91,7 @@ function repoFacts(repo, theme, { language = true, watchers = false, time = true
 }
 
 function repoName(x, y, name, maxWidth, size = 13) {
-  return text(x, y, fitUi(name, size, maxWidth, 600), 'lnk', `font-size="${size}" font-weight="600"`);
+  return poster(x, y, name, Math.round(size * 1.45), maxWidth, { cls: 'lnk', min: 15 });
 }
 
 function descriptionLines(x, y, description, maxWidth, maxLines, size = 11.5, lineHeight = 15.5) {
@@ -243,8 +246,8 @@ function renderV1FeaturedSvg(data, theme, options = {}) {
     title: 'repositories',
     badgeText: 'Featured',
     body: `
-      ${repoName(pad, 70, lead.name, inner - barsW - tagW - 16, 16)}
-      ${tag ? text(pad + Math.min(uiWidth(lead.name, 16, 600), inner - barsW - tagW - 16) + 8, 70, tag, 'mono mut', 'font-size="11"') : ''}
+      ${repoName(pad, 72, lead.name, inner - barsW - tagW - 16, 20)}
+      ${tag ? text(Math.round(pad + Math.min(displayWidth(lead.name, 29), inner - barsW - tagW - 16) + 10), 70, tag, 'mono mut', 'font-size="11"') : ''}
       ${(lead.sparkline || []).some((v) => v > 0) ? weeklyBars({ x: width - pad - barsW, y: 54, width: barsW, height: 18, bins: lead.sparkline, theme }) : ''}
       ${repoBlurb(pad, 90, lead, inner, 1, 12)}
       ${metaRow({ x: pad, y: 108, maxWidth: inner, gap: 12, items: (lead.topics || []).slice(0, 5).map((t) => ({ text: `#${t}`, mono: true })) })}

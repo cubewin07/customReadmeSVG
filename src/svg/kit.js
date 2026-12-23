@@ -1,10 +1,11 @@
 import { escapeXml } from './escape.js';
+import { displayCss, displaySize, fitDisplay } from './plate.js';
 import { fitText, measureText } from './text.js';
 
 /**
  * Card kit: every quantity on a card is drawn in the contribution graph's own mark,
  * a small rounded square. Surfaces stay flat and separated by hairlines; numbers are
- * ink, the accent is reserved for marks, and only repository names use the link colour.
+ * ink in the poster face, the accent is reserved for marks, and only repository names use the link colour.
  */
 
 export const FONT_UI = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif";
@@ -67,7 +68,7 @@ function kitCss(theme) {
     .mut { fill: ${theme.secondaryText}; }
     .lnk { fill: ${theme.title}; }
     .lbl { font-size: 11px; fill: ${theme.secondaryText}; }
-    .num { font-family: ${FONT_MONO}; font-variant-numeric: tabular-nums; font-weight: 600; fill: ${theme.text}; }
+    .num { fill: ${theme.text}; }
     .ci { animation: cellIn .4s ease-out both; }
     @keyframes cellIn { from { opacity: 0; } to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .ci { animation: none; } }
@@ -77,13 +78,21 @@ function kitCss(theme) {
 /** Outer SVG document with the flat card surface. */
 export function card({ width, height, title, theme, css = '', defs = '', body = '', rx = 10 }) {
   const fill = theme.bg === 'transparent' ? 'none' : theme.bg;
+  // The poster face costs 19 KB, so only cards that set type in it carry it.
+  const face = /class="(?:d|num)[ "]/.test(body) && !css.includes('@font-face') ? displayCss() : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" role="img" aria-label="${escapeXml(title)}">
   <title>${escapeXml(title)}</title>
   ${defs ? `<defs>${defs}</defs>` : ''}
-  <style>${kitCss(theme)}${css}</style>
+  <style>${face}${kitCss(theme)}${css}</style>
   <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${rx}" fill="${fill}" stroke="${theme.border}" />
   ${body}
 </svg>`;
+}
+
+/** Poster text as large as `max`, shrunk and then cut to fit `room`. */
+export function poster(x, y, value, max, room, { cls = 'ink', min = 13, extra = '' } = {}) {
+  const px = Math.max(min, displaySize(String(value ?? ''), room, max));
+  return text(x, y, fitDisplay(value, px, room), `d ${cls}`, `font-size="${px}"${extra ? ` ${extra}` : ''}`);
 }
 
 function delayAttr(ms) {
@@ -222,29 +231,20 @@ export function heatLegend({ right, y, theme }) {
   return `${text(scaleX - 5, y, 'Less', 'lbl', 'text-anchor="end"')}${cells}${text(right, y, 'More', 'lbl', 'text-anchor="end"')}`;
 }
 
-/** Label over value. `font: 'ui'` is for words such as a repo name; numbers stay monospace. */
-export function metric({ x = 0, y = 0, label, value, size = 18, maxWidth = 120, font = 'mono', swatch = null, valueCls = '' }) {
-  const swatchW = swatch ? 13 : 0;
+/** Label over value, the value in the poster face at up to 1.35 times `size`. */
+export function metric({ x = 0, y = 0, label, value, size = 18, maxWidth = 120, swatch = null, valueCls = '' }) {
+  const swatchW = swatch ? 14 : 0;
   const room = maxWidth - swatchW;
-  let px = size;
-  let shown = String(value ?? '');
-  if (font === 'mono') {
-    while (px > 12 && monoWidth(shown, px) > room) px -= 1;
-    shown = fitMono(shown, px, room);
-  } else {
-    while (px > 12 && uiWidth(shown, px, 600) > room) px -= 1;
-    shown = fitUi(shown, px, room, 600);
-  }
-  const valueY = y + 15 + size;
+  const px = Math.max(14, displaySize(String(value ?? ''), room, Math.round(size * 1.35)));
+  const shown = fitDisplay(value, px, room);
+  const valueY = y + 18 + size;
   const marker = swatch
-    ? `<rect x="${x}" y="${valueY - px * 0.72}" width="9" height="9" rx="2" fill="${swatch}" />`
+    ? `<rect x="${x}" y="${valueY - 10}" width="10" height="10" rx="2" fill="${swatch}" />`
     : '';
-  const cls = font === 'mono' ? `num ${valueCls}` : `ink ${valueCls}`;
-  const weight = font === 'mono' ? '' : 'font-weight="600"';
   return `<g>
     ${text(x, y + 11, fitUi(label, 11, maxWidth), 'lbl')}
     ${marker}
-    ${text(x + swatchW, valueY, shown, cls.trim(), `font-size="${px}" ${weight}`.trim())}
+    ${text(x + swatchW, valueY, shown, `d ink ${valueCls}`.trim(), `font-size="${px}"`)}
   </g>`;
 }
 

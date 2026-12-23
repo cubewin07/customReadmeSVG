@@ -31,7 +31,7 @@ Three wide flagship cards, each built from a form engineers already read, drawn 
   <img src="assets/cards/plate-signature.svg" alt="Signature plate" width="100%" />
 </p>
 
-Four more layouts play the same year as a short looping scene. Every number in them comes from the calendar, and with reduced motion each one rests on a finished poster.
+Five more layouts play the same year as a short looping scene. Every number in them comes from the calendar, and with reduced motion each one rests on a finished poster.
 
 | `layout=` | What happens |
 |---|---|
@@ -39,6 +39,7 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `breakout` | Your active days are the bricks. A self-playing game smashes them to light up your name. The busiest day is a boss, and a laser clears the rest. |
 | `swarm` | One dot per day: they spell your name, become the calendar, stack into months, then the busiest day swells into the finale. |
 | `board` | A split-flap departures board. Recent months are flights, and their status comes from the data. |
+| `neon` | Your name as a neon sign over a wet street at night. Every reflection on the road is a week, as long as the week was busy. |
 
 <p align="center">
   <img src="assets/live/signature-surf.svg" alt="Surf: a surfer riding a year of contributions" width="49%" />
@@ -48,8 +49,11 @@ Four more layouts play the same year as a short looping scene. Every number in t
   <img src="assets/live/signature-swarm.svg" alt="Swarm: one dot per day spelling a name" width="49%" />
   <img src="assets/live/signature-board.svg" alt="Departures: a split-flap board of the year" width="49%" />
 </p>
+<p align="center">
+  <img src="assets/live/signature-neon.svg" alt="Neon: a name in lights over a wet street" width="99%" />
+</p>
 
-### Scenes: thirty-seven layouts for the other cards
+### Scenes: forty-three layouts for the other cards
 > Ask any of these cards for its `layout` and the same numbers become a small looping scene. Each comes in its own print colours; add `theme` to use yours instead.
 
 | Card | `layout=` | What happens |
@@ -91,7 +95,25 @@ Four more layouts play the same year as a short looping scene. Every number in t
 | `dossier` | `casefile` | A detective's board that ties the facts about your account together with red string. |
 | `rhythm` | `striker` | A fairground high striker: each weekday swings once, and the busiest rings the bell. |
 | `receipt` | `oracle` | An octopus tells your fortune, based entirely on what already happened. |
+| `activity` | `dominoes` | A domino for every week, as tall as the week was busy. One push takes the whole year down. |
+| `languages` | `festival` | A festival poster: your languages are the line-up, billed by share. |
+| `languages` | `gumball` | A gumball machine with exactly a hundred balls, one for each percent of your code. |
+| `dossier` | `manual` | Flat-pack instructions for a developer, with your counts as the parts list. |
+| `rhythm` | `beatbox` | A drum machine: weekdays are the tracks, the last sixteen weeks are the steps. |
+| `repos` | `radar` | A radar scope: the longer since a push, the further out the repository is. |
 
+<p align="center">
+  <img src="assets/live/activity-dominoes.svg" alt="Dominoes: a year of weeks toppling" width="49%" />
+  <img src="assets/live/languages-festival.svg" alt="Festival: languages as a line-up" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/dossier-manual.svg" alt="Manual: a developer as flat-pack furniture" width="49%" />
+  <img src="assets/live/rhythm-beatbox.svg" alt="Beatbox: weekdays as drum tracks" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/live/repos-radar.svg" alt="Radar: repositories by time since the last push" width="49%" />
+  <img src="assets/live/languages-gumball.svg" alt="Gumball: a ball for every percent of code" width="49%" />
+</p>
 <p align="center">
   <img src="assets/live/pulse-dash.svg" alt="Dash: a dog jumping the long rests of the year" width="49%" />
   <img src="assets/live/stack-rocket.svg" alt="Rocket: a stage for every language" width="49%" />
@@ -244,7 +266,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 | `/:user/stack` | Stack Flame Graph | 6 Hours | Flame graph of code by family, language, and repository, with private repositories unnamed |
 | `/:user/trace` | Shipping Trace | 2 Hours | Waterfall of the last 12 months with one lane per public repository and weekly commits as bars |
 | `/:user` or `/:user/profile` | Profile Overview | 1 Hour | Name, bio, repository count, follower/following counts, location, & company |
-| `/:user/developer` | Developer Showcase | 1 Hour | 24s 3-act animated cyber world: Workstation Desk & Pinned Repos Hologram, Contribution Graph Platformer Runner, and 3D Isometric Voxel City |
+| `/:user/developer` | Developer Showcase | 1 Hour | 36s animated story: an arcade boot screen, shipping at the desk, a run across your contribution graph, an isometric voxel city and your languages in orbit |
 | `/:user/languages` | Top Languages | 6 Hours | Top 5–8 programming languages aggregated by byte size with color dots & percentages |
 | `/:user/repos` | Top Repositories | 2 Hours | Top 6 public non-fork repositories ordered by stargazers |
 | `/:user/stats` | GitHub Stats | 1 Hour | Total stars earned, total forks, commit contributions, repo count, & followers |
@@ -261,18 +283,18 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 
 * `theme`: `light` | `dark` | `cobalt` | `obsidian` | `paper` | `mono` | `aurora` | `sunset` | `forest` | `tokyonight` | `catppuccin` | `dracula` | `nord` | `gruvbox` | `radical` | `synthwave`. Plates default to `cobalt`, the receipt to thermal paper and the repo city to `dark`; other cards default to `light`.
 * `layout`: Pick a design for cards that have several:
-  * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board`
+  * `signature`: `ridges` | `surf` | `breakout` | `swarm` | `board` | `neon`
   * `profile`: `classic` | `hero` | `compact` | `dashboard` | `bento` | `passport` | `wanted`
-  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `trading` | `fightbill` | `gazette` | `pinball`
-  * `languages`: `polyglot` | `treemap` | `donut` | `compact` | `evolution` | `bars` | `elements` | `aquarium` | `sushi`
-  * `repos`: `grid` | `featured` | `timeline` | `compact` | `marquee` | `claw` | `moles`
-  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju`
+  * `stats`: `ring` | `bars` | `hero` | `dashboard` | `compact` | `streak` | `hud` | `trading` | `fightbill` | `gazette` | `pinball` | `waiter`
+  * `languages`: `polyglot` | `treemap` | `donut` | `compact` | `evolution` | `bars` | `elements` | `aquarium` | `sushi` | `gumball` | `festival`
+  * `repos`: `grid` | `featured` | `timeline` | `compact` | `marquee` | `claw` | `moles` | `radar`
+  * `activity`: `heatmap` | `radial` | `sparkline` | `isometric` | `vinyl` | `hanabi` | `garden` | `coaster` | `kaiju` | `dominoes`
   * `clock`: `clock` | `punchcard` | `windows` | `cuckoo`
   * `trace`: `lanes` | `metro` | `ducks` | `pianola`
   * `stack`: `flame` | `burger` | `rocket`
   * `pulse`: `ecg` | `scarf` | `dash`
-  * `rhythm`: `equaliser` | `xylophone` | `striker`
-  * `dossier`: `sheet` | `figure` | `casefile`
+  * `rhythm`: `equaliser` | `xylophone` | `striker` | `beatbox`
+  * `dossier`: `sheet` | `figure` | `casefile` | `manual`
   * `receipt`: `thermal` | `cereal` | `oracle`
   * `city`: `planets` | `islands` (the isometric city is the default)
   * `terminal`: `neofetch` | `htop` | `train` | `invaders`
@@ -280,7 +302,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards
 * `tz`: Time zone for the commit clock, as an offset (`7`, `-5`, `5.5`, `UTC+13`) or an IANA name (`Asia/Ho_Chi_Minh`). Defaults to UTC.
-* `name`: Display name override for the signature, dossier and receipt cards, and for the scene layouts that print a name
+* `name`: Display name override for the signature, dossier, receipt, profile and stats cards, and for the scene layouts that print a name
 * `repos`: Number of buildings on the repo city, 1 to 36 (Default: `16`). With more public repos than this, the ones with the most commits are kept.
 * `langs_count`: Number of languages on the languages card (Default: `8`)
 * `role`: Custom role / title override for the Developer Showcase card (e.g. `?role=Senior+Software+Engineer`)
@@ -291,7 +313,7 @@ SVG outputs generated directly by `customReadmeSVG`, rendered here with sample d
 ### Markdown Embed Examples
 
 ```markdown
-<!-- Developer Showcase (24s 3-Act Story Card) -->
+<!-- Developer Showcase (36s story card) -->
 ![Developer Showcase](https://custom-readme-svg.example.com/octocat/developer?theme=tokyonight)
 
 <!-- Profile Overview -->

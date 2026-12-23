@@ -16,7 +16,7 @@ export const CARDS = [
     id: 'signature', name: 'Signature', category: 'plates', blurb: 'Your name set huge over your year, as ridgelines, a surf ride, a game and more.', options: ['name', 'role'], wide: true,
     variants: [
       { id: 'ridges', name: 'Ridgelines' }, { id: 'surf', name: 'Surf' }, { id: 'breakout', name: 'Breakout' },
-      { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' },
+      { id: 'swarm', name: 'Swarm' }, { id: 'board', name: 'Departures' }, { id: 'neon', name: 'Neon sign' },
     ],
   },
   { id: 'pulse', name: 'Pulse', category: 'plates', blurb: 'Daily contributions drawn as an ECG, with a rhythm reading.', wide: true,
@@ -26,9 +26,9 @@ export const CARDS = [
   { id: 'trace', name: 'Trace', category: 'plates', blurb: 'A shipping waterfall: one lane per repo, weekly commits as bars.', wide: true,
     variants: [{ id: 'lanes', name: 'Lanes' }, { id: 'metro', name: 'Metro map' }, { id: 'ducks', name: 'Duck race' }, { id: 'pianola', name: 'Player piano' }] },
   { id: 'rhythm', name: 'Rhythm', category: 'plates', blurb: 'Weekday distribution beside a 52-week volume equaliser.', wide: true,
-    variants: [{ id: 'equaliser', name: 'Equaliser' }, { id: 'xylophone', name: 'Xylophone' }, { id: 'striker', name: 'High striker' }] },
+    variants: [{ id: 'equaliser', name: 'Equaliser' }, { id: 'xylophone', name: 'Xylophone' }, { id: 'striker', name: 'High striker' }, { id: 'beatbox', name: 'Drum machine' }] },
   { id: 'dossier', name: 'Dossier', category: 'plates', blurb: 'A spec sheet: stack, flagship repo, tenure and activity.', options: ['name', 'role'], wide: true,
-    variants: [{ id: 'sheet', name: 'Spec sheet' }, { id: 'figure', name: 'Action figure' }, { id: 'casefile', name: 'Detective board' }] },
+    variants: [{ id: 'sheet', name: 'Spec sheet' }, { id: 'figure', name: 'Action figure' }, { id: 'casefile', name: 'Detective board' }, { id: 'manual', name: 'Flat-pack manual' }] },
 
   {
     id: 'profile', name: 'Profile', category: 'profile', route: '', blurb: 'Identity, languages and the numbers that matter.', options: ['width'],
@@ -54,7 +54,7 @@ export const CARDS = [
     variants: [
       { id: 'polyglot', name: 'Waffle' }, { id: 'treemap', name: 'Treemap' }, { id: 'donut', name: 'Donut' },
       { id: 'compact', name: 'Compact' }, { id: 'evolution', name: 'Shift' }, { id: 'bars', name: 'Bars' },
-      { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' }, { id: 'sushi', name: 'Sushi bar' },
+      { id: 'elements', name: 'Periodic table' }, { id: 'aquarium', name: 'Aquarium' }, { id: 'sushi', name: 'Sushi bar' }, { id: 'gumball', name: 'Gumballs' }, { id: 'festival', name: 'Festival poster' },
     ],
   },
   {
@@ -62,7 +62,7 @@ export const CARDS = [
     variants: [
       { id: 'grid', name: 'Grid' }, { id: 'featured', name: 'Featured' },
       { id: 'timeline', name: 'Recently pushed' }, { id: 'compact', name: 'Ledger' },
-      { id: 'marquee', name: 'Cinema marquee' }, { id: 'claw', name: 'Claw machine' }, { id: 'moles', name: 'Whack-a-mole' },
+      { id: 'marquee', name: 'Cinema marquee' }, { id: 'claw', name: 'Claw machine' }, { id: 'moles', name: 'Whack-a-mole' }, { id: 'radar', name: 'Radar' },
     ],
   },
 
@@ -71,7 +71,7 @@ export const CARDS = [
     variants: [
       { id: 'heatmap', name: 'Heatmap' }, { id: 'radial', name: 'Year ring' },
       { id: 'sparkline', name: 'Pulse curve' }, { id: 'isometric', name: 'Isometric' },
-      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' }, { id: 'kaiju', name: 'Monster attack' },
+      { id: 'vinyl', name: 'Vinyl' }, { id: 'hanabi', name: 'Hanabi' }, { id: 'garden', name: 'Garden' }, { id: 'coaster', name: 'Roller coaster' }, { id: 'kaiju', name: 'Monster attack' }, { id: 'dominoes', name: 'Dominoes' },
     ],
   },
   {
@@ -150,6 +150,13 @@ export const DESIGNS = CARDS.flatMap((card) => (card.variants || [{ id: '', name
  * "your GitHub, as ...", and `bg` is the colour the scene itself is painted on, which the page takes on.
  */
 export const SCENES = [
+  { card: 'signature', layout: 'neon', as: 'a neon sign', bg: '#030E30', line: 'Your name in lights. Every reflection on the road is a week.' },
+  { card: 'activity', layout: 'dominoes', as: 'a line of dominoes', bg: '#6B3FE8', line: 'One domino per week. One push takes the whole year down.' },
+  { card: 'languages', layout: 'festival', as: 'a festival', bg: '#2C0E66', line: 'Your languages are the line-up, billed by share.' },
+  { card: 'dossier', layout: 'manual', as: 'flat-pack furniture', bg: '#F7F6F1', line: 'Your counts are the parts. Some assembly required.' },
+  { card: 'rhythm', layout: 'beatbox', as: 'a drum machine', bg: '#FF3F6C', line: 'Weekdays are the tracks and weeks are the steps.' },
+  { card: 'repos', layout: 'radar', as: 'a radar scope', bg: '#0C4A38', line: 'The longer since your last push, the further out a repository drifts.' },
+  { card: 'languages', layout: 'gumball', as: 'a gumball machine', bg: '#D9C2FF', line: 'A hundred gumballs, one for each percent of your code.' },
   { card: 'pulse', layout: 'dash', as: 'a dog on the run', bg: '#FFC94D', line: 'Every sofa is a rest, exactly as long as the rest was.' },
   { card: 'stack', layout: 'rocket', as: 'a rocket launch', bg: '#2F7DF6', line: 'Each stage is a language. The biggest burns first.' },
   { card: 'dossier', layout: 'casefile', as: 'an open case', bg: '#D9A066', line: 'The facts about your account, pinned up and tied with red string.' },

@@ -4,6 +4,8 @@ import * as cards from '../src/cards/index.js';
 import { themes } from '../src/svg/theme.js';
 import { MOCK_DATA } from '../tooling/scripts/snapshot_cards.js';
 import { DESIGNS, SCENES } from '../src/site/catalog.js';
+import { settle } from '../src/cards/activity/dominoes.js';
+import { bill } from '../src/cards/languages/festival.js';
 import { calculateRank } from '../src/core/stats/rank.js';
 
 /** Each variant turns real numbers into a scene. These tests check that the scene tells the truth. */
@@ -355,4 +357,62 @@ test('oracle only tells fortunes that already came true', () => {
   assert.match(said, /Contributions on 15 JUL/);
   assert.match(said, /That was the longest streak/);
   assert.match(words(render('receipt', 'oracle', year(() => 0))).join('|'), /FORTUNE 1 OF 1/);
+});
+
+test('dominoes stand as tall as their weeks, and every one of them comes to rest on something', () => {
+  const svg = render('activity', 'dominoes', busy);
+  const tall = [...svg.matchAll(/<g class="dm-d dm-\d+"[^>]*><rect [^>]*height="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.equal(tall.length, 53);
+  assert.equal(tall.indexOf(Math.max(...tall)), 30, 'the busiest week is the tallest');
+  assert.ok(words(svg).includes('58 IN A WEEK'));
+  const angles = settle(tall, 11.6, 6.5);
+  assert.ok(angles.every((deg) => deg > 5 && deg <= 90), angles.join(' '));
+  assert.ok(words(render('activity', 'dominoes', year(() => 0))).includes('ALL IT TAKES'));
+});
+
+test('radar puts older pushes further out, names the lost one and never a private one', () => {
+  const svg = render('repos', 'radar', { repos: [repo('near', 0, { pushedAt: '2026-12-18T00:00:00Z' }), repo('far', 0, { pushedAt: '2026-06-01T00:00:00Z' }), repo('hidden', 0, { pushedAt: '2020-01-01T00:00:00Z', isPrivate: true })] });
+  const said = words(svg);
+  assert.ok(said.includes('1 OF 2') && said.includes('LOST CONTACT') && said.includes('quiet for 6 months'), said.join('|'));
+  assert.ok(!said.includes('hidden'));
+  const out = [...svg.matchAll(/class="ra-p"[^>]* cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => Math.hypot(m[1] - 562, m[2] - 280));
+  assert.ok(out[0] < out[1], out.join(' '));
+});
+
+test('gumball fills the globe with exactly a hundred, shared by percent', () => {
+  const svg = render('languages', 'gumball', { languages });
+  const said = words(svg);
+  assert.ok(said.includes('50 OF 100') && said.includes('JAVASCRIPT'));
+  assert.equal((svg.match(/r="13" fill/g) || []).length, 100);
+  const menu = said.filter((w) => /^\d+$/.test(w)).map(Number);
+  assert.equal(menu.reduce((a, b) => a + b, 0), 100);
+});
+
+test('festival bills the languages in order of share, never bigger than the line above', () => {
+  const { rows, left } = bill(languages);
+  assert.deepEqual(rows.flatMap((r) => r.names), ['JAVASCRIPT', 'SWIFT', 'GO', 'CSS', 'HTML', 'SHELL', 'C']);
+  assert.equal(left, 0);
+  assert.ok(rows.every((r, i) => i === 0 || r.size <= rows[i - 1].size) && rows.every((r) => r.width <= 772));
+  assert.equal(bill(Array.from({ length: 30 }, (_, i) => ({ name: `Lang${i}`, percentage: 3 }))).left, 13);
+});
+
+test('manual lists only the parts there are, in the real numbers', () => {
+  const said = words(render('dossier', 'manual', { login: 'octo', name: 'Octo Cat', repositories: 1, totalStars: 0, accountAgeYears: 7, topLanguages: [{ name: 'Go', color: '#00ADD8', percentage: 100 }], calendar: { totalContributions: 1234 } }));
+  for (const w of ['OCTO', '1,234x', 'contributions', '1x', 'repo', 'language', '7x', 'years']) assert.ok(said.includes(w), w);
+  assert.ok(!said.includes('0x') && !said.includes('stars'));
+});
+
+test('beatbox lights one pad per active day of the last sixteen weeks and names the busiest weekday', () => {
+  const svg = render('rhythm', 'beatbox', year((w, d) => (d === 3 ? 4 : d === 1 ? 2 : 0)));
+  const said = words(svg);
+  assert.ok(said.includes('WEDNESDAY HITS HARDEST') && said.includes(`${16 * 6} HITS`), said.join('|'));
+  assert.equal((svg.match(/<rect[^>]*width="31" height="33"[^>]*fill="#3A3048"/g) || []).length, 16 * 5, 'five silent tracks');
+});
+
+test('neon hangs one light per active week and keeps its signs to the facts', () => {
+  const svg = cards.signatureCard.renderSvg(busy, themes.cobalt, { username: 'octo', layout: 'neon' });
+  assert.equal((svg.match(/class="ne-s"/g) || []).length, 53);
+  const said = words(svg);
+  for (const w of ['OPEN 265 DAYS', '21 NIGHTS IN A ROW', 'FULL HOUSE 15 JUL', '58 IN ONE WEEK']) assert.ok(said.includes(w), `${w} in ${said.join('|')}`);
+  assert.ok(words(cards.signatureCard.renderSvg(year(() => 0), themes.cobalt, { username: 'octo', layout: 'neon' })).includes('OPENING SOON'));
 });

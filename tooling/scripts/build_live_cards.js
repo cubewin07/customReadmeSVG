@@ -7,7 +7,7 @@ const WEEK_MS = 604800000;
 const RETRY_DELAY_MS = 2000;
 
 // Leave a single entry here (e.g. ['surf']) to pin hero.svg to one layout.
-export const HERO_ROTATION = ['ridges', 'surf', 'breakout', 'swarm', 'board', 'neon'];
+export const HERO_ROTATION = ['ridges', 'surf', 'breakout', 'swarm', 'board', 'neon', 'cutout'];
 
 export const LIVE_CARDS = [
   { file: 'signature-ridges.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'ridges' } },
@@ -16,6 +16,7 @@ export const LIVE_CARDS = [
   { file: 'signature-swarm.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'swarm' } },
   { file: 'signature-board.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'board' } },
   { file: 'signature-neon.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'neon' } },
+  { file: 'signature-cutout.svg', path: '/cubewin07/signature', query: { name: 'Brian Le', layout: 'cutout' } },
   { file: 'hero.svg', path: '/cubewin07/signature', query: { name: 'Brian Le' } },
   { file: 'trace.svg', path: '/cubewin07/trace', query: {} },
   { file: 'stats-dark.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', theme: 'dark', layout: 'hud' } },
@@ -70,6 +71,11 @@ export const LIVE_CARDS = [
   { file: 'languages-festival.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'festival' } },
   { file: 'dossier-manual.svg', path: '/cubewin07/dossier', query: { name: 'Brian Le', layout: 'manual' } },
   { file: 'rhythm-beatbox.svg', path: '/cubewin07/rhythm', query: { name: 'Brian Le', layout: 'beatbox' } },
+  { file: 'stats-pet.svg', path: '/cubewin07/stats', query: { name: 'Brian Le', layout: 'pet' } },
+  { file: 'languages-pizza.svg', path: '/cubewin07/languages', query: { name: 'Brian Le', layout: 'pizza' } },
+  { file: 'repos-stickers.svg', path: '/cubewin07/repos', query: { name: 'Brian Le', layout: 'stickers' } },
+  { file: 'activity-laundry.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'laundry' } },
+  { file: 'terminal-crash.svg', path: '/cubewin07/terminal', query: { name: 'Brian Le', layout: 'crash' } },
 ];
 
 export function heroLayout(now = Date.now()) {

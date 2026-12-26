@@ -23,44 +23,44 @@
       <rect x="0" y="-19" width="8" height="19" rx="2" fill="#28a745" />
       <text x="18" y="0" class="d" style="text-transform:uppercase" font-size="27" fill="#24292e">treemap</text>
       <text x="122" y="0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#586069">@cubewin07</text>
-      <text x="447" y="0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#586069">15 languages</text>
+      <text x="447" y="0" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" fill="#586069">12 languages</text>
     </g>
       <g class="ci treemap-cell" style="animation-delay:0ms">
-      <rect x="24.0" y="46.0" width="120.9" height="204.0" rx="3" fill="#f1e05a" />
-      <rect class="tm-glow" style="animation-delay:1.50s" x="24.0" y="46.0" width="120.9" height="204.0" rx="3" fill="#ffffff" opacity="0" />
-      <text x="32.0" y="71.2" class="d" font-size="24" fill="#1A0D05">JavaScript</text><text x="32.0" y="241.0" class="d" font-size="43" fill="#1A0D05">27.5%</text>
+      <rect x="24.0" y="46.0" width="149.7" height="204.0" rx="3" fill="#3178c6" />
+      <rect class="tm-glow" style="animation-delay:1.50s" x="24.0" y="46.0" width="149.7" height="204.0" rx="3" fill="#ffffff" opacity="0" />
+      <text x="32.0" y="76.6" class="d" font-size="31" fill="#FFF8EE">TypeScript</text><text x="32.0" y="241.0" class="d" font-size="54" fill="#FFF8EE">33.9%</text>
     </g><g class="ci treemap-cell" style="animation-delay:70ms">
-      <rect x="147.9" y="46.0" width="103.1" height="204.0" rx="3" fill="#3178c6" />
-      <rect class="tm-glow" style="animation-delay:1.85s" x="147.9" y="46.0" width="103.1" height="204.0" rx="3" fill="#ffffff" opacity="0" />
-      <text x="155.9" y="68.2" class="d" font-size="20" fill="#FFF8EE">TypeScript</text><text x="155.9" y="241.0" class="d" font-size="34" fill="#FFF8EE">23.6%</text>
+      <rect x="176.7" y="46.0" width="121.9" height="204.0" rx="3" fill="#f1e05a" />
+      <rect class="tm-glow" style="animation-delay:1.85s" x="176.7" y="46.0" width="121.9" height="204.0" rx="3" fill="#ffffff" opacity="0" />
+      <text x="184.7" y="72.0" class="d" font-size="25" fill="#1A0D05">JavaScript</text><text x="184.7" y="241.0" class="d" font-size="34" fill="#1A0D05">27.8%</text>
     </g><g class="ci treemap-cell" style="animation-delay:140ms">
-      <rect x="254.0" y="46.0" width="84.2" height="107.4" rx="3" fill="#F05138" />
-      <rect class="tm-glow" style="animation-delay:2.20s" x="254.0" y="46.0" width="84.2" height="107.4" rx="3" fill="#ffffff" opacity="0" />
-      <text x="262.0" y="76.6" class="d" font-size="31" fill="#FFF8EE">Swift</text><text x="262.0" y="144.4" class="d" font-size="30" fill="#FFF8EE">10.3%</text>
+      <rect x="301.6" y="46.0" width="91.0" height="143.7" rx="3" fill="#F05138" />
+      <rect class="tm-glow" style="animation-delay:2.20s" x="301.6" y="46.0" width="91.0" height="143.7" rx="3" fill="#ffffff" opacity="0" />
+      <text x="309.6" y="78.8" class="d" font-size="34" fill="#FFF8EE">Swift</text><text x="309.6" y="180.7" class="d" font-size="33" fill="#FFF8EE">14.8%</text>
     </g><g class="ci treemap-cell" style="animation-delay:210ms">
-      <rect x="254.0" y="156.4" width="84.2" height="93.6" rx="3" fill="#3572A5" />
-      <rect class="tm-glow" style="animation-delay:2.55s" x="254.0" y="156.4" width="84.2" height="93.6" rx="3" fill="#ffffff" opacity="0" />
-      <text x="262.0" y="181.7" class="d" font-size="24" fill="#FFF8EE">Python</text><text x="262.0" y="241.0" class="d" font-size="33" fill="#FFF8EE">9.0%</text>
+      <rect x="395.6" y="46.0" width="75.4" height="143.7" rx="3" fill="#3572A5" />
+      <rect class="tm-glow" style="animation-delay:2.55s" x="395.6" y="46.0" width="75.4" height="143.7" rx="3" fill="#ffffff" opacity="0" />
+      <text x="403.6" y="69.0" class="d" font-size="21" fill="#FFF8EE">Python</text><text x="403.6" y="180.7" class="d" font-size="27" fill="#FFF8EE">12.3%</text>
     </g><g class="ci treemap-cell" style="animation-delay:280ms">
-      <rect x="341.2" y="46.0" width="66.8" height="89.9" rx="3" fill="#b07219" />
-      <rect class="tm-glow" style="animation-delay:2.90s" x="341.2" y="46.0" width="66.8" height="89.9" rx="3" fill="#ffffff" opacity="0" />
-      <text x="349.2" y="73.5" class="d" font-size="27" fill="#FFF8EE">Java</text><text x="349.2" y="126.9" class="d" font-size="26" fill="#FFF8EE">7.0%</text>
+      <rect x="301.6" y="192.7" width="89.9" height="57.3" rx="3" fill="#b07219" />
+      <rect class="tm-glow" style="animation-delay:2.90s" x="301.6" y="192.7" width="89.9" height="57.3" rx="3" fill="#ffffff" opacity="0" />
+      <text x="309.6" y="216.4" class="d" font-size="22" fill="#FFF8EE">Java</text><text x="309.6" y="241.0" class="d" font-size="20" fill="#FFF8EE">6.0%</text>
     </g><g class="ci treemap-cell" style="animation-delay:350ms">
-      <rect x="411.1" y="46.0" width="59.9" height="89.9" rx="3" fill="#e34c26" />
-      <rect class="tm-glow" style="animation-delay:3.25s" x="411.1" y="46.0" width="59.9" height="89.9" rx="3" fill="#ffffff" opacity="0" />
-      <text x="454.0" y="127.9" class="d" font-size="36" fill="#FFF8EE" transform="rotate(-90 454.0 127.9)">HTML</text>
+      <rect x="394.4" y="192.7" width="31.8" height="57.3" rx="3" fill="#e34c26" />
+      <rect class="tm-glow" style="animation-delay:3.25s" x="394.4" y="192.7" width="31.8" height="57.3" rx="3" fill="#ffffff" opacity="0" />
+      <text x="417.2" y="242.0" class="d" font-size="19" fill="#FFF8EE" transform="rotate(-90 417.2 242.0)">HTML</text>
     </g><g class="ci treemap-cell" style="animation-delay:420ms">
-      <rect x="341.2" y="138.9" width="75.9" height="60.6" rx="3" fill="#663399" />
-      <rect class="tm-glow" style="animation-delay:3.60s" x="341.2" y="138.9" width="75.9" height="60.6" rx="3" fill="#ffffff" opacity="0" />
-      <text x="349.2" y="164.1" class="d" font-size="24" fill="#FFF8EE">CSS</text><text x="349.2" y="190.4" class="d" font-size="21" fill="#FFF8EE">5.4%</text>
+      <rect x="429.2" y="192.7" width="41.8" height="26.7" rx="3" fill="#663399" />
+      <rect class="tm-glow" style="animation-delay:3.60s" x="429.2" y="192.7" width="41.8" height="26.7" rx="3" fill="#ffffff" opacity="0" />
+      <text x="437.2" y="207.3" class="d" font-size="10" fill="#FFF8EE">CSS</text>
     </g><g class="ci treemap-cell" style="animation-delay:490ms">
-      <rect x="341.2" y="202.4" width="75.9" height="47.6" rx="3" fill="#c6538c" />
-      <rect class="tm-glow" style="animation-delay:3.95s" x="341.2" y="202.4" width="75.9" height="47.6" rx="3" fill="#ffffff" opacity="0" />
-      <text x="349.2" y="223.9" class="d" font-size="19" fill="#FFF8EE">SCSS</text><text x="349.2" y="241.0" class="d" font-size="17" fill="#FFF8EE">4.3%</text>
+      <rect x="429.2" y="222.4" width="14.4" height="27.6" rx="3" fill="#336790" />
+      <rect class="tm-glow" style="animation-delay:3.95s" x="429.2" y="222.4" width="14.4" height="27.6" rx="3" fill="#ffffff" opacity="0" />
+      
     </g><g class="ci treemap-cell" style="animation-delay:560ms">
-      <rect x="420.1" y="138.9" width="50.9" height="111.1" rx="3" fill="#586069" />
-      <rect class="tm-glow" style="animation-delay:4.30s" x="420.1" y="138.9" width="50.9" height="111.1" rx="3" fill="#ffffff" opacity="0" />
-      <text x="456.7" y="242.0" class="d" font-size="31" fill="#FFF8EE" transform="rotate(-90 456.7 242.0)">Other</text>
+      <rect x="446.6" y="222.4" width="24.4" height="27.6" rx="3" fill="#586069" />
+      <rect class="tm-glow" style="animation-delay:4.30s" x="446.6" y="222.4" width="24.4" height="27.6" rx="3" fill="#ffffff" opacity="0" />
+      
     </g>
     
 </svg>

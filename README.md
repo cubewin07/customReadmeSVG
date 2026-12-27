@@ -203,6 +203,7 @@ Six more layouts play the same year as a scene:
 | `/:user/clock` | Commit Clock | 2 Hours | Which hours you commit in, as a 24-hour clock or a weekday-by-hour punchcard, with a persona (early bird, night owl) |
 | `/:user/city` | Repo City | 2 Hours | Your public repos as an isometric city: height from commits, colour from language, lit windows for a push this week, cranes for open PRs, beacons for stars and vines for repos quiet 90+ days. Repos keep their plot as the city grows |
 | `/:user/terminal` | Developer Terminal | 1 Hour | Your profile as `neofetch` or `htop` |
+| `/:user/tag` | Tag | 1 Hour | Any label and value with an animated icon, as a ticket, a stamp or a neon sign. See [Tags](#tags) |
 | `/:user/receipt` | Year Receipt | 1 Hour | A thermal receipt for your year, itemised, with a barcode made of your weekly commits |
 
 ### Query Parameters
@@ -224,6 +225,7 @@ Six more layouts play the same year as a scene:
   * `receipt`: `thermal` | `cereal` | `oracle`
   * `city`: `planets` | `islands` (the isometric city is the default)
   * `terminal`: `neofetch` | `htop` | `train` | `invaders` | `crash`
+  * `tag`: `ticket` | `stamp` | `neon`
 * `accent`: Hex color without `#` to override the theme accent (e.g. `?accent=FF7A2F`)
 * `bg`: Set `?bg=transparent` to drop the card background
 * `width`: `405` or `830` for half and full README width on standard cards
@@ -235,6 +237,28 @@ Six more layouts play the same year as a scene:
 * `status`: Custom status message for the Developer Showcase card (e.g. `?status=Shipping+v2.0+🚀`)
 * `bio`: Custom focus description override for the Developer Showcase card
 * `cache`: Set `?cache=0` to bypass server-side cache.
+
+### Tags
+
+A replacement for flat badges. You choose the words, the icon and the colours, and the tag grows to fit them. Each tag is its own image, so each can have its own link.
+
+<p>
+  <img src="assets/cards/tag-ticket.svg" alt="Email: you@example.com" height="60" />
+  <img src="assets/cards/tag-stamp.svg" alt="Based in: Your city" height="60" />
+  <img src="assets/cards/tag-neon.svg" alt="Status: Open to work" height="60" />
+</p>
+
+```html
+<a href="https://example.com"><img height="60" alt="Website: example.com"
+  src="https://lucent-sprite-e50312.netlify.app/USERNAME/tag?label=Website&value=example.com&icon=globe" /></a>
+```
+
+* `value`: The large text, up to 80 characters. Long values are set smaller, then cut. Without one, the tag shows your username.
+* `label`: The small text above it. Optional.
+* `icon`: `mail` | `pin` | `flask` | `bolt` | `work` | `school` | `globe` | `chat` | `code` | `star` | `heart` | `cup` | `open`, or any emoji, or up to three characters such as `in`. Leave it out for no icon.
+* `layout`, `bg`, `accent` and `theme` work as above. `bg` is the tag's main colour, and the text switches between light and dark to stay readable.
+
+Give tags in a row the same `height` and leave out the width.
 
 ### Markdown Embed Examples
 

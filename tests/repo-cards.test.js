@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { REPO_CARDS, SHELVES } from '../src/repoCards/catalog.js';
 import { CARD_WIDTH, renderRepoCard, stackWidth, wrapAbout } from '../src/repoCards/card.js';
 import { SCENES } from '../src/repoCards/scenes.js';
+import { LINE_ROOM, renderToolbox, widestLine } from '../src/repoCards/toolbox.js';
 import { galleryMarkdown } from '../tooling/scripts/build_repo_cards.js';
 
 test('every repository has one scene and a known shelf', () => {
@@ -35,4 +36,10 @@ test('committed cards match the source', () => {
     assert.equal(fs.readFileSync(`assets/repos/${entry.repo}.svg`, 'utf8'), renderRepoCard(entry), `${entry.repo}: run npm run repos:build`);
   }
   assert.equal(fs.readFileSync('assets/repos/README.md', 'utf8'), galleryMarkdown());
+});
+
+test('the toolbox fits its tags and matches the committed files', () => {
+  assert.ok(widestLine() <= LINE_ROOM, 'a tool runs off its tag');
+  assert.equal(fs.readFileSync('assets/repos/toolbox.svg', 'utf8'), renderToolbox());
+  assert.equal(fs.readFileSync('assets/repos/toolbox-phone.svg', 'utf8'), renderToolbox({ columns: 2 }));
 });

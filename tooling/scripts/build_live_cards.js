@@ -31,6 +31,9 @@ export const LIVE_CARDS = [
   { file: 'activity-dark.svg', path: '/cubewin07/activity', query: { theme: 'dark', layout: 'radial' } },
   { file: 'activity-light.svg', path: '/cubewin07/activity', query: { theme: 'light', layout: 'radial' } },
   { file: 'city.svg', path: '/cubewin07/city', query: {} },
+  // The profile shows these two side by side, so they wear its palette.
+  { file: 'city-cobalt.svg', path: '/cubewin07/city', query: { theme: 'cobalt' } },
+  { file: 'clock-cobalt.svg', path: '/cubewin07/clock', query: { name: 'Brian Le', theme: 'cobalt', layout: 'windows', tz: 'Pacific/Auckland' } },
   { file: 'activity-vinyl.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'vinyl' } },
   { file: 'activity-hanabi.svg', path: '/cubewin07/activity', query: { name: 'Brian Le', layout: 'hanabi' } },
   { file: 'clock-windows.svg', path: '/cubewin07/clock', query: { name: 'Brian Le', layout: 'windows', tz: 'Pacific/Auckland' } },

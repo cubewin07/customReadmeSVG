@@ -1,5 +1,5 @@
 /**
- * Draws one card per public repository into assets/repos, plus the README that shows them by shelf.
+ * Draws one card per public repository into assets/repos, plus the profile's toolbox and the README that shows the cards by shelf.
  *
  *   npm run repos:build
  *
@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_CARDS, SHELVES } from '../../src/repoCards/catalog.js';
 import { renderRepoCard } from '../../src/repoCards/card.js';
+import { renderToolbox } from '../../src/repoCards/toolbox.js';
 
 const OWNER = 'cubewin07';
 
@@ -36,6 +37,8 @@ ${shelves.join('\n\n')}
 export function buildRepoCards(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   for (const entry of REPO_CARDS) fs.writeFileSync(path.join(outDir, `${entry.repo}.svg`), renderRepoCard(entry));
+  fs.writeFileSync(path.join(outDir, 'toolbox.svg'), renderToolbox());
+  fs.writeFileSync(path.join(outDir, 'toolbox-phone.svg'), renderToolbox({ columns: 2 }));
   fs.writeFileSync(path.join(outDir, 'README.md'), galleryMarkdown());
   return REPO_CARDS.length;
 }
